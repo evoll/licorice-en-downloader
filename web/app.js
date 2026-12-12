@@ -10,7 +10,7 @@ const state = { release: null, busy: false, controller: null, deviceId: savedDev
 $("deviceSelect").value = state.deviceId;
 $("deviceName").textContent = DEVICES[state.deviceId].name;
 function updateDeviceTag() {
-  updateDeviceTag();
+  $("deviceTag").textContent = t("Неофициальный проект · {device} · Licorice EN").replace("{device}", DEVICES[state.deviceId].name);
 }
 updateDeviceTag();
 window.addEventListener("licorice-language-change", updateDeviceTag);
@@ -154,7 +154,7 @@ $("deviceSelect").addEventListener("change", () => {
   try { localStorage.setItem("licorice-device", state.deviceId); } catch {}
   resetRelease();
   $("deviceName").textContent = DEVICES[state.deviceId].name;
-  $("deviceTag").textContent = t("Неофициальный проект · {device} · Licorice EN").replace("{device}", DEVICES[state.deviceId].name);
+  updateDeviceTag();
   $("targetChip").textContent = "ESP32-S3";
   status(t("Устройство изменено. Проверьте доступность прошивки."));
 });
