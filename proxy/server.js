@@ -8,7 +8,10 @@ const FILE_HOSTS = new Set([
   "overseas-static-file.oss-ap-southeast-1.aliyuncs.com",
   "overseas-cdn-file.xteink.com"
 ]);
-const MODELS = new Set(["ESP32S3_X4_TL_SSD1677", "ESP32S3_X4_CLA_SSD1677"]);
+const MODELS = new Set([
+  "ESP32S3_X4_TL_Licorice", "ESP32S3_X4_CLA_Licorice",
+  "ESP32S3_X4_TL_SSD1677", "ESP32S3_X4_CLA_SSD1677"
+]);
 const MAX_FIRMWARE_BYTES = 0x7e0000 + 202;
 const RATE_WINDOW_MS = 60_000;
 const RATE_MAX = 60;
@@ -68,7 +71,7 @@ function allowedTarget(req, res) {
     return false;
   }
   const fileMatch = parsed.pathname.match(
-    /^\/https:\/\/(overseas-static-file\.oss-ap-southeast-1\.aliyuncs\.com|overseas-cdn-file\.xteink\.com)\/firmware\/encrypted\/(ESP32S3_X4_TL_SSD1677|ESP32S3_X4_CLA_SSD1677)\/.+\/ota_type_[01]\/[^/]+\.xota$/
+    /^\/https:\/\/(overseas-static-file\.oss-ap-southeast-1\.aliyuncs\.com|overseas-cdn-file\.xteink\.com)\/firmware\/encrypted\/(ESP32S3_X4_TL_Licorice|ESP32S3_X4_CLA_Licorice|ESP32S3_X4_TL_SSD1677|ESP32S3_X4_CLA_SSD1677)\/.+\/ota_type_[01]\/[^/]+\.xota$/
   );
   if (fileMatch) {
     if (req.method !== "GET") return reject(res, 405, "Method not allowed", { allow: "GET" });
