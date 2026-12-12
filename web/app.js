@@ -4,7 +4,12 @@ import { initI18n, t } from "./i18n.js";
 initI18n();
 
 const $ = (id) => document.getElementById(id);
-const state = { release: null, busy: false, controller: null, deviceId: DEFAULT_DEVICE };
+let savedDevice = DEFAULT_DEVICE;
+try { if (["x4pro", "x4classic"].includes(localStorage.getItem("licorice-device"))) savedDevice = localStorage.getItem("licorice-device"); } catch {}
+const state = { release: null, busy: false, controller: null, deviceId: savedDevice };
+$("deviceSelect").value = state.deviceId;
+$("deviceName").textContent = DEVICES[state.deviceId].name;
+$("deviceTag").textContent = t("Неофициальный проект · {device} · Licorice EN").replace("{device}", DEVICES[state.deviceId].name);
 
 function status(message, kind = "") {
   $("status").textContent = message;
@@ -142,8 +147,10 @@ $("xotaFileInput").addEventListener("change", (event) => verifyLocalXota(event.t
 $("deviceSelect").addEventListener("change", () => {
   if (state.busy) return;
   state.deviceId = $("deviceSelect").value;
+  try { localStorage.setItem("licorice-device", state.deviceId); } catch {}
   resetRelease();
   $("deviceName").textContent = DEVICES[state.deviceId].name;
+  $("deviceTag").textContent = t("Неофициальный проект · {device} · Licorice EN").replace("{device}", DEVICES[state.deviceId].name);
   $("targetChip").textContent = "ESP32-S3";
   status(t("Устройство изменено. Проверьте доступность прошивки."));
 });
