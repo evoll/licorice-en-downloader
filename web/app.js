@@ -75,7 +75,7 @@ async function downloadFirmware() {
   let downloading = true;
   try {
     status(t("Загрузка зашифрованного XOTA…"));
-    const packageBytes = await new ReleaseClient().download(state.release, controller.signal, (loaded, total) => {
+    const packageBytes = await new ReleaseClient(state.deviceId).download(state.release, controller.signal, (loaded, total) => {
       $("progress").value = total ? Math.min(100, loaded / total * 100) : 0;
       status(total ? t("Загрузка XOTA: ") + bytes(loaded) + " / " + bytes(total) : t("Загрузка XOTA: ") + bytes(loaded));
     });
