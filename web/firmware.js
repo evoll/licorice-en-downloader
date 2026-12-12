@@ -137,7 +137,8 @@ function verifyEspImage(image, chip) {
     project: decoder.decode(descriptor.subarray(48, 80)).split("\0")[0]
   };
 }
-export async function extractAndVerify(packageBytes, release, signal) {\n  checkAbort(signal);
+export async function extractAndVerify(packageBytes, release, signal) {
+  checkAbort(signal);
   if (!(packageBytes instanceof Uint8Array) || packageBytes.length !== release.size ||
       new TextDecoder().decode(packageBytes.subarray(0, 4)) !== "XOTA") fail("Размер или заголовок XOTA некорректен.");
   const decoded = await aesCtrDecrypt(packageBytes.subarray(20), packageBytes.subarray(4, 20), OTA_TYPE);\n  checkAbort(signal);
