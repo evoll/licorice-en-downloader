@@ -62,6 +62,10 @@ def font_family() -> str:
 
 EN = {
     "デバイス": "Device",
+    "ファームウェアチャンネル": "Firmware channel",
+    "配布チャンネルを変更しました。ファームウェアを再確認してください。": "Firmware channel changed. Check for firmware again.",
+    "対象：{device} ／ {channel}": "Target: {device} / {channel}",
+    "{device} ／ {channel}　転送サイズ：{size:,} バイト": "{device} / {channel}   Download size: {size:,} bytes",
     "デバイスを変更しました。ファームウェアを再確認してください。": "Device changed. Check for firmware again.",
     "対象：{device} ／ EN版": "Target: {device} / EN",
     "{device} ／ EN版　転送サイズ：{size:,} バイト": "{device} / EN   Download size: {size:,} bytes",
@@ -240,6 +244,10 @@ EN = {
 
 RU = {
 "デバイス":"Устройство",
+"ファームウェアチャンネル":"Канал прошивки",
+"配布チャンネルを変更しました。ファームウェアを再確認してください。":"Канал изменён. Проверьте обновления заново.",
+"対象：{device} ／ {channel}":"Устройство: {device} / {channel}",
+"{device} ／ {channel}　転送サイズ：{size:,} バイト":"{device} / {channel} · Размер загрузки: {size:,} байт",
 "デバイスを変更しました。ファームウェアを再確認してください。":"Устройство изменено. Проверьте обновления заново.",
 "対象：{device} ／ EN版":"Устройство: {device} / EN",
 "{device} ／ EN版　転送サイズ：{size:,} バイト":"{device} / EN · Размер загрузки: {size:,} байт",
