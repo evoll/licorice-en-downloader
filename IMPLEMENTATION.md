@@ -86,9 +86,9 @@ v0.2.1では、API応答の任意項目のnull、タッチパッドのスクロ�
 - 別のWindows環境での配布EXE確認と、正式な対応OS・画面環境の決定。
 公開ライセンスはMITに決定した。公開先は以下のとおり。
 
-- ソース：https://github.com/miya-bee/licorice-en-downloader
-- 配布：https://github.com/miya-bee/licorice-en-downloader/releases
-- マニュアル：https://miya-bee.github.io/licorice-en-downloader/
-- 問い合わせ：https://github.com/miya-bee/licorice-en-downloader/issues
+- ソース：https://github.com/evoll/licorice-en-downloader
+- 配布：https://github.com/evoll/licorice-en-downloader/releases
+- マニュアル：https://evoll.github.io/licorice-en-downloader/manual/
+- 問い合わせ：https://github.com/evoll/licorice-en-downloader/issues
 
 公開する開発版ZIPにはMITライセンスと第三者表記を収録する。同梱マニュアルはネットワーク接続なしでも開ける。GitHub ActionsでWindows上のオフライン回帰テストを実行する。

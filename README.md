@@ -4,7 +4,7 @@
 
 An unofficial Windows tool that fetches firmware for the XTEINK X4 Pro and X4 Classic e-readers from the official Global update API and saves it as an app BIN for installation with Rescue OS. Choose either Licorice EN (Global, default) or XT/XTOS (Global). The source code is released under the MIT License.
 
-**This is development build v0.2.1.** Fetching, extracting, verifying and saving the official release have been tested. Installing the produced BIN on a real device, booting it and choosing a language have not been tested yet.
+**The desktop application is based on upstream development build v0.2.1; this repository adds X4 Classic and selectable Global firmware channels.** Fetching, extracting, verifying and saving the official release have been tested. Installing the produced BIN on a real device, booting it and choosing a language have not been tested yet.
 
 ## Web Edition
 
@@ -13,20 +13,16 @@ An unofficial Windows tool that fetches firmware for the XTEINK X4 Pro and X4 Cl
 
 ## Download
 
-- [Development build v0.2.1 (Windows x64 portable ZIP)](https://github.com/miya-bee/licorice-en-downloader/releases/download/v0.2.1/LicoriceENDownloader-v0.2.1-windows-x64-dev.zip)
-- [SHA-256](https://github.com/miya-bee/licorice-en-downloader/releases/download/v0.2.1/LicoriceENDownloader-v0.2.1-windows-x64-dev.zip.sha256)
-- [Releases](https://github.com/miya-bee/licorice-en-downloader/releases)
-- [Manual (English)](https://miya-bee.github.io/licorice-en-downloader/en/)
+- **Windows portable release:** this repository does not currently publish its own signed or downloadable release ZIP. Do not use the upstream v0.2.1 binary as a substitute: it does not include this fork's channel-selection changes. Build the current source with the instructions below.
+- [Releases](https://github.com/evoll/licorice-en-downloader/releases)
+- [Manual (English)](https://evoll.github.io/licorice-en-downloader/manual/en/)
 
-For normal use, get the portable ZIP above. GitHub's “Code → Download ZIP” is the source code.
+There is currently no portable ZIP release for this fork. GitHub's “Code → Download ZIP” contains source code only.
 
 ## Usage
 
-1. Extract the whole portable ZIP to a folder you can write to.
-2. Run `LicoriceENDownloader.exe`. You don't need to install Python.
-3. Check the release info and the destination, then click **Download BIN**.
-4. When the status reads **Downloaded and verified**, click **Open folder**.
-5. Read the [manual](https://miya-bee.github.io/licorice-en-downloader/en/) for installation notes and what to check.
+A portable ZIP for this fork is not published yet. To use the current code, follow the Development and Building instructions below; after a fork-specific ZIP is published, extract it and run `LicoriceENDownloader.exe`.
+See the [manual](https://evoll.github.io/licorice-en-downloader/manual/en/) for installation notes and what to check.
 
 ![Main window with English UI](docs/images/main-en.jpg)
 
@@ -49,7 +45,7 @@ The portable app UI is available in Japanese, English and Russian, following the
 Uses Python 3.10+, Tkinter and cryptography. Developed and tested on Windows x64 / Python 3.10.11 / Tcl/Tk 8.6.12. The officially supported range of Windows versions is still being checked.
 
 ```powershell
-git clone https://github.com/miya-bee/licorice-en-downloader.git
+git clone https://github.com/evoll/licorice-en-downloader.git
 cd licorice-en-downloader
 python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements-build.txt
@@ -101,7 +97,7 @@ Detailed design documents are in Japanese.
 - [Bug audit and fixes (Japanese)](BUG_AUDIT.md)
 - [Third-party notices](THIRD_PARTY_NOTICES.md)
 - [MIT License](LICENSE)
-- [Bugs, features and device requests](https://github.com/miya-bee/licorice-en-downloader/issues)
+- [Bugs, features and device requests](https://github.com/evoll/licorice-en-downloader/issues)
 
 When reporting a bug, please use **Details & report info** in the app. Don't post device backups or credentials. The MIT License of this app does not apply to XTEINK's firmware.
 
@@ -111,7 +107,7 @@ When reporting a bug, please use **Details & report info** in the app. Don't pos
 A browser edition is available from the GitHub Pages site after the Pages workflow is enabled:
 
 - **Web firmware downloader:** https://evoll.github.io/licorice-en-downloader/
-- The browser requests the official Global update API, downloads the XOTA directly, decrypts it locally, verifies the selected X4 Pro or X4 Classic Licorice EN image and offers the verified BIN as a browser download.
+- The browser requests the official Global update API, downloads the XOTA directly, decrypts it locally, verifies the selected X4 Pro or X4 Classic image for the chosen Global channel and offers the verified BIN as a browser download.
 - No firmware is stored in this repository or uploaded to GitHub Pages.
 - This is a downloader, not a device flasher: it does not connect to USB/serial and does not write to device flash.
 - Direct access is attempted first. If the file CDN blocks JavaScript access through CORS, use the built-in direct-XOTA/manual local-decryption fallback.
