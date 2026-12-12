@@ -66,7 +66,7 @@ EN = {
     "対象：{device} ／ EN版": "Target: {device} / EN",
     "{device} ／ EN版　転送サイズ：{size:,} バイト": "{device} / EN   Download size: {size:,} bytes",
     "Licorice EN版を取得して、検証済みBINとして保存  /  アプリ v{version}": "Downloads Licorice EN and saves a verified BIN / App v{version}",
-    "{app} v{version}\\nOS：{os}\\n対象：{device} / EN\\nFW版：{firmware}": "{app} v{version}\\nOS: {os}\\nTarget: {device} / EN\\nFirmware version: {firmware}",
+    "{app} v{version}\nOS：{os}\n対象：{device} / EN\nFW版：{firmware}": "{app} v{version}\nOS: {os}\nTarget: {device} / EN\nFirmware version: {firmware}",
     "選択した機種のLicorice EN版配布情報を検証できません。未対応の形式または情報の不一致です。": "Could not verify the Licorice EN release info for the selected device. The format is unsupported or the details do not match.",
     # core
     "処理を中止しました。": "Cancelled.",
@@ -244,7 +244,7 @@ RU = {
 "対象：{device} ／ EN版":"Устройство: {device} / EN",
 "{device} ／ EN版　転送サイズ：{size:,} バイト":"{device} / EN · Размер загрузки: {size:,} байт",
 "Licorice EN版を取得して、検証済みBINとして保存  /  アプリ v{version}":"Загрузка Licorice EN и сохранение проверенного BIN / Версия приложения {version}",
-"{app} v{version}\\nOS：{os}\\n対象：{device} / EN\\nFW版：{firmware}":"{app} v{version}\\nОС: {os}\\nУстройство: {device} / EN\\nВерсия FW: {firmware}",
+"{app} v{version}\nOS：{os}\n対象：{device} / EN\nFW版：{firmware}":"{app} v{version}\nОС: {os}\nУстройство: {device} / EN\nВерсия FW: {firmware}",
 "選択した機種のLicorice EN版配布情報を検証できません。未対応の形式または情報の不一致です。":"Не удалось проверить данные Licorice EN для выбранного устройства. Формат не поддерживается или сведения не совпадают.",
 "処理を中止しました。":"Операция отменена.",
 "対応する公式HTTPS配布先ではありません。配布情報を再確認してください。":"Источник не прошёл проверку безопасности. Проверьте сведения о выпуске.",
