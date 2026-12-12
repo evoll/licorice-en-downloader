@@ -29,6 +29,12 @@ jobs:
           node --input-type=module --check < web/firmware.js
           node --input-type=module --check < web/i18n.js
           node --check proxy/server.js
+      - name: Smoke-test restricted CORS bridge startup
+        shell: bash
+        run: |
+          cd proxy
+          npm install --ignore-scripts --no-audit --no-fund
+          PAGE_ORIGINS=https://evoll.github.io PORT=0 node --input-type=module -e 'await import("./server.js"); setTimeout(() => process.exit(0), 250)'
       - name: Run offline regression tests
         env:
           PYTHONUTF8: '1'
