@@ -26,11 +26,12 @@ class Channel:
     name: str
     ota_type: int
     filename_tag: str
+    filename_suffix: str
 
 
 CHANNELS = {
-    "licorice": Channel("licorice", "Licorice EN (Global)", 1, "Licorice"),
-    "xtos": Channel("xtos", "XT/XTOS (Global)", 0, "XTOS"),
+    "licorice": Channel("licorice", "Licorice EN (Global)", 1, "Licorice", "EN"),
+    "xtos": Channel("xtos", "XT/XTOS (Global)", 0, "XTOS", "Global"),
 }
 DEFAULT_CHANNEL = "licorice"
 
@@ -96,7 +97,7 @@ class Release:
 
     @property
     def stem(self) -> str:
-        return f"XT_{self.channel.filename_tag}_{self.version}_{self.device.filename_tag}_EN"
+        return f"XT_{self.channel.filename_tag}_{self.version}_{self.device.filename_tag}_{self.channel.filename_suffix}"
 
     @classmethod
     def parse(cls, payload: object, device: Device = X4_PRO,
