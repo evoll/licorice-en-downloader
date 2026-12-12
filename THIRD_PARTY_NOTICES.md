@@ -24,3 +24,15 @@ Pythonの標準ライブラリとTkinter（Tcl/Tk）を利用し、EXE化にPyIn
 ## XTEINKのファームウェア
 
 ファームウェアはXTEINKの公式配布先から利用時に取得します。アプリのソースや配布ZIPにFWを同梱せず、独自パッチも加えません。XTEINKとLicoriceに関する名称は製品・配布物を識別するために使用しています。本アプリはXTEINKの公式アプリではありません。
+
+
+## CORS bridge
+
+The optional browser CORS bridge in `proxy/` uses the MIT-licensed npm package `cors-proxy`, a derivative of CORS Anywhere.
+
+- Project: https://github.com/kurrx/cors-proxy
+- License: MIT
+- Upstream copyright: Copyright (C) 2013–2021 Rob Wu; Copyright (C) 2024 Kurbanali Ruslan
+- The package source and license should remain attributed to their original authors. The application-specific adapter in `proxy/server.js` is part of this repository.
+
+The generic package is not exposed as an unrestricted proxy: the adapter only forwards allowlisted XTEINK OTA API requests and signed .xota file downloads.
