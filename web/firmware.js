@@ -153,7 +153,8 @@ export async function extractAndVerify(packageBytes, release, signal) {
   checkAbort(signal);
   if (!(packageBytes instanceof Uint8Array) || packageBytes.length !== release.size ||
       new TextDecoder().decode(packageBytes.subarray(0, 4)) !== "XOTA") fail("Размер или заголовок XOTA некорректен.");
-  const device = release.device || DEVICES[DEFAULT_DEVICE];\n  const decoded = await aesCtrDecrypt(packageBytes.subarray(20), packageBytes.subarray(4, 20), device.otaType);
+  const device = release.device || DEVICES[DEFAULT_DEVICE];
+  const decoded = await aesCtrDecrypt(packageBytes.subarray(20), packageBytes.subarray(4, 20), device.otaType);
   checkAbort(signal);
   const meta = decoded.subarray(0, 182), image = decoded.subarray(182);
   const view = new DataView(meta.buffer, meta.byteOffset, meta.byteLength);
@@ -168,7 +169,7 @@ export async function extractAndVerify(packageBytes, release, signal) {
     image,
     info: {
       ...info, metadataVersion: cstring(meta.subarray(38, 70), "metadata version"),
-      device: device.id, device: device.id, plainSha256: release.sha256, xotaSha256: hex(await digest(packageBytes, signal))
+      device: device.id, plainSha256: release.sha256, xotaSha256: hex(await digest(packageBytes, signal))
     }
   };
 }
