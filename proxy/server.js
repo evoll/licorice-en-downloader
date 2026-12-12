@@ -57,9 +57,11 @@ function allowedTarget(req, res) {
   if (isApiRequest(req)) {
     if (req.method !== "GET") return reject(res, 405, "Method not allowed", { allow: "GET" });
     const query = parsed.searchParams;
-    if (!MODELS.has(query.get("device_type")) || query.get("ota_type") !== "1" ||
+    const keys = [...query.keys()];
+    if (keys.length !== 5 || new Set(keys).size !== 5 ||
+        !MODELS.has(query.get("device_type")) || query.get("ota_type") !== "1" ||
         query.get("lng") !== "en" || query.get("device_id") !== "" ||
-        query.get("current_version") !== "V0.0.0" || [...query.keys()].some((key) =>
+        query.get("current_version") !== "V0.0.0" || keys.some((key) =>
           !["device_type", "ota_type", "lng", "device_id", "current_version"].includes(key))) {
       return reject(res, 400, "Unsupported update query");
     }
