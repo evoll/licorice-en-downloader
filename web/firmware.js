@@ -24,8 +24,8 @@ export const DEVICES = Object.freeze({
 });
 export const DEFAULT_DEVICE = "x4pro";
 export const CHANNELS = Object.freeze({
-  licorice: Object.freeze({ id: "licorice", name: "Licorice EN (Global)", otaType: 1, filename: "Licorice" }),
-  xtos: Object.freeze({ id: "xtos", name: "XT/XTOS (Global)", otaType: 0, filename: "XTOS" })
+  licorice: Object.freeze({ id: "licorice", name: "Licorice EN (Global)", otaType: 1, filename: "Licorice", suffix: "EN" }),
+  xtos: Object.freeze({ id: "xtos", name: "XT/XTOS (Global)", otaType: 0, filename: "XTOS", suffix: "Global" })
 });
 export const DEFAULT_CHANNEL = "licorice";
 const KEY_TABLES = [
@@ -101,7 +101,7 @@ export class ReleaseClient {
     if (alternate && (typeof alternate !== "string" || !/^[0-9a-f]{64}$/i.test(alternate) || alternate.toLowerCase() !== data.plain_sha256.toLowerCase())) fail("SHA-256 из API не совпадают.");
     return {
       device: this.device, version: data.version, url: url.href, size: data.size, plainSize: data.plain_size,
-      stem: `XT_${this.channel.filename}_${data.version}_${this.device.filename}_EN`,
+      stem: `XT_${this.channel.filename}_${data.version}_${this.device.filename}_${this.channel.suffix}`,
       channel: this.channel,
       sha256: data.plain_sha256.toLowerCase(),
       uploaded: typeof data.upload_time === "string" ? data.upload_time : "",
