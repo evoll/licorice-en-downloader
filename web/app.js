@@ -16,6 +16,8 @@ function bytes(n) {
 }
 function resetRelease() {
   state.release = null;
+  $("corsFallback").classList.add("hidden");
+  $("xotaFileInput").value = "";
   $("downloadButton").disabled = true;
   for (const id of ["version", "packageSize", "imageSize", "uploaded", "sha"]) $(id).textContent = "—";
   $("changelog").textContent = t("Нет актуальной информации.");
@@ -36,6 +38,7 @@ async function checkRelease() {
     const release = await client.check(state.controller.signal);
     if (!release) { status(t("Официальный API не сообщил о доступной прошивке."), "warn"); return; }
     state.release = release;
+    $("xotaFallbackLink").href = release.url;
     $("version").textContent = release.version;
     $("packageSize").textContent = bytes(release.size);
     $("imageSize").textContent = bytes(release.plainSize);
@@ -43,6 +46,7 @@ async function checkRelease() {
     $("sha").textContent = release.sha256;
     $("changelog").textContent = release.changelog || t("Описание обновления отсутствует.");
     $("downloadButton").disabled = false;
+    $("corsFallback").classList.add("hidden");
     status(t("Получены данные официальной прошивки X4 Pro Licorice EN. Можно загружать BIN."));
   } catch (error) {
     const message = error?.name === "AbortError" ? t("Проверка отменена.") : (error instanceof TypeError ? t("Браузер не получил ответ. Проверьте соединение и CORS-разрешения серверов XTEINK.") : (t(error?.message || "") || t("Не удалось получить информацию о прошивке.")));
@@ -59,12 +63,14 @@ async function downloadFirmware() {
   $("progress").value = 0;
   $("fileInfo").textContent = "";
   let stageHint = null;
+  let downloading = true;
   try {
     status(t("Загрузка зашифрованного XOTA…"));
     const packageBytes = await new ReleaseClient().download(state.release, controller.signal, (loaded, total) => {
       $("progress").value = total ? Math.min(100, loaded / total * 100) : 0;
       status(total ? t("Загрузка XOTA: ") + bytes(loaded) + " / " + bytes(total) : t("Загрузка XOTA: ") + bytes(loaded));
     });
+    downloading = false;
     status(t("Расшифровка, извлечение и проверка ESP32-S3 BIN…"));
     stageHint = scheduleStageHint();
     const verified = await extractAndVerify(packageBytes, state.release, controller.signal);
@@ -81,8 +87,15 @@ async function downloadFirmware() {
     $("fileInfo").textContent = t("Сохранено в загрузки браузера. SHA-256: ") + verified.info.plainSha256;
     status(t("BIN успешно проверен и передан браузеру для сохранения."));
   } catch (error) {
-    const message = error?.name === "AbortError" ? t("Операция отменена.") : (error instanceof TypeError ? t("Браузер не получил файл. Проверьте соединение и CORS-разрешения сервера XTEINK.") : (t(error?.message || "") || t("Не удалось загрузить и проверить прошивку.")));
-    status(message, error?.name === "AbortError" ? "warn" : "error");
+    if (downloading && error instanceof TypeError && error?.name !== "AbortError") {
+      $("progress").classList.add("hidden");
+      $("progress").value = 0;
+      $("corsFallback").classList.remove("hidden");
+      status(t("Браузер не смог прочитать ответ CDN (возможна блокировка CORS или перенаправления). Используйте резервный способ ниже: скачайте XOTA по прямой ссылке и выберите этот файл для локальной проверки."), "warn");
+    } else {
+      const message = error?.name === "AbortError" ? t("Операция отменена.") : (t(error?.message || "") || t("Не удалось загрузить и проверить прошивку."));
+      status(message, error?.name === "AbortError" ? "warn" : "error");
+    }
   } finally {
     if (stageHint) clearTimeout(stageHint);
     if (state.controller === controller) state.controller = null;
@@ -90,6 +103,42 @@ async function downloadFirmware() {
     setBusy(false);
   }
 }
+
+async function verifyLocalXota(file) {
+  if (!state.release || state.busy || !file) return;
+  setBusy(true);
+  const controller = new AbortController();
+  state.controller = controller;
+  setCancelable(true);
+  try {
+    if (file.size !== state.release.size) throw new Error("Размер загруженного XOTA не совпадает с API.");
+    status(t("Проверка выбранного XOTA и локальная расшифровка…"));
+    const packageBytes = new Uint8Array(await file.arrayBuffer());
+    const verified = await extractAndVerify(packageBytes, state.release, controller.signal);
+    const blob = new Blob([verified.image], { type: "application/octet-stream" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `XT_Licorice_${state.release.version}_X4Pro_EN.bin`;
+    document.body.append(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 30_000);
+    $("fileInfo").textContent = t("BIN успешно проверен и передан браузеру для сохранения. SHA-256: ") + verified.info.plainSha256;
+    $("corsFallback").classList.add("hidden");
+    status(t("BIN успешно проверен и передан браузеру для сохранения."));
+  } catch (error) {
+    const message = error?.name === "AbortError" ? t("Операция отменена.") : (t(error?.message || "") || t("Не удалось загрузить и проверить прошивку."));
+    status(message, error?.name === "AbortError" ? "warn" : "error");
+  } finally {
+    state.controller = null;
+    setCancelable(false);
+    setBusy(false);
+    $("xotaFileInput").value = "";
+  }
+}
+
+$("xotaFileInput").addEventListener("change", (event) => verifyLocalXota(event.target.files?.[0]));
 $("checkButton").addEventListener("click", checkRelease);
 $("cancelButton").addEventListener("click", () => { if (state.controller) { state.controller.abort(); status(t("Отмена запрошена…"), "warn"); } });
 $("downloadButton").addEventListener("click", downloadFirmware);

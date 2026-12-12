@@ -84,7 +84,15 @@ const dictionaries = {
     "BIN успешно проверен и передан браузеру для сохранения.":"BIN verified successfully and handed to the browser for saving.",
     "Браузер не получил файл. Проверьте соединение и CORS-разрешения сервера XTEINK.":"The browser could not receive the file. Check your connection and XTEINK server CORS permissions.",
     "Не удалось загрузить и проверить прошивку.":"Could not download and verify the firmware.",
-    "Отмена запрошена…":"Cancellation requested…","Загрузка XOTA: ":"Downloading XOTA: "
+    "Отмена запрошена…":"Cancellation requested…","Загрузка XOTA: ":"Downloading XOTA: ",
+    "Резервный способ загрузки.":"Fallback download method.",
+    "Если CDN запрещает браузеру читать файл через CORS, скачайте исходный XOTA обычной ссылкой. После загрузки выберите этот файл здесь: расшифровка и все проверки BIN выполняются локально в браузере.":"If the CDN blocks browser access through CORS, download the original XOTA using the direct link. Then select the downloaded file here; BIN decryption and all verification run locally in your browser.",
+    "Скачать исходный XOTA с официального сервера XTEINK":"Download original XOTA from the official XTEINK server",
+    "Выбрать скачанный файл XOTA:":"Select the downloaded XOTA file:",
+    "XOTA не отправляется на GitHub Pages или другие серверы. Сохраняйте файл только с официального домена XTEINK.":"The XOTA is not uploaded to GitHub Pages or any other server. Only download it from the official XTEINK domain.",
+    "Браузер не смог прочитать ответ CDN (возможна блокировка CORS или перенаправления). Используйте резервный способ ниже: скачайте XOTA по прямой ссылке и выберите этот файл для локальной проверки.":"The browser could not read the CDN response (CORS or a redirect restriction may be involved). Use the fallback below: download the XOTA directly, then select that file for local verification.",
+    "Проверка выбранного XOTA и локальная расшифровка…":"Verifying the selected XOTA and decrypting it locally…"
+
   },
   ja: {
     "Licorice EN Downloader — Web Firmware Downloader":"Licorice EN Downloader — Web Firmware Downloader",
@@ -126,7 +134,15 @@ const dictionaries = {
     "BIN успешно проверен и передан браузеру для сохранения.":"BINの検証が完了し、ブラウザーに保存を要求しました。",
     "Браузер не получил файл. Проверьте соединение и CORS-разрешения сервера XTEINK.":"ブラウザーがファイルを受信できません。接続とXTEINKサーバーのCORS設定を確認してください。",
     "Не удалось загрузить и проверить прошивку.":"ファームウェアをダウンロード・検証できませんでした。",
-    "Отмена запрошена…":"キャンセルを要求しました…","Загрузка XOTA: ":"XOTAダウンロード: "
+    "Отмена запрошена…":"キャンセルを要求しました…","Загрузка XOTA: ":"XOTAダウンロード: ",
+    "Резервный способ загрузки.":"代替ダウンロード方法",
+    "Если CDN запрещает браузеру читать файл через CORS, скачайте исходный XOTA обычной ссылкой. После загрузки выберите этот файл здесь: расшифровка и все проверки BIN выполняются локально в браузере.":"CDNのCORS制限によりブラウザーがファイルを読み取れない場合は、直接リンクから元のXOTAをダウンロードしてください。その後、ここでファイルを選択すると、BINの復号とすべての検証をブラウザー内で実行します。",
+    "Скачать исходный XOTA с официального сервера XTEINK":"XTEINK公式サーバーから元のXOTAをダウンロード",
+    "Выбрать скачанный файл XOTA:":"ダウンロードしたXOTAファイルを選択:",
+    "XOTA не отправляется на GitHub Pages или другие серверы. Сохраняйте файл только с официального домена XTEINK.":"XOTAはGitHub Pagesや他のサーバーに送信されません。XTEINK公式ドメインからのみダウンロードしてください。",
+    "Браузер не смог прочитать ответ CDN (возможна блокировка CORS или перенаправления). Используйте резервный способ ниже: скачайте XOTA по прямой ссылке и выберите этот файл для локальной проверки.":"ブラウザーがCDNの応答を読み取れませんでした（CORSまたはリダイレクト制限の可能性があります）。下の代替方法を使用してください。XOTAを直接ダウンロードし、そのファイルを選択してローカルで検証します。",
+    "Проверка выбранного XOTA и локальная расшифровка…":"選択したXOTAを検証し、ローカルで復号しています…"
+
   }
 };
 
