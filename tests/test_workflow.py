@@ -13,7 +13,7 @@ from urllib.error import URLError
 
 from cryptography.hazmat.primitives.ciphers import Cipher, algorithms, modes
 
-from licorice.core import AppError, Cancelled, Release, X4_PRO, validate_url
+from licorice.core import AppError, Cancelled, Release, X4_PRO, X4_CLASSIC, validate_url
 from licorice.firmware import derive_key, extract_xota, verify_esp_image
 from licorice.network import Client, ValidatedRedirect
 from licorice.service import SaveOptions, acquire
@@ -81,6 +81,19 @@ class ManifestTests(unittest.TestCase):
     def test_valid_manifest(self):
         _, release, _, _ = sample()
         self.assertEqual(release.stem, "XT_Licorice_26111201_X4Pro_EN")
+
+    def test_x4_classic_profile_matches_firmware_identifiers(self):
+        self.assertEqual(X4_CLASSIC.model, "ESP32S3_X4_CLA_Licorice")
+        self.assertEqual(X4_CLASSIC.image_device, "ESP32S3_X4_CLA")
+        self.assertEqual(X4_CLASSIC.package_variant, "Licorice")
+        self.assertEqual(X4_CLASSIC.esp_chip, 9)
+        self.assertEqual(X4_CLASSIC.ota_type, 1)
+        payload, _, _, _ = sample()
+        payload["data"]["download_url"] = payload["data"]["download_url"].replace(
+            "ESP32S3_X4_TL_Licorice", X4_CLASSIC.model).replace("-X4PRO-", "-X4CLA-")
+        release = Release.parse(payload, X4_CLASSIC)
+        self.assertEqual(release.device, X4_CLASSIC)
+        self.assertEqual(release.stem, "XT_Licorice_26111201_X4Classic_EN")
 
     def test_rejects_wrong_distribution_and_model(self):
         for original, replacement in [("-EN-", "-CH-"), ("-X4PRO-", "-X4C-"),
@@ -214,6 +227,15 @@ class StorageAndWorkflowTests(unittest.TestCase):
             self.assertEqual(loaded.destination_path(moved), moved / "downloads" / "FW")
             settings.set_destination(base.parent / "external", base)
             self.assertTrue(Path(settings.destination).is_absolute())
+
+    def test_selected_device_is_persisted(self):
+        with tempfile.TemporaryDirectory() as folder:
+            base = Path(folder)
+            settings = Settings(device_id="x4classic")
+            settings.save(base)
+            loaded, warning = Settings.load(base)
+            self.assertFalse(warning)
+            self.assertEqual(loaded.device_id, "x4classic")
 
     def test_broken_settings_preserved(self):
         with tempfile.TemporaryDirectory() as folder:
