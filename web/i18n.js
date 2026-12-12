@@ -181,7 +181,7 @@ const firmwareErrors = {
 "API вернул некорректный URL прошивки (ожидался HTTPS-адрес официального сервера).":["The API returned an invalid firmware URL; an official HTTPS address was expected.","APIが不正なファームウェアURLを返しました。公式HTTPSアドレスが必要です。"],
 "Официальный API вернул некорректный ответ.":["The official API returned an invalid response.","公式APIが不正な応答を返しました。"],
 "API не вернул данные прошивки; значение ответа неизвестно.":["The API returned no firmware data; the response cannot be interpreted.","APIからファームウェア情報が返されませんでした。応答を解釈できません。"],
-"Ссылка не относится к X4 Pro Licorice EN.":["The URL does not identify an X4 Pro Licorice EN release.","このURLはX4 Pro Licorice ENのリリースではありません。"],
+"Ссылка не относится к выбранному устройству и каналу.":["The URL does not match the selected device and firmware channel.","URLが選択したデバイスとファームウェアチャンネルに一致しません。"],
 "Некорректная версия прошивки.":["Invalid firmware version.","ファームウェアのバージョンが不正です。"],
 "Формат и размер XOTA не поддерживаются.":["The XOTA format or size is not supported.","XOTAの形式またはサイズはサポートされていません。"],
 "Некорректный SHA-256 из API.":["The SHA-256 value from the API is invalid.","APIから取得したSHA-256が不正です。"],
