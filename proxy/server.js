@@ -37,7 +37,7 @@ function allowedTarget(req, res) {
   const pathname = req.url || "";
   const origin = req.headers.origin || "";
   if (origin && PAGE_ORIGINS.length && !PAGE_ORIGINS.includes(origin)) return reject(res, 403, "Origin not allowed");
-  if (pathname.startsWith("/api/v1/check-update")) {
+  if (pathname.startsWith("/https://api-prod.xteink.cc/api/v1/check-update")) {
     if (req.method !== "GET") return reject(res, 405, "Method not allowed", { allow: "GET" });
     const query = new URLSearchParams(pathname.split("?")[1] || "");
     const models = new Set(["ESP32S3_X4_TL_SSD1677", "ESP32S3_X4_CLA_SSD1677"]);
@@ -46,13 +46,8 @@ function allowedTarget(req, res) {
         query.get("current_version") !== "V0.0.0") return reject(res, 400, "Unsupported update query");
     return false;
   }
-  if (pathname.startsWith("/firmware?")) {
+  if (/^\/https:\/\/(overseas-static-file\.oss-ap-southeast-1\.aliyuncs\.com|overseas-cdn-file\.xteink\.com)\//.test(pathname) && pathname.endsWith(".xota")) {
     if (req.method !== "GET") return reject(res, 405, "Method not allowed", { allow: "GET" });
-    let target;
-    try { target = new URL(new URLSearchParams(pathname.split("?")[1]).get("url")); } catch {}
-    if (!target || target.protocol !== "https:" || !FILE_HOSTS.has(target.hostname) ||
-        !target.pathname.endsWith(".xota") || target.username || target.password ||
-        (target.port && target.port !== "443")) return reject(res, 400, "Untrusted firmware URL");
     return false;
   }
   return reject(res, 404, "Not found");
@@ -71,13 +66,13 @@ const server = createServer({
     let next;
     try { next = new URL(location, req.proxyState.location); } catch { return false; }
     if (next.protocol !== "https:") return false;
-    return req.url.startsWith("/api/") ? next.hostname === API_HOST : FILE_HOSTS.has(next.hostname);
+    return req.url.startsWith("/https://api-prod.xteink.cc/") ? next.hostname === API_HOST : FILE_HOSTS.has(next.hostname);
   },
   handleResponse: (req, res, proxyReq, proxyRes) => {
-    const allowed = req.url.startsWith("/api/") ? new Set([API_HOST]) : FILE_HOSTS;
+    const allowed = req.url.startsWith("/https://api-prod.xteink.cc/") ? new Set([API_HOST]) : FILE_HOSTS;
     if (!allowed.has(req.proxyState.location?.hostname)) return reject(res, 502, "Upstream redirect escaped the allowlist");
     const length = Number(proxyRes.headers["content-length"] || 0);
-    if (req.url.startsWith("/firmware?") && length && length > MAX_FIRMWARE_BYTES) return reject(res, 413, "Firmware package exceeds size limit");
+    if (!req.url.startsWith("/https://api-prod.xteink.cc/") && length && length > MAX_FIRMWARE_BYTES) return reject(res, 413, "Firmware package exceeds size limit");
     return false;
   }
 });
