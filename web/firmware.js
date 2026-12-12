@@ -185,11 +185,11 @@ export async function extractAndVerify(packageBytes, release, signal) {
   if (!(packageBytes instanceof Uint8Array) || packageBytes.length !== release.size ||
       new TextDecoder().decode(packageBytes.subarray(0, 4)) !== "XOTA") fail("Размер или заголовок XOTA некорректен.");
   const device = release.device || DEVICES[DEFAULT_DEVICE];
-  const decoded = await aesCtrDecrypt(packageBytes.subarray(20), packageBytes.subarray(4, 20), device.otaType);
+  const decoded = await aesCtrDecrypt(packageBytes.subarray(20), packageBytes.subarray(4, 20), release.channel?.otaType ?? device.otaType);
   checkAbort(signal);
   const meta = decoded.subarray(0, 182), image = decoded.subarray(182);
   const view = new DataView(meta.buffer, meta.byteOffset, meta.byteLength);
-  if (u32(view, 0) !== release.plainSize || meta[36] !== device.otaType || meta[37] !== 0 ||
+  if (u32(view, 0) !== release.plainSize || meta[36] !== (release.channel?.otaType ?? device.otaType) || meta[37] !== 0 ||
       hex(meta.subarray(4, 36)) !== release.sha256) fail("Внутренние метаданные XOTA не совпадают с API.");
   if (cstring(meta.subarray(70, 94), "device") !== device.imageDevice || cstring(meta.subarray(94, 118), "variant") !== device.variant) fail("XOTA предназначен не для выбранного устройства Licorice.");
   if (image.length !== release.plainSize || hex(await digest(image, signal)) !== release.sha256) fail("Размер или SHA-256 BIN не совпадает с API.");
