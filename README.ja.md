@@ -1,10 +1,15 @@
 # Licorice EN Downloader
 
-日本語 | [English](README.md)
+日本語 | [English](README.md) | [Русский](docs/ru/index.html)
 
 XTEINK製電子書籍リーダー X4 Pro用のLicorice EN版を公式Global更新APIから取得し、Rescue OSで導入するアプリBINとして保存する、Windows用の非公式ツールです。ソースコードはMITライセンスで公開します。
 
 **現在は開発版 v0.2.1です。** 公式配布物の取得・抽出・検証・保存は確認していますが、出力BINの実機導入・起動・言語選択は未検証です。
+
+## Web版
+
+- [ブラウザー版ファームウェアダウンローダー](https://evoll.github.io/licorice-en-downloader/)
+- [ロシア語マニュアル](https://evoll.github.io/licorice-en-downloader/manual/ru/)
 
 ## ダウンロード
 
@@ -27,7 +32,7 @@ XTEINK製電子書籍リーダー X4 Pro用のLicorice EN版を公式Global更�
 
 Rescue OSの入手先：[Rescue OS for X4 Pro — 作者Eさんの配布記事](https://note.com/ample_zephyr2723/n/necd67d1bccb3)。記事内のダウンロード欄を確認してください。準備についてはマニュアルの第5章で別に扱います。
 
-画面・マニュアルは日本語と英語に対応しています（画面はWindowsの表示言語に合わせて自動選択し、「設定」から変更できます）。配布元の更新内容は原文で表示します。端末接続・アカウント・実端末IDの入力は必要ありません。FWへのパッチや、端末への直接書き込みは行いません。
+画面・マニュアルは日本語・英語・ロシア語に対応しています（画面はWindowsの表示言語に合わせて自動選択し、「設定」から変更できます）。配布元の更新内容は原文で表示します。端末接続・アカウント・実端末IDの入力は必要ありません。FWへのパッチや、端末への直接書き込みは行いません。
 
 ## 機能
 

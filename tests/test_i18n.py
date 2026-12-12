@@ -40,8 +40,10 @@ class CatalogTests(unittest.TestCase):
         self.assertEqual(sorted(set(i18n.EN) - used), [])
 
     def test_placeholders_match(self):
+        self.assertEqual(set(i18n.EN), set(i18n.RU))
         for japanese, english in i18n.EN.items():
             self.assertEqual(fields(japanese), fields(english), japanese)
+            self.assertEqual(fields(japanese), fields(i18n.RU[japanese]), japanese)
 
     def test_english_entries_contain_no_japanese(self):
         for japanese, english in i18n.EN.items():
@@ -64,13 +66,20 @@ class CatalogTests(unittest.TestCase):
         with patch.dict(os.environ, {"LICORICE_LANG": "ja"}):
             self.assertEqual(i18n.set_language("bogus"), "ja")
 
+    def test_russian_catalog_and_detection(self):
+        i18n.set_language("ru")
+        self.assertEqual(i18n.tr("BINをダウンロード"), "Скачать BIN")
+        self.assertIn("HTTP 503", i18n.tr("公式配布先への接続に失敗しました（HTTP {code}）。配布情報を再確認してください。", code=503))
+        with patch.dict(os.environ, {"LICORICE_LANG": "ru"}):
+            self.assertEqual(i18n.set_language("auto"), "ru")
+
     def test_settings_language_round_trip_and_fallback(self):
         with tempfile.TemporaryDirectory() as folder:
             base = Path(folder)
-            settings = Settings(language="en")
+            settings = Settings(language="ru")
             settings.save(base)
             loaded, warning = Settings.load(base)
-            self.assertEqual((loaded.language, warning), ("en", ""))
+            self.assertEqual((loaded.language, warning), ("ru", ""))
             payload = json.loads((base / "settings.json").read_text(encoding="utf-8"))
             for value in ("fr", ["en"], None):
                 payload["language"] = value

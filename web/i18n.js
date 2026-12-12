@@ -1,0 +1,212 @@
+const dictionaries = {
+  ru: {
+    "Licorice EN Downloader — Web Firmware Downloader":"Licorice EN Downloader — загрузчик прошивки",
+    "Unofficial · XTEINK X4 Pro · Licorice EN":"Неофициальный проект · XTEINK X4 Pro · Licorice EN",
+    "Получение официальной прошивки, проверка и сохранение BIN прямо в браузере.":"Загрузка официальной прошивки, проверка и сохранение BIN прямо в браузере.",
+    "Web Edition · GitHub Pages · Без установки приложения":"Веб-версия · GitHub Pages · Без установки",
+    "Информация о прошивке":"Информация о прошивке",
+    "Устройство":"Устройство","Канал":"Канал","Версия приложения":"Версия приложения",
+    "Доступная версия FW":"Доступная версия FW","Размер XOTA":"Размер XOTA","Размер BIN":"Размер BIN",
+    "Дата публикации":"Дата публикации","Описание обновления":"Описание обновления",
+    "Нажмите «Проверить обновления».":"Нажмите «Проверить обновления».",
+    "Проверить обновления":"Проверить обновления","Скачать проверенный BIN":"Скачать проверенный BIN",
+    "Отменить операцию":"Отменить операцию","Готово к проверке официального API.":"Готово к проверке официального API.",
+    "Проверка и сохранение":"Проверка и сохранение","Целевой образ":"Целевой образ",
+    "Формат источника":"Формат источника","Что проверяется":"Что проверяется",
+    "Официальная HTTPS-ссылка и X4 Pro / EN идентификаторы.":"Официальная HTTPS-ссылка и идентификаторы X4 Pro / EN.",
+    "Размер полученного XOTA и размер расшифрованного BIN.":"Размер XOTA и расшифрованного BIN.",
+    "SHA-256 BIN и сведения внутри контейнера.":"SHA-256 BIN и метаданные контейнера.",
+    "ESP32-S3 image header, сегменты, XOR и конечный SHA-256.":"Заголовок ESP32-S3, сегменты, XOR и итоговый SHA-256.",
+    "Важно.":"Важно.","Страница сохраняет BIN на компьютер. Она не устанавливает Rescue OS и не прошивает устройство автоматически. Перед использованием BIN проверьте руководство Rescue OS и создайте резервную копию.":"Страница сохраняет BIN на компьютер. Она не устанавливает Rescue OS и не прошивает устройство автоматически. Перед использованием BIN изучите руководство Rescue OS и создайте резервную копию.",
+    "Приватность":"Приватность",
+    "Страница не запрашивает аккаунт, device ID или подключение устройства. Запросы выполняются из браузера напрямую к официальным серверам XTEINK. Ничего не загружается на сервер GitHub Pages.":"Страница не запрашивает аккаунт, device ID или подключение устройства. Браузер обращается напрямую к официальным серверам XTEINK. Данные не загружаются на GitHub Pages.",
+    "Исходный код":"Исходный код","Windows-версия":"Windows-версия","Руководство":"Руководство",
+    "Совместимость браузера":"Совместимость браузера",
+    "Требуется современный браузер с Web Crypto API и поддержкой потоковой загрузки. Страница использует HTTPS GitHub Pages; Internet Explorer не поддерживается.":"Нужен современный браузер с Web Crypto API и потоковой загрузкой. Сайт работает через HTTPS GitHub Pages; Internet Explorer не поддерживается.",
+    "Если браузер блокирует запрос":"Если браузер блокирует запрос",
+    "Браузерная политика CORS контролируется серверами XTEINK. При ошибке CORS используйте Windows-версию из Releases. Не вводите файлы устройства или персональные данные на сторонних сайтах.":"Политика CORS определяется серверами XTEINK. Если браузер сообщает об ошибке CORS, используйте Windows-версию из Releases. Не передавайте файлы устройства и личные данные сторонним сайтам.",
+    "Неофициальный проект, не связан с XTEINK. Логотипы и прошивка принадлежат их правообладателям. Web Edition не выполняет прямую запись во flash- память устройства.":"Неофициальный проект, не связанный с XTEINK. Права на логотипы и прошивку принадлежат их владельцам. Веб-версия не записывает данные непосредственно во flash-память устройства.",
+    "Нет актуальной информации.":"Нет актуальной информации.",
+    "Запрос к официальному Global API…":"Запрос к официальному Global API…",
+    "Официальный API не сообщил доступную прошивку.":"Официальный API не сообщил о доступной прошивке.",
+    "Не указана API":"Не указана API","Описание обновления отсутствует.":"Описание обновления отсутствует.",
+    "Получены данные официального X4 Pro Licorice EN. Можно загружать BIN.":"Получены данные официальной прошивки X4 Pro Licorice EN. Можно загружать BIN.",
+    "Проверка отменена.":"Проверка отменена.","Операция отменена.":"Операция отменена.",
+    "Браузер не смог получить ответ. Проверьте соединение и CORS-разрешения серверов XTEINK.":"Браузер не получил ответ. Проверьте соединение и CORS-разрешения серверов XTEINK.",
+    "Не удалось получить информацию о прошивке.":"Не удалось получить информацию о прошивке.",
+    "Загрузка зашифрованного XOTA…":"Загрузка зашифрованного XOTA…",
+    "Расшифровка, извлечение и проверка ESP32-S3 BIN…":"Расшифровка, извлечение и проверка ESP32-S3 BIN…",
+    "Проверка образа выполняется локально…":"Проверка образа выполняется локально…",
+    "Сохранено в загрузки браузера. SHA-256: ":"Сохранено в загрузки браузера. SHA-256: ",
+    "BIN успешно проверен и передан браузеру для сохранения.":"BIN успешно проверен и передан браузеру для сохранения.",
+    "Браузер не смог получить файл. Проверьте соединение и CORS-разрешения сервера XTEINK.":"Браузер не получил файл. Проверьте соединение и CORS-разрешения сервера XTEINK.",
+    "Не удалось загрузить и проверить прошивку.":"Не удалось загрузить и проверить прошивку.",
+    "Отмена запрошена…":"Отмена запрошена…",
+    "Загрузка XOTA: ":"Загрузка XOTA: "
+  },
+  en: {
+    "Licorice EN Downloader — Web Firmware Downloader":"Licorice EN Downloader — Web Firmware Downloader",
+    "Unofficial · XTEINK X4 Pro · Licorice EN":"Unofficial · XTEINK X4 Pro · Licorice EN",
+    "Получение официальной прошивки, проверка и сохранение BIN прямо в браузере.":"Fetch, verify and save the official firmware BIN directly in your browser.",
+    "Web Edition · GitHub Pages · Без установки приложения":"Web Edition · GitHub Pages · No installation required",
+    "Информация о прошивке":"Firmware information","Устройство":"Device","Канал":"Channel",
+    "Версия приложения":"Application version","Доступная версия FW":"Available firmware version",
+    "Размер XOTA":"XOTA size","Размер BIN":"BIN size","Дата публикации":"Release date",
+    "Описание обновления":"Release notes","Нажмите «Проверить обновления».":"Click “Check for updates”.",
+    "Проверить обновления":"Check for updates","Скачать проверенный BIN":"Download verified BIN",
+    "Отменить операцию":"Cancel operation","Готово к проверке официального API.":"Ready to check the official API.",
+    "Проверка и сохранение":"Verification and download","Целевой образ":"Target image",
+    "Формат источника":"Source format","Что проверяется":"Validation checks",
+    "Официальная HTTPS-ссылка и X4 Pro / EN идентификаторы.":"Official HTTPS URL and X4 Pro / EN identifiers.",
+    "Размер полученного XOTA и размер расшифрованного BIN.":"Downloaded XOTA and decrypted BIN sizes.",
+    "SHA-256 BIN и сведения внутри контейнера.":"BIN SHA-256 and container metadata.",
+    "ESP32-S3 image header, сегменты, XOR и конечный SHA-256.":"ESP32-S3 image header, segments, XOR and final SHA-256.",
+    "Важно.":"Important.","Страница сохраняет BIN на компьютер. Она не устанавливает Rescue OS и не прошивает устройство автоматически. Перед использованием BIN проверьте руководство Rescue OS и создайте резервную копию.":"This page saves the BIN to your computer. It does not install Rescue OS or flash the device. Read the Rescue OS guide and make a backup before using the BIN.",
+    "Приватность":"Privacy",
+    "Страница не запрашивает аккаунт, device ID или подключение устройства. Запросы выполняются из браузера напрямую к официальным серверам XTEINK. Ничего не загружается на сервер GitHub Pages.":"No account, device ID or device connection is requested. Your browser contacts the official XTEINK servers directly. Nothing is uploaded to GitHub Pages.",
+    "Исходный код":"Source code","Windows-версия":"Windows version","Руководство":"Manual",
+    "Совместимость браузера":"Browser compatibility",
+    "Требуется современный браузер с Web Crypto API и поддержкой потоковой загрузки. Страница использует HTTPS GitHub Pages; Internet Explorer не поддерживается.":"A modern browser with Web Crypto API and streaming downloads is required. Served over HTTPS GitHub Pages; Internet Explorer is not supported.",
+    "Если браузер блокирует запрос":"If the browser blocks a request",
+    "Браузерная политика CORS контролируется серверами XTEINK. При ошибке CORS используйте Windows-версию из Releases. Не вводите файлы устройства или персональные данные на сторонних сайтах.":"CORS is controlled by XTEINK servers. If the browser reports a CORS error, use the Windows version from Releases. Do not provide device files or personal data to third-party sites.",
+    "Неофициальный проект, не связан с XTEINK. Логотипы и прошивка принадлежат их правообладателям. Web Edition не выполняет прямую запись во flash- память устройства.":"Unofficial project, not affiliated with XTEINK. Logos and firmware remain the property of their respective owners. Web Edition does not write directly to device flash memory.",
+    "Нет актуальной информации.":"No current information.","Запрос к официальному Global API…":"Requesting the official Global API…",
+    "Официальный API не сообщил о доступной прошивке.":"The official API did not report an available firmware release.",
+    "Не указана API":"Not provided by API","Описание обновления отсутствует.":"No release notes provided.",
+    "Получены данные официальной прошивки X4 Pro Licorice EN. Можно загружать BIN.":"Official X4 Pro Licorice EN release information received. BIN is ready to download.",
+    "Проверка отменена.":"Check cancelled.","Операция отменена.":"Operation cancelled.",
+    "Браузер не получил ответ. Проверьте соединение и CORS-разрешения серверов XTEINK.":"The browser could not receive a response. Check your connection and XTEINK server CORS permissions.",
+    "Не удалось получить информацию о прошивке.":"Could not retrieve firmware information.",
+    "Загрузка зашифрованного XOTA…":"Downloading encrypted XOTA…",
+    "Расшифровка, извлечение и проверка ESP32-S3 BIN…":"Decrypting, extracting and verifying ESP32-S3 BIN…",
+    "Проверка образа выполняется локально…":"Image verification is running locally…",
+    "Сохранено в загрузки браузера. SHA-256: ":"Saved to browser downloads. SHA-256: ",
+    "BIN успешно проверен и передан браузеру для сохранения.":"BIN verified successfully and handed to the browser for saving.",
+    "Браузер не получил файл. Проверьте соединение и CORS-разрешения сервера XTEINK.":"The browser could not receive the file. Check your connection and XTEINK server CORS permissions.",
+    "Не удалось загрузить и проверить прошивку.":"Could not download and verify the firmware.",
+    "Отмена запрошена…":"Cancellation requested…","Загрузка XOTA: ":"Downloading XOTA: "
+  },
+  ja: {
+    "Licorice EN Downloader — Web Firmware Downloader":"Licorice EN Downloader — Web Firmware Downloader",
+    "Unofficial · XTEINK X4 Pro · Licorice EN":"非公式 · XTEINK X4 Pro · Licorice EN",
+    "Получение официальной прошивки, проверка и сохранение BIN прямо в браузере.":"公式ファームウェアを取得・検証し、BINをブラウザーに保存します。",
+    "Web Edition · GitHub Pages · Без установки приложения":"Web版 · GitHub Pages · インストール不要",
+    "Информация о прошивке":"ファームウェア情報","Устройство":"デバイス","Канал":"チャンネル",
+    "Версия приложения":"アプリケーションバージョン","Доступная версия FW":"利用可能なFWバージョン",
+    "Размер XOTA":"XOTAサイズ","Размер BIN":"BINサイズ","Дата публикации":"公開日",
+    "Описание обновления":"更新内容","Нажмите «Проверить обновления».":"「更新を確認」をクリックしてください。",
+    "Проверить обновления":"更新を確認","Скачать проверенный BIN":"検証済みBINをダウンロード",
+    "Отменить операцию":"操作をキャンセル","Готово к проверке официального API.":"公式APIを確認する準備ができました。",
+    "Проверка и сохранение":"検証と保存","Целевой образ":"対象イメージ",
+    "Формат источника":"ソース形式","Что проверяется":"検証項目",
+    "Официальная HTTPS-ссылка и X4 Pro / EN идентификаторы.":"公式HTTPS URLとX4 Pro / EN識別子。",
+    "Размер полученного XOTA и размер расшифрованного BIN.":"取得したXOTAと復号BINのサイズ。",
+    "SHA-256 BIN и сведения внутри контейнера.":"BINのSHA-256とコンテナ情報。",
+    "ESP32-S3 image header, сегменты, XOR и конечный SHA-256.":"ESP32-S3イメージヘッダー、セグメント、XOR、最終SHA-256。",
+    "Важно.":"重要。","Страница сохраняет BIN на компьютер. Она не устанавливает Rescue OS и не прошивает устройство автоматически. Перед использованием BIN проверьте руководство Rescue OS и создайте резервную копию.":"このページはBINをPCに保存します。Rescue OSのインストールや端末への書き込みは行いません。使用前にRescue OSの説明書を確認し、バックアップを作成してください。",
+    "Приватность":"プライバシー",
+    "Страница не запрашивает аккаунт, device ID или подключение устройства. Запросы выполняются из браузера напрямую к официальным серверам XTEINK. Ничего не загружается на сервер GitHub Pages.":"アカウント、device ID、端末接続は不要です。ブラウザーからXTEINK公式サーバーへ直接アクセスします。GitHub Pagesにはデータを送信しません。",
+    "Исходный код":"ソースコード","Windows-версия":"Windows版","Руководство":"マニュアル",
+    "Совместимость браузера":"ブラウザーの互換性",
+    "Требуется современный браузер с Web Crypto API и поддержкой потоковой загрузки. Страница использует HTTPS GitHub Pages; Internet Explorer не поддерживается.":"Web Crypto APIとストリーミングダウンロードに対応した最新ブラウザーが必要です。HTTPSのGitHub Pagesで動作します。Internet Explorerには対応していません。",
+    "Если браузер блокирует запрос":"ブラウザーがリクエストをブロックする場合",
+    "Браузерная политика CORS контролируется серверами XTEINK. При ошибке CORS используйте Windows-версию из Releases. Не вводите файлы устройства или персональные данные на сторонних сайтах.":"CORSポリシーはXTEINKサーバー側で設定されます。CORSエラーが発生した場合はReleasesのWindows版を使用してください。端末ファイルや個人情報を第三者サイトに送信しないでください。",
+    "Неофициальный проект, не связан с XTEINK. Логотипы и прошивка принадлежат их правообладателям. Web Edition не выполняет прямую запись во flash- память устройства.":"XTEINKとは無関係の非公式プロジェクトです。ロゴとファームウェアの権利は各権利者に帰属します。Web版は端末のフラッシュメモリに直接書き込みません。",
+    "Нет актуальной информации.":"最新情報はありません。","Запрос к официальному Global API…":"公式Global APIに問い合わせています…",
+    "Официальный API не сообщил о доступной прошивке.":"公式APIから利用可能なファームウェアは報告されませんでした。",
+    "Не указана API":"APIに記載なし","Описание обновления отсутствует.":"更新内容はありません。",
+    "Получены данные официальной прошивки X4 Pro Licorice EN. Можно загружать BIN.":"X4 Pro Licorice EN公式リリース情報を取得しました。BINをダウンロードできます。",
+    "Проверка отменена.":"確認をキャンセルしました。","Операция отменена.":"操作をキャンセルしました。",
+    "Браузер не получил ответ. Проверьте соединение и CORS-разрешения серверов XTEINK.":"ブラウザーが応答を受信できません。接続とXTEINKサーバーのCORS設定を確認してください。",
+    "Не удалось получить информацию о прошивке.":"ファームウェア情報を取得できませんでした。",
+    "Загрузка зашифрованного XOTA…":"暗号化XOTAをダウンロードしています…",
+    "Расшифровка, извлечение и проверка ESP32-S3 BIN…":"ESP32-S3 BINを復号・抽出・検証しています…",
+    "Проверка образа выполняется локально…":"イメージをローカルで検証しています…",
+    "Сохранено в загрузки браузера. SHA-256: ":"ブラウザーのダウンロードに保存しました。SHA-256: ",
+    "BIN успешно проверен и передан браузеру для сохранения.":"BINの検証が完了し、ブラウザーに保存を要求しました。",
+    "Браузер не получил файл. Проверьте соединение и CORS-разрешения сервера XTEINK.":"ブラウザーがファイルを受信できません。接続とXTEINKサーバーのCORS設定を確認してください。",
+    "Не удалось загрузить и проверить прошивку.":"ファームウェアをダウンロード・検証できませんでした。",
+    "Отмена запрошена…":"キャンセルを要求しました…","Загрузка XOTA: ":"XOTAダウンロード: "
+  }
+};
+
+const firmwareErrors = {
+"Некорректный URL-путь в API.":["Invalid URL path in the API response.","APIレスポンスのURLパスが不正です。"],
+"API вернул некорректный URL прошивки (ожидался HTTPS-адрес официального сервера).":["The API returned an invalid firmware URL; an official HTTPS address was expected.","APIが不正なファームウェアURLを返しました。公式HTTPSアドレスが必要です。"],
+"Официальный API вернул некорректный ответ.":["The official API returned an invalid response.","公式APIが不正な応答を返しました。"],
+"API не вернул данные прошивки; значение ответа неизвестно.":["The API returned no firmware data; the response cannot be interpreted.","APIからファームウェア情報が返されませんでした。応答を解釈できません。"],
+"Ссылка не относится к X4 Pro Licorice EN.":["The URL does not identify an X4 Pro Licorice EN release.","このURLはX4 Pro Licorice ENのリリースではありません。"],
+"Некорректная версия прошивки.":["Invalid firmware version.","ファームウェアのバージョンが不正です。"],
+"Формат и размер XOTA не поддерживаются.":["The XOTA format or size is not supported.","XOTAの形式またはサイズはサポートされていません。"],
+"Некорректный SHA-256 из API.":["The SHA-256 value from the API is invalid.","APIから取得したSHA-256が不正です。"],
+"SHA-256 из API не совпадают.":["The SHA-256 values returned by the API do not match.","APIが返したSHA-256が一致しません。"],
+"Размер HTTP-ответа не совпадает с API.":["The HTTP response size does not match the API metadata.","HTTP応答のサイズがAPIのメタデータと一致しません。"],
+"Размер загруженного XOTA не совпадает с API.":["The downloaded XOTA size does not match the API metadata.","ダウンロードしたXOTAのサイズがAPIのメタデータと一致しません。"],
+"Загруженный XOTA превышает ожидаемый размер.":["The downloaded XOTA exceeds the expected size.","ダウンロードしたXOTAが想定サイズを超えています。"],
+"Загруженный XOTA неполный.":["The downloaded XOTA is incomplete.","ダウンロードしたXOTAが不完全です。"],
+"Неподдерживаемый тип OTA.":["Unsupported OTA type.","サポートされていないOTAタイプです。"],
+"BIN не является поддерживаемым ESP image.":["The BIN is not a supported ESP image.","BINはサポート対象のESPイメージではありません。"],
+"ESP chip ID или SHA-256 флаг не поддерживается.":["The ESP chip ID or SHA-256 flag is not supported.","ESPチップIDまたはSHA-256フラグはサポートされていません。"],
+"Заголовок ESP-сегмента обрезан.":["An ESP segment header is truncated.","ESPセグメントヘッダーが途中で切れています。"],
+"Размер ESP-сегмента некорректен.":["An ESP segment has an invalid size.","ESPセグメントのサイズが不正です。"],
+"ESP app descriptor не обнаружен.":["The ESP app descriptor was not found.","ESPアプリ記述情報が見つかりません。"],
+"Некорректная длина хвоста ESP image.":["The ESP image trailer has an invalid length.","ESPイメージ末尾の長さが不正です。"],
+"Неправильный padding ESP image.":["The ESP image padding is invalid.","ESPイメージのパディングが不正です。"],
+"ESP XOR checksum не совпадает.":["The ESP XOR checksum does not match.","ESPのXORチェックサムが一致しません。"],
+"SHA-256 хвоста ESP image не совпадает.":["The ESP image trailer SHA-256 does not match.","ESPイメージ末尾のSHA-256が一致しません。"],
+"Размер или заголовок XOTA некорректен.":["The XOTA size or header is invalid.","XOTAのサイズまたはヘッダーが不正です。"],
+"Внутренние метаданные XOTA не совпадают с API.":["The XOTA metadata does not match the API response.","XOTA内部のメタデータがAPI応答と一致しません。"],
+"XOTA предназначен не для X4 Pro Licorice.":["The XOTA is not intended for X4 Pro Licorice.","このXOTAはX4 Pro Licorice用ではありません。"],
+"Размер или SHA-256 BIN не совпадает с API.":["The BIN size or SHA-256 does not match the API metadata.","BINのサイズまたはSHA-256がAPIのメタデータと一致しません。"]
+};
+for (const [source, translations] of Object.entries(firmwareErrors)) {
+  dictionaries.en[source] = translations[0];
+  dictionaries.ja[source] = translations[1];
+}
+
+let current = "ru";
+const originalText = new WeakMap();
+const localeNames = {ru:"Русский",en:"English",ja:"日本語"};
+export function t(value) {
+  if (typeof value === "string" && value.startsWith("Адрес источника не прошёл проверку безопасности: получен ")) {
+    const match = value.match(/получен (https:\/\/[^;]+); ожидался (https:\/\/[^ ]+)\. Ссылка/);
+    if (match) {
+      if (current === "en") return `Firmware source failed security validation: received ${match[1]}, expected ${match[2]}. The API link may have changed or points to an untrusted host.`;
+      if (current === "ja") return `ファームウェアの配布元がセキュリティ検証に失敗しました。取得先: ${match[1]}、期待値: ${match[2]}。APIリンクが変更されたか、未確認のホストを指しています。`;
+    }
+  }
+  return dictionaries[current]?.[value] ?? value;
+}
+function apply() {
+  document.documentElement.lang = current;
+  document.title = t("Licorice EN Downloader — Web Firmware Downloader");
+  const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  const nodes = [];
+  while (walker.nextNode()) nodes.push(walker.currentNode);
+  for (const node of nodes) {
+    let raw = originalText.get(node);
+    if (raw === undefined) { raw = node.nodeValue; originalText.set(node, raw); }
+    const trimmed = raw.trim();
+    if (!trimmed) continue;
+    const translated = t(trimmed);
+    node.nodeValue = raw.replace(trimmed, translated);
+  }
+  const button = document.getElementById("languageButton");
+  if (button) { button.title = localeNames[current]; button.setAttribute("aria-label", "🌐 " + localeNames[current]); button.dataset.locale = current; }
+}
+export function setLanguage(next) {
+  if (!["ru","en","ja"].includes(next)) return;
+  current = next; localStorage.setItem("licorice-language", next); apply();
+  window.dispatchEvent(new CustomEvent("licorice-language-change", {detail:{language:next}}));
+}
+export function getLanguage() { return current; }
+export function initI18n() {
+  const saved = localStorage.getItem("licorice-language");
+  const detected = (navigator.language || "").toLowerCase().startsWith("ja") ? "ja" :
+    (navigator.language || "").toLowerCase().startsWith("en") ? "en" : "ru";
+  current = ["ru","en","ja"].includes(saved) ? saved : detected;
+  document.getElementById("languageButton")?.addEventListener("click", () => {
+    const order = ["ru","en","ja"]; setLanguage(order[(order.indexOf(current)+1)%order.length]);
+  });
+  apply();
+}

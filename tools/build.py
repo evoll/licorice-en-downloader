@@ -43,8 +43,24 @@ def main():
     dist, build = BASE / "dist", BASE / "build"
     build.mkdir(exist_ok=True)
     dist.mkdir(exist_ok=True)
+    # Generate a native multi-resolution Windows icon for the portable application.
+    from PIL import Image, ImageDraw
+    icon = Image.new("RGBA", (256, 256), (7, 60, 43, 255))
+    draw = ImageDraw.Draw(icon)
+    draw.rounded_rectangle((42, 18, 214, 238), radius=28, fill=(247, 244, 233, 255))
+    draw.rounded_rectangle((54, 34, 202, 220), radius=12, fill=(11, 56, 41, 255))
+    draw.polygon([(76, 80), (124, 92), (128, 84), (180, 80), (180, 142), (128, 150), (76, 142)], fill=(247, 244, 233, 255))
+    for y in (103, 119, 135):
+        draw.line((88, y, 112, y), fill=(27, 84, 57, 255), width=7)
+        draw.line((144, y, 168, y), fill=(27, 84, 57, 255), width=7)
+    draw.line((128, 153, 128, 184), fill=(107, 155, 98, 255), width=13)
+    draw.line((108, 169, 128, 190, 148, 169), fill=(107, 155, 98, 255), width=13, joint="curve")
+    draw.line((94, 202, 162, 202), fill=(247, 244, 233, 255), width=8)
+    draw.polygon([(156, 35), (181, 35), (181, 72), (168, 64), (156, 72)], fill=(216, 149, 50, 255))
+    icon_path = build / "licorice-app.ico"
+    icon.save(icon_path, format="ICO", sizes=[(256,256),(128,128),(64,64),(48,48),(32,32),(16,16)])
     subprocess.run([sys.executable, "-m", "PyInstaller", "--noconfirm", "--onefile", "--windowed",
-                    "--name", "LicoriceENDownloader", "--distpath", str(dist / "exe"),
+                    "--icon", str(icon_path), "--name", "LicoriceENDownloader", "--distpath", str(dist / "exe"),
                     "--workpath", str(build / "pyinstaller"), "--specpath", str(build), str(BASE / "main.py")],
                    cwd=BASE, check=True)
     # A fresh staging directory prevents settings/logs/FW from leaking into ZIPs.

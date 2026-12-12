@@ -1,5 +1,5 @@
 const API_HOST = "api-prod.xteink.cc";
-const FILE_HOST = "overseas-static-file.oss-ap-southeast-1.aliyuncs.com";
+const FILE_HOST = "overseas-cdn-file.xteink.com";
 const MODEL = "ESP32S3_X4_TL_Licorice";
 const IMAGE_DEVICE = "ESP32S3_X4_TL";
 const VARIANT = "Licorice";

@@ -21,6 +21,11 @@ jobs:
         uses: actions/checkout@v4
       - name: Configure Pages
         uses: actions/configure-pages@v5
+      - name: Validate browser JavaScript modules
+        run: |
+          node --input-type=module --check < web/app.js
+          node --input-type=module --check < web/firmware.js
+          node --input-type=module --check < web/i18n.js
       - name: Prepare site
         run: |
           mkdir -p _site

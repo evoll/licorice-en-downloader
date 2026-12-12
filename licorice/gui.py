@@ -360,7 +360,7 @@ class Application:
     def _local_time(value):
         # %Z is the localized Windows zone name (e.g. Japanese on Japanese
         # Windows), so the English UI shows a numeric offset instead.
-        pattern = "%Y-%m-%d %H:%M:%S UTC%z" if i18n.language() == "en" else "%Y/%m/%d %H:%M:%S %Z"
+        pattern = "%Y-%m-%d %H:%M:%S UTC%z" if i18n.language() == "en" else "%d.%m.%Y %H:%M:%S %Z" if i18n.language() == "ru" else "%Y/%m/%d %H:%M:%S %Z"
         return datetime.fromisoformat(value).astimezone().strftime(pattern)
 
     def _report_header(self):
@@ -384,8 +384,8 @@ class Application:
         ttk.Checkbutton(frame, text=tr("取得情報JSONも保存する"), variable=metadata).pack(anchor="w")
         ttk.Label(frame, text=tr("設定はEXEと同じフォルダの settings.json に保存します。\n取得情報には機種・版・取得元・検証結果を記録します。"), padding=(0, 16)).pack(anchor="w")
         # Language names are shown in their own language so either user can find theirs.
-        choices = {"auto": tr("自動（Windowsの表示言語）"), "ja": "日本語", "en": "English"}
-        ttk.Label(frame, text="表示言語 / Language", font=(self.font, 12, "bold")).pack(anchor="w")
+        choices = {"auto": tr("自動（Windowsの表示言語）"), "ja": "日本語", "en": "English", "ru": "Русский"}
+        ttk.Label(frame, text="🌐 表示言語 / Language / Язык", font=(self.font, 12, "bold")).pack(anchor="w")
         language = tk.StringVar(value=choices.get(self.settings.language, choices["auto"]))
         self.language_box = ttk.Combobox(frame, textvariable=language, values=list(choices.values()),
                                          state="readonly", width=30)
@@ -398,9 +398,10 @@ class Application:
             self._persist()
             dialog.destroy()
             if changed:
-                messagebox.showinfo("Language / 表示言語",
-                                    "表示言語の変更は、アプリの再起動後に反映されます。\n"
-                                    "The language change takes effect after you restart the app.", parent=self.root)
+                message = {"ja": "表示言語の変更は、アプリの再起動後に反映されます。",
+                           "en": "The language change takes effect after you restart the app.",
+                           "ru": "Изменение языка вступит в силу после перезапуска приложения."}.get(i18n.language())
+                messagebox.showinfo("🌐 Language / 表示言語 / Язык", message, parent=self.root)
         ttk.Button(frame, text=tr("設定を保存"), command=save).pack(anchor="e")
         dialog.grab_set()
 
@@ -432,7 +433,7 @@ class Application:
 
     def open_manual(self):
         # A bundled manual works before the GitHub Pages site is published.
-        relative = "docs/en/index.html" if i18n.language() == "en" else "docs/index.html"
+        relative = "docs/en/index.html" if i18n.language() == "en" else "docs/ru/index.html" if i18n.language() == "ru" else "docs/index.html"
         manual = self.base / relative
         if manual.is_file():
             webbrowser.open(manual.as_uri())
