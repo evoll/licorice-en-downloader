@@ -135,7 +135,7 @@ async function verifyEspImage(image, chip, signal) {
   if (checksumAt + 33 !== image.length) fail("Некорректная длина хвоста ESP image.");
   for (let i = offset; i < checksumAt; i++) { if ((i & 0x3fff) === 0) checkAbort(signal); if (image[i] !== 0) fail("Неправильный padding ESP image."); }
   if (image[checksumAt] !== checksum) fail("ESP XOR checksum не совпадает.");
-  const trailerHash = await digest(image.subarray(0, checksumAt + 1));
+  const trailerHash = await digest(image.subarray(0, checksumAt + 1), signal);
   if (hex(trailerHash) !== hex(image.subarray(checksumAt + 1))) fail("SHA-256 хвоста ESP image не совпадает.");
   const decoder = new TextDecoder("utf-8", { fatal: false });
   return {
