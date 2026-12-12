@@ -45,6 +45,11 @@ const dictionaries = {
     "Загрузка XOTA: ":"Загрузка XOTA: "
   },
   en: {
+    "BIN сохранён. SHA-256: ":"BIN saved. SHA-256: ",
+    "SHA-256 BIN: ":"BIN SHA-256: ",
+    "BIN проверен. Нажмите «Сохранить проверенный BIN» ниже, чтобы загрузить файл.":"BIN verified. Click “Save verified BIN” below to download the file.",
+    "BIN успешно проверен и сохранён.":"BIN verified and saved successfully.",
+    "BIN проверен. Нажмите отдельную ссылку «Сохранить проверенный BIN».":"BIN verified. Click the separate “Save verified BIN” link.",
     "Неофициальный проект · {device} · Licorice EN":"Unofficial · {device} · Licorice EN",
     "Получены данные официальной прошивки {device} Licorice EN. Можно загружать BIN.":"Official {device} Licorice EN release information received. BIN is ready to download.",
     "XTEINK X4 Pro":"XTEINK X4 Pro",
@@ -103,6 +108,11 @@ const dictionaries = {
 
   },
   ja: {
+    "BIN сохранён. SHA-256: ":"BINを保存しました。SHA-256: ",
+    "SHA-256 BIN: ":"BIN SHA-256: ",
+    "BIN проверен. Нажмите «Сохранить проверенный BIN» ниже, чтобы загрузить файл.":"BINを検証しました。下の「検証済みBINを保存」をクリックしてダウンロードしてください。",
+    "BIN успешно проверен и сохранён.":"BINの検証と保存が完了しました。",
+    "BIN проверен. Нажмите отдельную ссылку «Сохранить проверенный BIN».":"BINを検証しました。別の「検証済みBINを保存」リンクをクリックしてください。",
     "Неофициальный проект · {device} · Licorice EN":"非公式 · {device} · Licorice EN",
     "Получены данные официальной прошивки {device} Licorice EN. Можно загружать BIN.":"{device} Licorice ENの公式ファームウェア情報を取得しました。BINをダウンロードできます。",
     "XTEINK X4 Pro":"XTEINK X4 Pro",
