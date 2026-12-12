@@ -150,7 +150,6 @@ EN = {
     "公式APIが案内する配布FW": "Firmware offered by the official API",
     "再確認": "Check again",
     "配布情報を未確認": "Release info not checked yet",
-    "対象：{device} ／ EN版": "Target: {device} / EN",
     "確認日時：—": "Checked: —",
     "配布元の更新内容（原文）": "Changelog from the vendor (original text)",
     "配布情報の取得後に表示します。": "Shown after the release info is retrieved.",
@@ -188,7 +187,6 @@ EN = {
     "ダウンロード中：{current:.2f} / {total:.2f} MiB": "Downloading: {current:.2f} / {total:.2f} MiB",
     "前回確認時の情報：{time}": "Info from the last check: {time}",
     "\nエラー分類：{code}\n内容：{message}": "\nError type: {code}\nDetails: {message}",
-    "{device} ／ EN版　転送サイズ：{size:,} バイト": "{device} / EN   Download size: {size:,} bytes",
     "確認：{checked}　配布日時（配布元表記）：{uploaded}":
         "Checked: {checked}   Released (as stated by the vendor): {uploaded}",
     "不明": "unknown",
@@ -282,7 +280,6 @@ RU = {
 "公式APIが案内する配布FW":"Прошивка, предлагаемая официальным API",
 "再確認":"Проверить ещё раз",
 "配布情報を未確認":"Сведения о прошивке ещё не получены",
-"対象：{device} ／ EN版":"Устройство: {device} / EN",
 "確認日時：—":"Время проверки: —",
 "配布元の更新内容（原文）":"Описание обновления от производителя (оригинал)",
 "配布情報の取得後に表示します。":"Появится после получения сведений о прошивке.",
