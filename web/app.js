@@ -137,7 +137,7 @@ async function downloadFirmware() {
     stageHint = scheduleStageHint();
     const verified = await extractAndVerify(packageBytes, state.release, controller.signal);
     if (stageHint) { clearTimeout(stageHint); stageHint = null; }
-    const saved = const saved = await saveVerifiedImage(verified.image, `${state.release.stem}.bin`);
+    const saved = await saveVerifiedImage(verified.image, `${state.release.stem}.bin`);
     $("fileInfo").textContent = t("SHA-256 BIN: ") + verified.info.plainSha256;
     status(t("BIN проверен и подготовлен к сохранению: ") + bytes(saved.size) + ". Нажмите ссылку ниже.");
   } catch (error) {
@@ -169,7 +169,7 @@ async function verifyLocalXota(file) {
     status(t("Проверка выбранного XOTA и локальная расшифровка…"));
     const packageBytes = new Uint8Array(await file.arrayBuffer());
     const verified = await extractAndVerify(packageBytes, state.release, controller.signal);
-    await saveVerifiedImage(verified.image, `${state.release.stem}.bin`);
+    const saved = await saveVerifiedImage(verified.image, `${state.release.stem}.bin`);
     $("fileInfo").textContent = t("BIN проверен. SHA-256: ") + verified.info.plainSha256;
     $("corsFallback").classList.add("hidden");
     status(t("BIN проверен и подготовлен к сохранению: ") + bytes(saved.size) + ". Нажмите ссылку ниже.");
