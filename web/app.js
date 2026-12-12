@@ -3,6 +3,7 @@ import { ReleaseClient, extractAndVerify } from "./firmware.js";
 const $ = (id) => document.getElementById(id);
 const state = { release: null, busy: false, controller: null, timer: null };
 
+let statusTimer = null;
 function status(message, kind = "") {
   $("status").textContent = message;
   $("status").className = "status" + (kind ? " " + kind : "");
@@ -48,7 +49,7 @@ async function checkRelease() {
 async function downloadFirmware() {
   if (!state.release || state.busy) return;
   setBusy(true); state.controller = new AbortController();
-  stopProgressTimer(); state.timer = setInterval(() => { if (state.busy) status("Выполняется локальная обработка и проверка…"); }, 1500);
+  stopProgressTimer(); statusTimer = setTimeout(() => { if (state.busy) status("Выполняется локальная обработка и проверка…"); }, 1500);
   $("progress").classList.remove("hidden"); $("progress").value = 0; $("fileInfo").textContent = "";
   try {
     status("Загрузка зашифрованного XOTA…");
@@ -69,7 +70,7 @@ async function downloadFirmware() {
   } catch (error) {
     status(error?.message || "Не удалось загрузить и проверить прошивку.", "error");
   } finally {
-    state.controller = null; setCancelable(false); stopProgressTimer(); setBusy(false);
+    state.controller = null; setCancelable(false); if (statusTimer) { clearTimeout(statusTimer); statusTimer = null; } stopProgressTimer(); setBusy(false);
   }
 }
 $("checkButton").addEventListener("click", checkRelease);
