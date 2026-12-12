@@ -35,7 +35,7 @@ jobs:
             if (!response.ok) continue;
             const source = await response.text();
             if (asset.endsWith("/config.js")) console.log("RUNTIME_CONFIG", source.slice(0, 12000));
-            const chunks = [...source.matchAll(/(?:\\.\\/|\\/)assets\\/[^"'()\\s]+\\.js(?:\\?[^"'()\\s]*)?/g)].map(m => new URL(m[0], asset).href);
+            const chunks = source.split("assets/").slice(1).map(part => "assets/" + part.split('"')[0].split("'")[0].split("`")[0].split(")")[0]).filter(path => path.endsWith(".js")).map(path => new URL(path, asset).href);
             for (const chunk of chunks) if (!visited.has(chunk)) queue.push(chunk);
             const terms = ["packageVariant", "package_variant", "currentVersion", "current_version", "20261212", "licorice", "firmware", "fullFlash", "full-flash", "ota_type", "downloadUrl", "download_url"];
             for (const term of terms) {
