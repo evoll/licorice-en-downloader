@@ -36,7 +36,7 @@ Rescue OSの入手先：[Rescue OS for X4 Pro — 作者Eさんの配布記事](
 
 ## 機能
 
-- X4 ProまたはX4 Classicを選択して、対応するLicorice EN版の配布情報を確認。
+- X4 ProまたはX4 Classicと、Globalファームウェアチャンネル（Licorice EN / XT/XTOS）を選択して配布情報を確認。Licorice ENが初期選択です。
 - XOTAの復号・抽出、サイズ・SHA-256・対象識別情報・ESPイメージの検証。
 - 検証成功後のBIN保存、同名ファイルの上書き確認、キャンセル。
 - 任意で元のXOTAと取得情報JSONを追加保存。

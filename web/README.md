@@ -4,7 +4,7 @@
 
 ## Поток загрузки
 
-1. Пользователь выбирает модель. Для каждой модели приложение формирует собственный Global API query `device_type`, включая суффикс контроллера панели.
+1. Пользователь выбирает модель и канал. По умолчанию выбран `Licorice EN (Global)` (`ota_type=1`); `XT/XTOS (Global)` использует `ota_type=0`. Выбор сохраняется в браузере. Для каждой модели приложение формирует собственный Global API query `device_type`, включая суффикс контроллера панели.
 2. Браузер проверяет ответ официального XTEINK Global API и принимает только HTTPS-ссылку на известные хосты XTEINK file CDN.
 3. Браузер загружает XOTA. При включённом дополнительном bridge запрос идёт через отдельный, ограниченный CORS relay.
 4. Web Crypto API выполняет локальную AES-128-CTR расшифровку и проверки метаданных, модели, панели, размера, SHA-256, ESP32-S3 segments, XOR checksum и конечного SHA-256.
@@ -17,7 +17,16 @@
 | API query `device_type` | `ESP32S3_X4_TL_SSD1677` | `ESP32S3_X4_CLA_SSD1677` |
 | XOTA bare device | `ESP32S3_X4_TL` | `ESP32S3_X4_CLA` |
 | XOTA panel | `SSD1677` | `SSD1677` |
-| OTA channel | `1` | `1` |
+| OTA channel (Licorice EN) | `1` | `1` |
+
+### Каналы прошивки
+
+| Пункт меню | Global API `ota_type` | Ключ XOTA |
+|---|---:|---|
+| Licorice EN (Global) — выбран по умолчанию | 1 | KEY_TABLES[1] |
+| XT/XTOS (Global) | 0 | KEY_TABLES[0] |
+
+Канал участвует в запросе `check-update`, проверке `ota_type_N` в пути и JSON, выборе AES-CTR ключа, проверке поля OTA type во внутренних метаданных и имени BIN. Каналы не смешиваются: XOTA одного канала не может быть расшифрован или принят в другом.
 
 Нельзя путать embedded string `ESP32S3_X4_CLA_Licorice` с моделью check-update или значением XOTA panel. Подробности и источники — [русская документация профиля](../docs/x4-classic-profile.md).
 

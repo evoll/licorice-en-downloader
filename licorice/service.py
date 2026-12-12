@@ -78,7 +78,7 @@ def acquire(release: Release, directory: Path, options: SaveOptions,
     if options.metadata:
         parsed = urlsplit(release.url)
         payload = {"schema_version": 1, "app": APP_NAME, "app_version": __version__,
-                   "device": release.device.id, "distribution": "EN", "version": release.version,
+                   "device": release.device.id, "distribution": release.channel.id, "channel": release.channel.name, "version": release.version,
                    "source": urlunsplit(parsed._replace(query="", fragment="")),
                    "checked_at": release.checked, "upload_time_original": release.uploaded,
                    "saved_at": datetime.now(timezone.utc).isoformat(),

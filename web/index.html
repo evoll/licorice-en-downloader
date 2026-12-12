@@ -46,7 +46,7 @@
   <section class="card">
     <h2>Информация о прошивке</h2>
     <div class="row"><label class="label" for="deviceSelect">Устройство</label><span class="value"><select id="deviceSelect" aria-label="Устройство"><option value="x4pro">XTEINK X4 Pro</option><option value="x4classic">XTEINK X4 Classic</option></select></span></div>
-    <div class="row"><span class="label">Канал</span><span class="value">Licorice EN (Global)</span></div>
+    <div class="row"><label class="label" for="channelSelect">Канал</label><span class="value"><select id="channelSelect" aria-label="Канал"><option value="licorice">Licorice EN (Global)</option><option value="xtos">XT/XTOS (Global)</option></select></span></div>
     <div class="row"><span class="label">Версия приложения</span><span class="value">Web Edition 1.0</span></div>
     <div class="row"><span class="label">Доступная версия FW</span><span class="value" id="version">—</span></div>
     <div class="row"><span class="label">Размер XOTA</span><span class="value" id="packageSize">—</span></div>
@@ -68,6 +68,7 @@
       <input id="xotaFileInput" type="file" accept=".xota,application/octet-stream">
       <p class="small">XOTA не отправляется на GitHub Pages или другие серверы. Сохраняйте файл только с официального домена XTEINK.</p>
     </div>
+    <div id="verifiedDownload" class="notice hidden"><strong>BIN проверен.</strong><p>Нажмите ссылку, чтобы сохранить файл на компьютер:</p><p><a id="verifiedDownloadLink" href="#" download>Сохранить проверенный BIN</a></p></div>
     <div id="status" class="status" role="status" aria-live="polite">Готово к проверке официального API.</div>
     <p id="fileInfo" class="small"></p>
   </section>

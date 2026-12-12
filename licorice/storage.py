@@ -11,7 +11,7 @@ import sys
 import tempfile
 import threading
 
-from .core import AppError, Cancelled, DEVICES
+from .core import AppError, Cancelled, DEVICES, CHANNELS, DEFAULT_CHANNEL
 from .i18n import LANGUAGES, tr
 
 
@@ -78,6 +78,7 @@ class Settings:
     protected: bool = False
     language: str = "auto"
     device_id: str = "x4pro"
+    channel_id: str = DEFAULT_CHANNEL
 
     def destination_path(self, base: Path) -> Path:
         path = Path(self.destination)
@@ -98,7 +99,7 @@ class Settings:
             raise AppError("settings", tr("保存先の設定が不正です。保存先を選び直してください。")) from None
         payload = {"schema_version": 1, "destination": self.destination,
                    "save_xota": self.save_xota, "save_metadata": self.save_metadata,
-                   "geometry": self.geometry, "language": self.language, "device_id": self.device_id}
+                   "geometry": self.geometry, "language": self.language, "device_id": self.device_id, "channel_id": self.channel_id}
         atomic_write(base / "settings.json", json.dumps(payload, ensure_ascii=False, indent=2).encode("utf-8"), True)
 
     @classmethod
@@ -128,8 +129,11 @@ class Settings:
             device_id = payload.get("device_id", "x4pro")
             if device_id not in DEVICES:
                 device_id = "x4pro"
+            channel_id = payload.get("channel_id", DEFAULT_CHANNEL)
+            if channel_id not in CHANNELS:
+                channel_id = DEFAULT_CHANNEL
             return cls(destination, payload["save_xota"], payload["save_metadata"], geometry,
-                       language=language, device_id=device_id), ""
+                       language=language, device_id=device_id, channel_id=channel_id), ""
         except (OSError, ValueError, KeyError, TypeError, AttributeError, RecursionError):
             # Copy instead of moving: an unreadable/unwritable file stays intact.
             try:

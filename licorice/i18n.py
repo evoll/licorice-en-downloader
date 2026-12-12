@@ -62,12 +62,14 @@ def font_family() -> str:
 
 EN = {
     "デバイス": "Device",
+    "ファームウェアチャンネル": "Firmware channel",
+    "配布チャンネルを変更しました。ファームウェアを再確認してください。": "Firmware channel changed. Check for firmware again.",
+    "対象：{device} ／ {channel}": "Target: {device} / {channel}",
+    "{app} v{version}\nOS：{os}\n対象：{device} / {channel}\nFW版：{firmware}": "{app} v{version}\nOS: {os}\nTarget: {device} / {channel}\nFirmware version: {firmware}",
+    "{device} ／ {channel}　転送サイズ：{size:,} バイト": "{device} / {channel}   Download size: {size:,} bytes",
     "デバイスを変更しました。ファームウェアを再確認してください。": "Device changed. Check for firmware again.",
-    "対象：{device} ／ EN版": "Target: {device} / EN",
-    "{device} ／ EN版　転送サイズ：{size:,} バイト": "{device} / EN   Download size: {size:,} bytes",
     "Licorice EN版を取得して、検証済みBINとして保存  /  アプリ v{version}": "Downloads Licorice EN and saves a verified BIN / App v{version}",
-    "{app} v{version}\nOS：{os}\n対象：{device} / EN\nFW版：{firmware}": "{app} v{version}\nOS: {os}\nTarget: {device} / EN\nFirmware version: {firmware}",
-    "選択した機種のLicorice EN版配布情報を検証できません。未対応の形式または情報の不一致です。": "Could not verify the Licorice EN release info for the selected device. The format is unsupported or the details do not match.",
+    "選択した機種とチャンネルの配布情報を検証できません。未対応の形式または情報の不一致です。": "Could not verify the release info for the selected device and channel. The format is unsupported or the details do not match.",
     # core
     "処理を中止しました。": "Cancelled.",
     "対応する公式HTTPS配布先ではありません。配布情報を再確認してください。":
@@ -77,8 +79,6 @@ EN = {
     "API応答に配布情報の項目がありません。": "The API response contains no release info.",
     "配布情報が空でした。応答の意味を確認できません。":
         "The release info was empty, so the response could not be interpreted.",
-    "選択した機種のLicorice EN版配布情報を検証できません。未対応の形式または情報の不一致です。":
-        "Could not verify the Licorice EN release info for the selected device. The format is unsupported or the details do not match.",
     # network
     "転送に時間がかかりすぎています。接続を確認して再試行してください。":
         "The transfer is taking too long. Check your connection and try again.",
@@ -149,7 +149,6 @@ EN = {
     "公式APIが案内する配布FW": "Firmware offered by the official API",
     "再確認": "Check again",
     "配布情報を未確認": "Release info not checked yet",
-    "対象：{device} ／ EN版": "Target: {device} / EN",
     "確認日時：—": "Checked: —",
     "配布元の更新内容（原文）": "Changelog from the vendor (original text)",
     "配布情報の取得後に表示します。": "Shown after the release info is retrieved.",
@@ -187,7 +186,6 @@ EN = {
     "ダウンロード中：{current:.2f} / {total:.2f} MiB": "Downloading: {current:.2f} / {total:.2f} MiB",
     "前回確認時の情報：{time}": "Info from the last check: {time}",
     "\nエラー分類：{code}\n内容：{message}": "\nError type: {code}\nDetails: {message}",
-    "{device} ／ EN版　転送サイズ：{size:,} バイト": "{device} / EN   Download size: {size:,} bytes",
     "確認：{checked}　配布日時（配布元表記）：{uploaded}":
         "Checked: {checked}   Released (as stated by the vendor): {uploaded}",
     "不明": "unknown",
@@ -238,14 +236,19 @@ EN = {
 }
 
 
+
+
+
 RU = {
 "デバイス":"Устройство",
+"ファームウェアチャンネル":"Канал прошивки",
+"配布チャンネルを変更しました。ファームウェアを再確認してください。":"Канал изменён. Проверьте обновления заново.",
+"対象：{device} ／ {channel}":"Устройство: {device} / {channel}",
+"選択した機種とチャンネルの配布情報を検証できません。未対応の形式または情報の不一致です。":"Не удалось проверить сведения о прошивке для выбранных устройства и канала. Формат не поддерживается или данные не совпадают.",
+"{app} v{version}\nOS：{os}\n対象：{device} / {channel}\nFW版：{firmware}":"{app} v{version}\nОС: {os}\nУстройство: {device} / {channel}\nВерсия FW: {firmware}",
+"{device} ／ {channel}　転送サイズ：{size:,} バイト":"{device} / {channel} · Размер загрузки: {size:,} байт",
 "デバイスを変更しました。ファームウェアを再確認してください。":"Устройство изменено. Проверьте обновления заново.",
-"対象：{device} ／ EN版":"Устройство: {device} / EN",
-"{device} ／ EN版　転送サイズ：{size:,} バイト":"{device} / EN · Размер загрузки: {size:,} байт",
 "Licorice EN版を取得して、検証済みBINとして保存  /  アプリ v{version}":"Загрузка Licorice EN и сохранение проверенного BIN / Версия приложения {version}",
-"{app} v{version}\nOS：{os}\n対象：{device} / EN\nFW版：{firmware}":"{app} v{version}\nОС: {os}\nУстройство: {device} / EN\nВерсия FW: {firmware}",
-"選択した機種のLicorice EN版配布情報を検証できません。未対応の形式または情報の不一致です。":"Не удалось проверить данные Licorice EN для выбранного устройства. Формат не поддерживается или сведения не совпадают.",
 "処理を中止しました。":"Операция отменена.",
 "対応する公式HTTPS配布先ではありません。配布情報を再確認してください。":"Источник не прошёл проверку безопасности. Проверьте сведения о выпуске.",
 "公式APIが正常な配布情報を返しませんでした。後ほど再確認してください。":"Официальный API не вернул корректные сведения о прошивке. Повторите попытку позже.",
@@ -278,7 +281,6 @@ RU = {
 "公式APIが案内する配布FW":"Прошивка, предлагаемая официальным API",
 "再確認":"Проверить ещё раз",
 "配布情報を未確認":"Сведения о прошивке ещё не получены",
-"対象：{device} ／ EN版":"Устройство: {device} / EN",
 "確認日時：—":"Время проверки: —",
 "配布元の更新内容（原文）":"Описание обновления от производителя (оригинал)",
 "配布情報の取得後に表示します。":"Появится после получения сведений о прошивке.",

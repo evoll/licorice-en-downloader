@@ -21,6 +21,22 @@ class Cancelled(AppError):
 
 
 @dataclass(frozen=True)
+class Channel:
+    id: str
+    name: str
+    ota_type: int
+    filename_tag: str
+    filename_suffix: str
+
+
+CHANNELS = {
+    "licorice": Channel("licorice", "Licorice EN (Global)", 1, "Licorice", "EN"),
+    "xtos": Channel("xtos", "XT/XTOS (Global)", 0, "XTOS", "Global"),
+}
+DEFAULT_CHANNEL = "licorice"
+
+
+@dataclass(frozen=True)
 class Device:
     id: str
     name: str
@@ -38,7 +54,7 @@ class Device:
     file_host: str = "overseas-static-file.oss-ap-southeast-1.aliyuncs.com"
     file_hosts: tuple[str, ...] = ("overseas-static-file.oss-ap-southeast-1.aliyuncs.com",
                                    "overseas-cdn-file.xteink.com")
-    ota_type: int = 1
+    ota_type: int = 1  # Legacy default; selected Channel determines the actual OTA type.
 
 
 X4_PRO = Device("x4pro", "X4 Pro", "ESP32S3_X4_TL_SSD1677",
@@ -77,13 +93,15 @@ class Release:
     uploaded: str
     checked: str
     ota_type: int
+    channel: Channel = CHANNELS[DEFAULT_CHANNEL]
 
     @property
     def stem(self) -> str:
-        return f"XT_Licorice_{self.version}_{self.device.filename_tag}_EN"
+        return f"XT_{self.channel.filename_tag}_{self.version}_{self.device.filename_tag}_{self.channel.filename_suffix}"
 
     @classmethod
-    def parse(cls, payload: object, device: Device = X4_PRO) -> Release | None:
+    def parse(cls, payload: object, device: Device = X4_PRO,
+              channel: Channel = CHANNELS[DEFAULT_CHANNEL]) -> Release | None:
         if not isinstance(payload, dict) or type(payload.get("code")) is not int or payload["code"] != 0:
             raise AppError("api", tr("公式APIが正常な配布情報を返しませんでした。後ほど再確認してください。"))
         if "data" not in payload:
@@ -108,13 +126,13 @@ class Release:
             # different naming conventions, while the path still identifies
             # the model and OTA channel unambiguously.
             if (f"/firmware/encrypted/{device.model}/" not in path
-                    or f"/ota_type_{device.ota_type}/" not in path
+                    or f"/ota_type_{channel.ota_type}/" not in path
                     or not path.endswith(".xota")):
                 raise ValueError("target")
             size, plain_size, ota = data["size"], data["plain_size"], data["ota_type"]
             if (type(size) is not int or type(plain_size) is not int
                     or not 256 <= plain_size <= device.max_image or size != plain_size + 202
-                    or type(ota) is not int or ota != device.ota_type
+                    or type(ota) is not int or ota != channel.ota_type
                     or data["ota_format"] != "encrypted_v1"):
                 raise ValueError("format")
             digest = data["plain_sha256"]
@@ -136,6 +154,6 @@ class Release:
         except AppError:
             raise
         except (KeyError, ValueError, TypeError, AttributeError):
-            raise AppError("manifest", tr("選択した機種のLicorice EN版配布情報を検証できません。未対応の形式または情報の不一致です。")) from None
+            raise AppError("manifest", tr("選択した機種とチャンネルの配布情報を検証できません。未対応の形式または情報の不一致です。")) from None
         return cls(device, version, url, size, plain_size, digest.lower(), changelog,
-                   uploaded, datetime.now(timezone.utc).isoformat(), ota)
+                   uploaded, datetime.now(timezone.utc).isoformat(), ota, channel)

@@ -23,6 +23,11 @@ export const DEVICES = Object.freeze({
   x4classic: Object.freeze({ id: "x4classic", name: "XTEINK X4 Classic", model: "ESP32S3_X4_CLA_SSD1677", imageDevice: "ESP32S3_X4_CLA", variant: "SSD1677", chip: 9, maxImage: 0x7e0000, otaType: 1, filename: "X4Classic" })
 });
 export const DEFAULT_DEVICE = "x4pro";
+export const CHANNELS = Object.freeze({
+  licorice: Object.freeze({ id: "licorice", name: "Licorice EN (Global)", otaType: 1, filename: "Licorice", suffix: "EN" }),
+  xtos: Object.freeze({ id: "xtos", name: "XT/XTOS (Global)", otaType: 0, filename: "XTOS", suffix: "Global" })
+});
+export const DEFAULT_CHANNEL = "licorice";
 const KEY_TABLES = [
   "2a28d5e48a2ba85804a5bf786c8c6391",
   "ea915660e42d5176c2333dea482a53fa"
@@ -62,10 +67,10 @@ function u16(view, offset) { return view.getUint16(offset, true); }
 function cstring(data, label) { return asciiCString(data, label); }
 
 export class ReleaseClient {
-  constructor(deviceId = DEFAULT_DEVICE) { this.device = DEVICES[deviceId] || DEVICES[DEFAULT_DEVICE]; }
+  constructor(deviceId = DEFAULT_DEVICE, channelId = DEFAULT_CHANNEL) { this.device = DEVICES[deviceId] || DEVICES[DEFAULT_DEVICE]; this.channel = CHANNELS[channelId] || CHANNELS[DEFAULT_CHANNEL]; }
   async check(signal) {
     const query = new URLSearchParams({
-      device_type: this.device.model, current_version: "V0.0.0", device_id: "", ota_type: String(this.device.otaType), lng: "en"
+      device_type: this.device.model, current_version: "V0.0.0", device_id: "", ota_type: String(this.channel.otaType), lng: "en"
     });
     const apiUrl = `https://${API_HOST}/api/v1/check-update?${query}`;
     const response = await fetch(proxyUrl(apiUrl), {
@@ -84,19 +89,20 @@ export class ReleaseClient {
     const url = exactUrl(data.download_url, FILE_HOSTS);
     const path = decodePath(url.pathname);
     if (!path.includes(`/firmware/encrypted/${this.device.model}/`) ||
-        !path.includes(`/ota_type_${this.device.otaType}/`) || !path.endsWith(".xota")) {
-      fail("Ссылка не относится к выбранному устройству Licorice EN.");
+        !path.includes(`/ota_type_${this.channel.otaType}/`) || !path.endsWith(".xota")) {
+      fail("Ссылка не относится к выбранному устройству и каналу.");
     }
     if (typeof data.version !== "string" || !/^[A-Za-z0-9][A-Za-z0-9._-]{0,47}$/.test(data.version)) fail("Некорректная версия прошивки.");
     if (!Number.isSafeInteger(data.size) || !Number.isSafeInteger(data.plain_size) ||
         data.plain_size < 256 || data.plain_size > this.device.maxImage || data.size !== data.plain_size + 202 ||
-        data.ota_type !== this.device.otaType || data.ota_format !== "encrypted_v1") fail("Формат и размер XOTA не поддерживаются.");
+        data.ota_type !== this.channel.otaType || data.ota_format !== "encrypted_v1") fail("Формат и размер XOTA не поддерживаются.");
     if (typeof data.plain_sha256 !== "string" || !/^[0-9a-f]{64}$/i.test(data.plain_sha256)) fail("Некорректный SHA-256 из API.");
     const alternate = data.checksum?.sha256;
     if (alternate && (typeof alternate !== "string" || !/^[0-9a-f]{64}$/i.test(alternate) || alternate.toLowerCase() !== data.plain_sha256.toLowerCase())) fail("SHA-256 из API не совпадают.");
     return {
       device: this.device, version: data.version, url: url.href, size: data.size, plainSize: data.plain_size,
-      stem: `XT_Licorice_${data.version}_${this.device.filename}_EN`,
+      stem: `XT_${this.channel.filename}_${data.version}_${this.device.filename}_${this.channel.suffix}`,
+      channel: this.channel,
       sha256: data.plain_sha256.toLowerCase(),
       uploaded: typeof data.upload_time === "string" ? data.upload_time : "",
       changelog: typeof data.change_log === "string" ? data.change_log : ""
@@ -179,13 +185,13 @@ export async function extractAndVerify(packageBytes, release, signal) {
   if (!(packageBytes instanceof Uint8Array) || packageBytes.length !== release.size ||
       new TextDecoder().decode(packageBytes.subarray(0, 4)) !== "XOTA") fail("Размер или заголовок XOTA некорректен.");
   const device = release.device || DEVICES[DEFAULT_DEVICE];
-  const decoded = await aesCtrDecrypt(packageBytes.subarray(20), packageBytes.subarray(4, 20), device.otaType);
+  const decoded = await aesCtrDecrypt(packageBytes.subarray(20), packageBytes.subarray(4, 20), release.channel?.otaType ?? device.otaType);
   checkAbort(signal);
   const meta = decoded.subarray(0, 182), image = decoded.subarray(182);
   const view = new DataView(meta.buffer, meta.byteOffset, meta.byteLength);
-  if (u32(view, 0) !== release.plainSize || meta[36] !== device.otaType || meta[37] !== 0 ||
+  if (u32(view, 0) !== release.plainSize || meta[36] !== (release.channel?.otaType ?? device.otaType) || meta[37] !== 0 ||
       hex(meta.subarray(4, 36)) !== release.sha256) fail("Внутренние метаданные XOTA не совпадают с API.");
-  if (cstring(meta.subarray(70, 94), "device") !== device.imageDevice || cstring(meta.subarray(94, 118), "variant") !== device.variant) fail("XOTA предназначен не для выбранного устройства Licorice.");
+  if (cstring(meta.subarray(70, 94), "device") !== device.imageDevice || cstring(meta.subarray(94, 118), "variant") !== device.variant) fail("XOTA предназначен не для выбранного устройства и канала.");
   if (image.length !== release.plainSize || hex(await digest(image, signal)) !== release.sha256) fail("Размер или SHA-256 BIN не совпадает с API.");
   checkAbort(signal);
   const info = await verifyEspImage(image, device.chip, signal);
