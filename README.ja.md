@@ -17,7 +17,7 @@ XTEINK製電子書籍リーダー X4 ProまたはX4 Classic用ファームウェ
 - [配布ページ・リリース情報](https://github.com/evoll/licorice-en-downloader/releases)
 - [日本語の操作マニュアル](https://evoll.github.io/licorice-en-downloader/manual/)
 
-通常の利用では、上のポータブルZIPを取得してください。GitHubの「Code → Download ZIP」はソースコードです。
+このフォークには現在ポータブルZIPのリリースがありません。GitHubの「Code → Download ZIP」はソースコードです。
 
 ## 使い方
 
@@ -25,7 +25,7 @@ XTEINK製電子書籍リーダー X4 ProまたはX4 Classic用ファームウェ
 2. `LicoriceENDownloader.exe` を起動します。Pythonの導入は不要です。
 3. 配布情報と保存先を確認し、「BINをダウンロード」を押します。
 4. 「ダウンロード・検証完了」を確認し、「保存先を開く」を押します。
-5. [操作マニュアル](https://miya-bee.github.io/licorice-en-downloader/)で導入方法と確認事項を確認します。
+5. [操作マニュアル](https://evoll.github.io/licorice-en-downloader/manual/)で導入方法と確認事項を確認します。
 
 ![開発版v0.1.1の画面](docs/images/main.jpg)
 
