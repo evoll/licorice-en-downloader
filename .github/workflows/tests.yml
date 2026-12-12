@@ -32,13 +32,27 @@ jobs:
           const html = await page.text();
           const assets = [...html.matchAll(/<script[^>]+src=["']([^"']+)["']/gi)].map(m => new URL(m[1], origin).href);
           console.log("SCRIPT_ASSETS", JSON.stringify(assets));
-          for (const asset of assets) {
+          const visited = new Set();
+          const queue = [...assets];
+          while (queue.length && visited.size < 80) {
+            const asset = queue.shift();
+            if (visited.has(asset) || !asset.startsWith(origin)) continue;
+            visited.add(asset);
             const response = await fetch(asset);
             if (!response.ok) continue;
             const source = await response.text();
-            const matches = [...source.matchAll(/.{0,220}(?:package.?variant|current.?version|firmware\/|licorice|20261212|check-update|full.?flash).{0,320}/gi)].slice(0, 60).map(m => m[0]);
-            if (matches.length) console.log("ASSET_MATCHES", asset, JSON.stringify(matches));
+            if (asset.endsWith("/config.js")) console.log("RUNTIME_CONFIG", source.slice(0, 12000));
+            const chunks = [...source.matchAll(/(?:\\.\\/|\\/)assets\\/[^"'()\\s]+\\.js(?:\\?[^"'()\\s]*)?/g)].map(m => new URL(m[0], asset).href);
+            for (const chunk of chunks) if (!visited.has(chunk)) queue.push(chunk);
+            const terms = ["packageVariant", "package_variant", "currentVersion", "current_version", "20261212", "licorice", "firmware", "fullFlash", "full-flash", "ota_type", "downloadUrl", "download_url"];
+            for (const term of terms) {
+              let at = -1, count = 0;
+              while ((at = source.toLowerCase().indexOf(term.toLowerCase(), at + 1)) >= 0 && count++ < 15) {
+                console.log("SOURCE_CONTEXT", asset, term, source.slice(Math.max(0, at - 500), Math.min(source.length, at + 1200)));
+              }
+            }
           }
+          console.log("INSPECTED_ASSETS", [...visited]);
           const inline = [...html.matchAll(/<script(?![^>]+src=)[^>]*>([\s\S]*?)<\/script>/gi)].map(m => m[1]);
           console.log("INLINE_SCRIPT_COUNT", inline.length);
           for (const source of inline) if (/firmware|api|licorice/i.test(source)) console.log("INLINE_CONFIG", source.slice(0, 12000));
