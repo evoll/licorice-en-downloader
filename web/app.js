@@ -42,7 +42,8 @@ async function checkRelease() {
     $("downloadButton").disabled = false;
     status("Получены данные официального X4 Pro Licorice EN. Можно загружать BIN.");
   } catch (error) {
-    status(error?.message || "Не удалось получить информацию о прошивке.", "error");
+    const message = error?.name === "AbortError" ? "Проверка отменена." : (error instanceof TypeError ? "Браузер не смог получить ответ. Проверьте соединение и CORS-разрешения серверов XTEINK." : (error?.message || "Не удалось получить информацию о прошивке."));
+    status(message, error?.name === "AbortError" ? "warn" : "error");
   } finally { state.controller = null; setCancelable(false); setBusy(false); }
 }
 async function downloadFirmware() {
@@ -77,8 +78,8 @@ async function downloadFirmware() {
     $("fileInfo").textContent = `Сохранено в загрузки браузера. SHA-256: ${verified.info.plainSha256}`;
     status("BIN успешно проверен и передан браузеру для сохранения.");
   } catch (error) {
-    status(error?.name === "AbortError" ? "Операция отменена." : (error?.message || "Не удалось загрузить и проверить прошивку."),
-      error?.name === "AbortError" ? "warn" : "error");
+    const message = error?.name === "AbortError" ? "Операция отменена." : (error instanceof TypeError ? "Браузер не смог получить файл. Проверьте соединение и CORS-разрешения сервера XTEINK." : (error?.message || "Не удалось загрузить и проверить прошивку."));
+    status(message, error?.name === "AbortError" ? "warn" : "error");
   } finally {
     if (stageHint) clearTimeout(stageHint);
     if (state.controller === controller) state.controller = null;
