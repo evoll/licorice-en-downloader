@@ -18,6 +18,7 @@ function resetRelease() {
   $("changelog").textContent = "Нет актуальной информации.";
 }
 function setCancelable(value) { $("cancelButton").disabled = !value; }
+function scheduleStageHint() { return setTimeout(() => { if (state.busy) status("Проверка образа выполняется локально…"); }, 1500); }
 function setBusy(value) {
   state.busy = value;
   $("checkButton").disabled = value;
@@ -49,14 +50,15 @@ async function downloadFirmware() {
   setBusy(true); state.controller = new AbortController();
 
   $("progress").classList.remove("hidden"); $("progress").value = 0; $("fileInfo").textContent = "";
+  let stageHint = null;
   try {
     status("Загрузка зашифрованного XOTA…");
     const packageBytes = await new ReleaseClient().download(state.release, state.controller.signal, (loaded, total) => {
       $("progress").value = total ? Math.min(100, loaded / total * 100) : 0;
       status(total ? `Загрузка XOTA: ${bytes(loaded)} / ${bytes(total)}` : `Загрузка XOTA: ${bytes(loaded)}`);
     });
-    status("Расшифровка, извлечение и проверка ESP32-S3 BIN…");
-    const verified = await extractAndVerify(packageBytes, state.release, state.controller.signal);
+    status("Расшифровка, извлечение и проверка ESP32-S3 BIN…");\n    stageHint = scheduleStageHint();
+    const verified = await extractAndVerify(packageBytes, state.release, state.controller.signal);\n    if (stageHint) { clearTimeout(stageHint); stageHint = null; }
     const blob = new Blob([verified.image], { type: "application/octet-stream" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
@@ -68,7 +70,7 @@ async function downloadFirmware() {
   } catch (error) {
     status(error?.message || "Не удалось загрузить и проверить прошивку.", "error");
   } finally {
-    state.controller = null; setCancelable(false); setBusy(false);
+    if (stageHint) clearTimeout(stageHint);\n    state.controller = null; setCancelable(false); setBusy(false);
   }
 }
 $("checkButton").addEventListener("click", checkRelease);
