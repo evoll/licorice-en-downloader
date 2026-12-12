@@ -45,7 +45,7 @@ export class ReleaseClient {
       device_type: MODEL, current_version: "V0.0.0", device_id: "", ota_type: String(OTA_TYPE), lng: "en"
     });
     const response = await fetch(`https://${API_HOST}/api/v1/check-update?${query}`, {
-      method: "GET", signal, cache: "no-store", redirect: "error",
+      method: "GET", signal, cache: "no-store", redirect: "error", mode: "cors",
       headers: { "Accept": "application/json" }
     });
     if (!response.ok) fail(`Официальный API вернул HTTP ${response.status}.`);
@@ -77,7 +77,7 @@ export class ReleaseClient {
   }
   async download(release, signal, progress) {
     exactUrl(release.url, FILE_HOST);
-    const response = await fetch(release.url, { method: "GET", signal, cache: "no-store", redirect: "error" });
+    const response = await fetch(release.url, { method: "GET", signal, cache: "no-store", redirect: "error", mode: "cors" });
     if (!response.ok) fail(`Сервер загрузки вернул HTTP ${response.status}.`);
     const length = response.headers.get("Content-Length");
     if (length && Number(length) !== release.size) fail("Размер HTTP-ответа не совпадает с API.");
