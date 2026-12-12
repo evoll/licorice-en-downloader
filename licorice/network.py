@@ -11,7 +11,7 @@ from urllib.parse import quote, urlencode, urlsplit, urlunsplit
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 
 from . import __version__
-from .core import AppError, Cancelled, Device, Release, X4_PRO, validate_url
+from .core import AppError, Cancelled, Channel, Device, Release, X4_PRO, CHANNELS, DEFAULT_CHANNEL, validate_url
 from .i18n import tr
 
 
@@ -100,16 +100,17 @@ class Client:
                 raise Cancelled()
         raise AppError("network", tr("通信を完了できませんでした。"))
 
-    def check(self, cancel, device: Device = X4_PRO) -> Release | None:
+    def check(self, cancel, device: Device = X4_PRO,
+              channel: Channel = CHANNELS[DEFAULT_CHANNEL]) -> Release | None:
         query = urlencode({"device_type": device.model, "current_version": "V0.0.0",
-                           "device_id": "", "ota_type": device.ota_type, "lng": "en"})
+                           "device_id": "", "ota_type": channel.ota_type, "lng": "en"})
         data = self._read(f"https://{device.api_host}/api/v1/check-update?{query}",
                           device.api_host, 256 * 1024, cancel)
         try:
             payload = json.loads(data)
         except (ValueError, UnicodeError, RecursionError):
             raise AppError("api", tr("公式APIの応答をJSONとして読み取れません。")) from None
-        return Release.parse(payload, device)
+        return Release.parse(payload, device, channel)
 
     def download(self, release: Release, cancel, progress) -> bytes:
         host = urlsplit(release.url).hostname
