@@ -52,6 +52,14 @@
     </div>
     <progress id="progress" class="hidden" max="100" value="0"></progress>
     <div class="actions"><button id="cancelButton" class="secondary" disabled>Отменить операцию</button></div>
+    <div id="corsFallback" class="notice hidden">
+      <strong>Резервный способ загрузки.</strong>
+      <p>Если CDN запрещает браузеру читать файл через CORS, скачайте исходный XOTA обычной ссылкой. После загрузки выберите этот файл здесь: расшифровка и все проверки BIN выполняются локально в браузере.</p>
+      <p><a id="xotaFallbackLink" href="#" target="_blank" rel="noopener noreferrer">Скачать исходный XOTA с официального сервера XTEINK</a></p>
+      <label for="xotaFileInput">Выбрать скачанный файл XOTA:</label>
+      <input id="xotaFileInput" type="file" accept=".xota,application/octet-stream">
+      <p class="small">XOTA не отправляется на GitHub Pages или другие серверы. Сохраняйте файл только с официального домена XTEINK.</p>
+    </div>
     <div id="status" class="status" role="status" aria-live="polite">Готово к проверке официального API.</div>
     <p id="fileInfo" class="small"></p>
   </section>
