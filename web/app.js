@@ -88,8 +88,10 @@ async function downloadFirmware() {
     status(t("BIN успешно проверен и передан браузеру для сохранения."));
   } catch (error) {
     if (downloading && error instanceof TypeError && error?.name !== "AbortError") {
+      $("progress").classList.add("hidden");
+      $("progress").value = 0;
       $("corsFallback").classList.remove("hidden");
-      status(t("Браузер не может прочитать файл с CDN из-за CORS. Используйте резервный способ ниже: скачайте XOTA по прямой ссылке и выберите этот файл для локальной проверки."), "warn");
+      status(t("Браузер не смог прочитать ответ CDN (возможна блокировка CORS или перенаправления). Используйте резервный способ ниже: скачайте XOTA по прямой ссылке и выберите этот файл для локальной проверки."), "warn");
     } else {
       const message = error?.name === "AbortError" ? t("Операция отменена.") : (t(error?.message || "") || t("Не удалось загрузить и проверить прошивку."));
       status(message, error?.name === "AbortError" ? "warn" : "error");
