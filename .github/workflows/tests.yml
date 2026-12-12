@@ -28,6 +28,7 @@ jobs:
           node --input-type=module --check < web/app.js
           node --input-type=module --check < web/firmware.js
           node --input-type=module --check < web/i18n.js
+          node --check proxy/server.js
       - name: Run offline regression tests
         env:
           PYTHONUTF8: '1'
