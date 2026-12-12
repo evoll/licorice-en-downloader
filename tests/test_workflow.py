@@ -319,6 +319,8 @@ class StorageAndWorkflowTests(unittest.TestCase):
 class NetworkTests(unittest.TestCase):
     def test_x4_classic_query_includes_panel_suffix(self):
         payload, _, _, _ = sample()
+        payload["data"]["download_url"] = payload["data"]["download_url"].replace(
+            "ESP32S3_X4_TL_SSD1677", X4_CLASSIC.model).replace("x4pro", "x4classic")
         client = Client()
         with patch.object(client, "open", return_value=Response(json.dumps(payload).encode())) as opened:
             client.check(threading.Event(), X4_CLASSIC)
