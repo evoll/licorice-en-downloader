@@ -103,7 +103,7 @@ class ManifestTests(unittest.TestCase):
         release = Release.parse(payload, X4_PRO, CHANNELS["xtos"])
         self.assertEqual(release.ota_type, 0)
         self.assertEqual(release.channel.id, "xtos")
-        self.assertEqual(release.stem, "XT_XTOS_26111201_X4Pro_EN")
+        self.assertEqual(release.stem, "XT_XTOS_26111201_X4Pro_Global")
         meta = bytearray(182)
         struct.pack_into("<I", meta, 0, len(image))
         meta[4:36] = bytes.fromhex(release.sha256)
