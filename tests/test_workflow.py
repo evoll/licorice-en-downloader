@@ -42,7 +42,7 @@ def sample():
     digest = hashlib.sha256(image).hexdigest()
     payload = {"code": 0, "data": {
         "version": "26111201", "download_url": "https://" + X4_PRO.file_host +
-        "/firmware/encrypted/ESP32S3_X4_TL_Licorice/test/ota_type_1/XT%20Licorice%2026111201-X4PRO-EN-PROD-test.xota",
+        "/firmware/encrypted/ESP32S3_X4_TL_SSD1677/test/ota_type_1/xteink_app_update_x4pro_26111201.xota",
         "size": len(image) + 202, "plain_size": len(image), "plain_sha256": digest,
         "checksum": {"sha256": digest}, "ota_format": "encrypted_v1", "ota_type": 1,
         "change_log": "Test", "upload_time": "2026-11-12T06:14:23"}}
@@ -53,7 +53,7 @@ def sample():
     meta[36] = 1
     meta[38:46] = b"26111202"  # Public and internal versions legitimately differ.
     meta[70:83] = b"ESP32S3_X4_TL"
-    meta[94:102] = b"Licorice"
+    meta[94:101] = b"SSD1677"
     iv = bytes(range(16))
     enc = Cipher(algorithms.AES(derive_key(1)), modes.CTR(iv)).encryptor()
     package = b"XOTA" + iv + enc.update(bytes(meta) + image) + enc.finalize()
@@ -83,21 +83,21 @@ class ManifestTests(unittest.TestCase):
         self.assertEqual(release.stem, "XT_Licorice_26111201_X4Pro_EN")
 
     def test_x4_classic_profile_matches_firmware_identifiers(self):
-        self.assertEqual(X4_CLASSIC.model, "ESP32S3_X4_CLA_Licorice")
+        self.assertEqual(X4_CLASSIC.model, "ESP32S3_X4_CLA_SSD1677")
         self.assertEqual(X4_CLASSIC.image_device, "ESP32S3_X4_CLA")
-        self.assertEqual(X4_CLASSIC.package_variant, "Licorice")
+        self.assertEqual(X4_CLASSIC.package_variant, "SSD1677")
         self.assertEqual(X4_CLASSIC.esp_chip, 9)
         self.assertEqual(X4_CLASSIC.ota_type, 1)
         payload, _, _, _ = sample()
         payload["data"]["download_url"] = payload["data"]["download_url"].replace(
-            "ESP32S3_X4_TL_Licorice", X4_CLASSIC.model).replace("-X4PRO-", "-X4CLA-")
+            "ESP32S3_X4_TL_SSD1677", X4_CLASSIC.model).replace("x4pro", "x4classic")
         release = Release.parse(payload, X4_CLASSIC)
         self.assertEqual(release.device, X4_CLASSIC)
         self.assertEqual(release.stem, "XT_Licorice_26111201_X4Classic_EN")
 
     def test_rejects_wrong_distribution_and_model(self):
-        for original, replacement in [("-EN-", "-CH-"), ("-X4PRO-", "-X4C-"),
-                                      ("ESP32S3_X4_TL_Licorice", "ESP32S3_X4_CLA_Licorice")]:
+        for original, replacement in [("ota_type_1", "ota_type_0"),
+                                      ("ESP32S3_X4_TL_SSD1677", "ESP32S3_X4_CLA_SSD1677")]:
             with self.subTest(original=original):
                 payload, _, _, _ = sample()
                 payload["data"]["download_url"] = payload["data"]["download_url"].replace(original, replacement)
@@ -315,6 +315,20 @@ class StorageAndWorkflowTests(unittest.TestCase):
 
 
 class NetworkTests(unittest.TestCase):
+    def test_x4_classic_query_includes_panel_suffix(self):
+        payload, _, _, _ = sample()
+        client = Client()
+        with patch.object(client, "open", return_value=Response(json.dumps(payload).encode())) as opened:
+            client.check(threading.Event(), X4_CLASSIC)
+        self.assertIn("device_type=ESP32S3_X4_CLA_SSD1677", opened.call_args.args[0])
+
+    def test_xota_metadata_checks_bare_device_type_and_panel(self):
+        _, release, _, package = sample()
+        extracted, info = extract_xota(package, release)
+        self.assertEqual(info["device_type"], "ESP32S3_X4_TL")
+        self.assertEqual(info["package_variant"], "SSD1677")
+        self.assertTrue(extracted)
+
     def test_query_contains_empty_id_and_no_real_device_identity(self):
         payload, release, _, _ = sample()
         client = Client()
@@ -323,6 +337,7 @@ class NetworkTests(unittest.TestCase):
         query_url = opened.call_args.args[0]
         self.assertIn("device_id=&", query_url)
         self.assertIn("current_version=V0.0.0", query_url)
+        self.assertIn("device_type=ESP32S3_X4_TL_SSD1677", query_url)
         self.assertEqual(result.version, release.version)
 
     def test_receive_limit_and_short_read(self):
