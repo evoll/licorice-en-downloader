@@ -16,7 +16,7 @@ import webbrowser
 
 from . import APP_NAME, __version__
 from . import i18n
-from .core import AppError, Cancelled
+from .core import AppError, Cancelled, DEVICES
 from .i18n import tr
 from .network import Client
 from .service import SaveOptions, acquire, output_paths
@@ -103,7 +103,7 @@ class Application:
         header.pack(fill="x")
         tk.Label(header, text=APP_NAME, bg="#193c2c", fg="#ffffff",
                  font=(self.font, 21, "bold")).pack(anchor="w")
-        self.subtitle = tk.Label(header, text=tr("X4 Pro用  ·  Licorice EN版を取得して、検証済みBINとして保存  /  アプリ v{version}", version=__version__),
+        self.subtitle = tk.Label(header, text=tr("Licorice EN版を取得して、検証済みBINとして保存  /  アプリ v{version}", version=__version__),
                  bg="#193c2c", fg="#c7ded0", font=(self.font, 10), anchor="w", justify="left")
         self.subtitle.pack(anchor="w", pady=(5, 0))
         # Primary actions stay outside the scrolling content. Small displays
@@ -132,7 +132,16 @@ class Application:
         self.check_button.pack(side="right")
         self.version_var = tk.StringVar(value=tr("配布情報を未確認"))
         ttk.Label(card, textvariable=self.version_var, style="Version.TLabel").pack(anchor="w", pady=(3, 0))
-        self.release_var = tk.StringVar(value=tr("対象：X4 Pro ／ EN版"))
+        self.device_labels = {key: tr(device.name) for key, device in DEVICES.items()}
+        device_row = ttk.Frame(card, style="Card.TFrame")
+        device_row.pack(fill="x", pady=(8, 2))
+        ttk.Label(device_row, text=tr("デバイス"), style="Muted.TLabel").pack(side="left")
+        self.device_var = tk.StringVar(value=self.device_labels.get(self.settings.device_id, self.device_labels["x4pro"]))
+        self.device_box = ttk.Combobox(device_row, textvariable=self.device_var,
+            values=list(self.device_labels.values()), state="readonly", width=24)
+        self.device_box.pack(side="left", padx=(10, 0))
+        self.device_box.bind("<<ComboboxSelected>>", self._device_changed)
+        self.release_var = tk.StringVar(value=self._target_label())
         ttk.Label(card, textvariable=self.release_var, style="Muted.TLabel").pack(anchor="w")
         self.time_var = tk.StringVar(value=tr("確認日時：—"))
         ttk.Label(card, textvariable=self.time_var, style="Muted.TLabel").pack(anchor="w", pady=(3, 0))
@@ -227,7 +236,7 @@ class Application:
         self.busy = True
         self.cancel.clear()
         self.progress.configure(value=0)
-        for button in (self.check_button, self.download_button, self.choose_button, self.settings_button):
+        for button in (self.check_button, self.download_button, self.choose_button, self.settings_button, self.device_box):
             button.configure(state="disabled")
         self.cancel_button.configure(state="normal")
         def run():
@@ -244,13 +253,33 @@ class Application:
         self.worker = threading.Thread(target=run, daemon=True)
         self.worker.start()
 
+    def _target_label(self):
+        device = DEVICES.get(self.settings.device_id, DEVICES["x4pro"])
+        return tr("対象：{device} ／ EN版", device=device.name)
+
+    def _device_changed(self, event=None):
+        if self.busy:
+            return
+        selected = self.device_var.get()
+        self.settings.device_id = next((key for key, label in self.device_labels.items() if label == selected), "x4pro")
+        self.release = None
+        self.version_var.set(tr("配布情報を未確認"))
+        self.release_var.set(self._target_label())
+        self.time_var.set(tr("確認日時：—"))
+        self.filename_var.set(tr("保存するファイル：配布情報の取得後に表示"))
+        self._set_changelog(tr("配布情報の取得後に表示します。"))
+        self.download_button.configure(state="disabled")
+        self.open_button.configure(state="disabled")
+        self.status_var.set(tr("デバイスを変更しました。ファームウェアを再確認してください。"))
+        self._persist()
+
     def check(self):
         if self.busy or self.closing:
             return
         if self.release:
             self.time_var.set(tr("前回確認時の情報です。再確認中…"))
         self.status_var.set(tr("公式APIで配布情報を確認しています…"))
-        self._start("check", lambda: Client().check(self.cancel))
+        self._start("check", lambda: Client().check(self.cancel, DEVICES[self.settings.device_id]))
 
     def choose_destination(self):
         if self.busy:
@@ -317,7 +346,7 @@ class Application:
                         self.release = result
                         if result:
                             self.version_var.set(result.version)
-                            self.release_var.set(tr("X4 Pro ／ EN版　転送サイズ：{size:,} バイト", size=result.size))
+                            self.release_var.set(tr("{device} ／ EN版　転送サイズ：{size:,} バイト", device=result.device.name, size=result.size))
                             self.time_var.set(tr("確認：{checked}　配布日時（配布元表記）：{uploaded}",
                                checked=self._local_time(result.checked), uploaded=result.uploaded or tr("不明")))
                             self.filename_var.set(tr("保存するファイル：{name}", name=result.stem + ".bin"))
@@ -326,7 +355,7 @@ class Application:
                             self.report = self._report_header() + tr("\n配布情報の取得：成功")
                         else:
                             self.version_var.set(tr("現在の配布物はありません"))
-                            self.release_var.set(tr("対象：X4 Pro ／ EN版"))
+                            self.release_var.set(self._target_label())
                             self.time_var.set(tr("今回の照会では更新なしの応答でした。"))
                             self.filename_var.set(tr("保存するファイル：—"))
                             self._set_changelog(tr("現在取得できる配布物がありません。時間をおいて再確認してください。"))
@@ -346,7 +375,7 @@ class Application:
                 elif kind == "idle":
                     self.busy = False
                     self.cancel_button.configure(state="disabled")
-                    for button in (self.check_button, self.choose_button, self.settings_button):
+                    for button in (self.check_button, self.choose_button, self.settings_button, self.device_box):
                         button.configure(state="normal")
                     self.download_button.configure(state="normal" if self.release else "disabled")
         except queue.Empty:
@@ -364,7 +393,7 @@ class Application:
         return datetime.fromisoformat(value).astimezone().strftime(pattern)
 
     def _report_header(self):
-        return tr("{app} v{version}\nOS：{os}\n対象：X4 Pro / EN\nFW版：{firmware}", app=APP_NAME, version=__version__,
+        return tr("{app} v{version}\nOS：{os}\n対象：{device} / EN\nFW版：{firmware}", app=APP_NAME, version=__version__, device=DEVICES[self.settings.device_id].name,
                   os=f"{platform.system()} {platform.release()} {platform.machine()}",
                   firmware=self.release.version if self.release else tr("未取得"))
 
@@ -441,7 +470,7 @@ class Application:
             messagebox.showinfo(tr("マニュアル"), tr("配布ZIPの {path} を確認してください。", path=relative), parent=self.root)
 
     def about(self):
-        messagebox.showinfo(tr("このアプリについて"), tr("{app}\nアプリ v{version}\n\nX4 Pro用Licorice EN版ファームウェア取得ツール\nXTEINK非公式・開発版\n\nFWは公式Global配布先から取得します。\n本アプリは端末への書き込みや地域設定の変更を行いません。\n\n第三者表記：THIRD_PARTY_NOTICES.md",
+        messagebox.showinfo(tr("このアプリについて"), tr("{app}\nアプリ v{version}\n\nXTEINK X4 Pro / X4 Classic用Licorice EN版ファームウェア取得ツール\nXTEINK非公式・開発版\n\nFWは公式Global配布先から取得します。\n本アプリは端末への書き込みや地域設定の変更を行いません。\n\n第三者表記：THIRD_PARTY_NOTICES.md",
                                app=APP_NAME, version=__version__), parent=self.root)
 
     def close(self):

@@ -38,7 +38,11 @@ class Device:
 
 X4_PRO = Device("x4pro", "X4 Pro", "ESP32S3_X4_TL_Licorice",
                 "ESP32S3_X4_TL", "Licorice", 9, 0x7E0000, "X4Pro", "X4PRO")
-DEVICES = {X4_PRO.id: X4_PRO}
+# Identifiers below were read from the user-supplied X4 Classic Licorice
+# 2026-11-24 ESP32-S3 image: model, image device and distribution tag.
+X4_CLASSIC = Device("x4classic", "X4 Classic", "ESP32S3_X4_CLA_Licorice",
+                    "ESP32S3_X4_CLA", "Licorice", 9, 0x7E0000, "X4Classic", "X4CLA")
+DEVICES = {device.id: device for device in (X4_PRO, X4_CLASSIC)}
 
 
 def validate_url(url: str, host: str) -> None:
@@ -122,6 +126,6 @@ class Release:
         except AppError:
             raise
         except (KeyError, ValueError, TypeError, AttributeError):
-            raise AppError("manifest", tr("X4 Pro用Licorice EN版の配布情報を検証できません。未対応の形式または情報の不一致です。")) from None
+            raise AppError("manifest", tr("選択した機種のLicorice EN版配布情報を検証できません。未対応の形式または情報の不一致です。")) from None
         return cls(device, version, url, size, plain_size, digest.lower(), changelog,
                    uploaded, datetime.now(timezone.utc).isoformat(), ota)

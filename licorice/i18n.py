@@ -61,6 +61,13 @@ def font_family() -> str:
 
 
 EN = {
+    "デバイス": "Device",
+    "デバイスを変更しました。ファームウェアを再確認してください。": "Device changed. Check for firmware again.",
+    "対象：{device} ／ EN版": "Target: {device} / EN",
+    "{device} ／ EN版　転送サイズ：{size:,} バイト": "{device} / EN   Download size: {size:,} bytes",
+    "Licorice EN版を取得して、検証済みBINとして保存  /  アプリ v{version}": "Downloads Licorice EN and saves a verified BIN / App v{version}",
+    "{app} v{version}\nOS：{os}\n対象：{device} / EN\nFW版：{firmware}": "{app} v{version}\nOS: {os}\nTarget: {device} / EN\nFirmware version: {firmware}",
+    "選択した機種のLicorice EN版配布情報を検証できません。未対応の形式または情報の不一致です。": "Could not verify the Licorice EN release info for the selected device. The format is unsupported or the details do not match.",
     # core
     "処理を中止しました。": "Cancelled.",
     "対応する公式HTTPS配布先ではありません。配布情報を再確認してください。":
@@ -70,8 +77,8 @@ EN = {
     "API応答に配布情報の項目がありません。": "The API response contains no release info.",
     "配布情報が空でした。応答の意味を確認できません。":
         "The release info was empty, so the response could not be interpreted.",
-    "X4 Pro用Licorice EN版の配布情報を検証できません。未対応の形式または情報の不一致です。":
-        "Could not verify the Licorice EN release info for X4 Pro. The format is unsupported or the details do not match.",
+    "選択した機種のLicorice EN版配布情報を検証できません。未対応の形式または情報の不一致です。":
+        "Could not verify the Licorice EN release info for the selected device. The format is unsupported or the details do not match.",
     # network
     "転送に時間がかかりすぎています。接続を確認して再試行してください。":
         "The transfer is taking too long. Check your connection and try again.",
@@ -137,12 +144,12 @@ EN = {
     "ログを保存できません。アプリフォルダの書き込み権限を確認してください。":
         "Cannot write the log. Check write permission for the app folder.",
     "設定・保存の確認": "Settings and saving",
-    "X4 Pro用  ·  Licorice EN版を取得して、検証済みBINとして保存  /  アプリ v{version}":
-        "For X4 Pro  ·  Fetches the Licorice EN firmware and saves it as a verified BIN  /  App v{version}",
+    "Licorice EN版を取得して、検証済みBINとして保存  /  アプリ v{version}":
+        "Fetches Licorice EN and saves a verified BIN  /  App v{version}",
     "公式APIが案内する配布FW": "Firmware offered by the official API",
     "再確認": "Check again",
     "配布情報を未確認": "Release info not checked yet",
-    "対象：X4 Pro ／ EN版": "Target: X4 Pro / EN",
+    "対象：{device} ／ EN版": "Target: {device} / EN",
     "確認日時：—": "Checked: —",
     "配布元の更新内容（原文）": "Changelog from the vendor (original text)",
     "配布情報の取得後に表示します。": "Shown after the release info is retrieved.",
@@ -180,7 +187,7 @@ EN = {
     "ダウンロード中：{current:.2f} / {total:.2f} MiB": "Downloading: {current:.2f} / {total:.2f} MiB",
     "前回確認時の情報：{time}": "Info from the last check: {time}",
     "\nエラー分類：{code}\n内容：{message}": "\nError type: {code}\nDetails: {message}",
-    "X4 Pro ／ EN版　転送サイズ：{size:,} バイト": "X4 Pro / EN   Download size: {size:,} bytes",
+    "{device} ／ EN版　転送サイズ：{size:,} バイト": "{device} / EN   Download size: {size:,} bytes",
     "確認：{checked}　配布日時（配布元表記）：{uploaded}":
         "Checked: {checked}   Released (as stated by the vendor): {uploaded}",
     "不明": "unknown",
@@ -201,8 +208,6 @@ EN = {
     "\nBIN保存：成功\nサイズ・SHA-256・ESPイメージ検証：成功\nSHA-256：":
         "\nBIN saved: yes\nSize / SHA-256 / ESP image verification: passed\nSHA-256: ",
     "追加保存について": "Extra files",
-    "{app} v{version}\nOS：{os}\n対象：X4 Pro / EN\nFW版：{firmware}":
-        "{app} v{version}\nOS: {os}\nTarget: X4 Pro / EN\nFirmware version: {firmware}",
     "未取得": "not retrieved",
     # gui: dialogs
     "保存設定": "Settings",
@@ -218,8 +223,8 @@ EN = {
     "保存先フォルダが存在するか確認してください。": "Make sure the destination folder exists.",
     "マニュアル": "Manual",
     "配布ZIPの {path} を確認してください。": "See {path} in the release ZIP.",
-    "{app}\nアプリ v{version}\n\nX4 Pro用Licorice EN版ファームウェア取得ツール\nXTEINK非公式・開発版\n\nFWは公式Global配布先から取得します。\n本アプリは端末への書き込みや地域設定の変更を行いません。\n\n第三者表記：THIRD_PARTY_NOTICES.md":
-        "{app}\nApp v{version}\n\nDownloads the Licorice EN firmware for X4 Pro\nUnofficial (not affiliated with XTEINK), development build\n\nThe firmware is fetched from the official Global server.\nThis app does not write to the device or change its region.\n\nThird-party notices: THIRD_PARTY_NOTICES.md",
+    "{app}\nアプリ v{version}\n\nXTEINK X4 Pro / X4 Classic用Licorice EN版ファームウェア取得ツール\nXTEINK非公式・開発版\n\nFWは公式Global配布先から取得します。\n本アプリは端末への書き込みや地域設定の変更を行いません。\n\n第三者表記：THIRD_PARTY_NOTICES.md":
+        "{app}\nApp v{version}\n\nDownloads the Licorice EN firmware for X4 Pro and X4 Classic\nUnofficial (not affiliated with XTEINK), development build\n\nThe firmware is fetched from the official Global server.\nThis app does not write to the device or change its region.\n\nThird-party notices: THIRD_PARTY_NOTICES.md",
     "処理中です": "Busy",
     "処理の中止を要求して、終了を待ってから閉じますか？":
         "Cancel the current task and close once it has stopped?",
@@ -234,12 +239,19 @@ EN = {
 
 
 RU = {
+"デバイス":"Устройство",
+"デバイスを変更しました。ファームウェアを再確認してください。":"Устройство изменено. Проверьте обновления заново.",
+"対象：{device} ／ EN版":"Устройство: {device} / EN",
+"{device} ／ EN版　転送サイズ：{size:,} バイト":"{device} / EN · Размер загрузки: {size:,} байт",
+"Licorice EN版を取得して、検証済みBINとして保存  /  アプリ v{version}":"Загрузка Licorice EN и сохранение проверенного BIN / Версия приложения {version}",
+"{app} v{version}\nOS：{os}\n対象：{device} / EN\nFW版：{firmware}":"{app} v{version}\nОС: {os}\nУстройство: {device} / EN\nВерсия FW: {firmware}",
+"選択した機種のLicorice EN版配布情報を検証できません。未対応の形式または情報の不一致です。":"Не удалось проверить данные Licorice EN для выбранного устройства. Формат не поддерживается или сведения не совпадают.",
 "処理を中止しました。":"Операция отменена.",
 "対応する公式HTTPS配布先ではありません。配布情報を再確認してください。":"Источник не прошёл проверку безопасности. Проверьте сведения о выпуске.",
 "公式APIが正常な配布情報を返しませんでした。後ほど再確認してください。":"Официальный API не вернул корректные сведения о прошивке. Повторите попытку позже.",
 "API応答に配布情報の項目がありません。":"В ответе API отсутствуют сведения о прошивке.",
 "配布情報が空でした。応答の意味を確認できません。":"API вернул пустые сведения о прошивке.",
-"X4 Pro用Licorice EN版の配布情報を検証できません。未対応の形式または情報の不一致です。":"Не удалось проверить сведения о прошивке Licorice EN для X4 Pro.",
+
 "転送に時間がかかりすぎています。接続を確認して再試行してください。":"Передача занимает слишком много времени. Проверьте соединение и повторите попытку.",
 "公式配布先が正常な応答を返しませんでした。":"Официальный сервер загрузки вернул некорректный ответ.",
 "受信データが許容サイズを超えています。":"Размер полученных данных превышает допустимый.",
@@ -262,11 +274,11 @@ RU = {
 "まだ処理を実行していません。":"Операции ещё не выполнялись.",
 "ログを保存できません。アプリフォルダの書き込み権限を確認してください。":"Не удалось сохранить журнал. Проверьте права записи в папку приложения.",
 "設定・保存の確認":"Проверка настроек и сохранения",
-"X4 Pro用  ·  Licorice EN版を取得して、検証済みBINとして保存  /  アプリ v{version}":"Для X4 Pro · Загрузка Licorice EN и сохранение проверенного BIN / Версия приложения {version}",
+"Licorice EN版を取得して、検証済みBINとして保存  /  アプリ v{version}":"Загрузка Licorice EN и сохранение проверенного BIN / Версия приложения {version}",
 "公式APIが案内する配布FW":"Прошивка, предлагаемая официальным API",
 "再確認":"Проверить ещё раз",
 "配布情報を未確認":"Сведения о прошивке ещё не получены",
-"対象：X4 Pro ／ EN版":"Устройство: X4 Pro / EN",
+"対象：{device} ／ EN版":"Устройство: {device} / EN",
 "確認日時：—":"Время проверки: —",
 "配布元の更新内容（原文）":"Описание обновления от производителя (оригинал)",
 "配布情報の取得後に表示します。":"Появится после получения сведений о прошивке.",
@@ -321,7 +333,7 @@ RU = {
 ,"アプリのフォルダ / {path}":"Папка приложения / {path}"
 ,"前回確認時の情報：{time}":"Сведения предыдущей проверки: {time}"
 ,"\nエラー分類：{code}\n内容：{message}":"\nТип ошибки: {code}\nОписание: {message}"
-,"X4 Pro ／ EN版　転送サイズ：{size:,} バイト":"X4 Pro / EN · Размер загрузки: {size:,} байт"
+
 ,"保存するファイル：{name}":"Сохраняемый файл: {name}"
 ,"\n配布情報の取得：成功":"\nПолучение сведений о прошивке: успешно"
 ,"今回の照会では更新なしの応答でした。":"API сообщил, что обновлений нет."
@@ -339,7 +351,7 @@ RU = {
 ,"XOTA・取得情報も保存":"Сохранять также XOTA и метаданные"
 ,"現在取得できる配布物がありません。":"Сейчас прошивка недоступна. Повторите проверку позже."
 ,"ファイルを保存できません。空き容量・書き込み権限・ファイルが使用中でないか確認してください。":"Не удалось сохранить файл. Проверьте свободное место, права записи и не используется ли файл другой программой."
-,"{app}\nアプリ v{version}\n\nX4 Pro用Licorice EN版ファームウェア取得ツール\nXTEINK非公式・開発版\n\nFWは公式Global配布先から取得します。\n本アプリは端末への書き込みや地域設定の変更を行いません。\n\n第三者表記：THIRD_PARTY_NOTICES.md":"{app}\nВерсия приложения {version}\n\nЗагрузчик прошивки Licorice EN для X4 Pro\nНеофициальная разработка, не связанная с XTEINK\n\nПрошивка загружается с официального Global-сервера.\nПриложение не записывает данные на устройство и не меняет регион.\n\nСведения о сторонних компонентах: THIRD_PARTY_NOTICES.md"
+,"{app}\nアプリ v{version}\n\nXTEINK X4 Pro / X4 Classic用Licorice EN版ファームウェア取得ツール\nXTEINK非公式・開発版\n\nFWは公式Global配布先から取得します。\n本アプリは端末への書き込みや地域設定の変更を行いません。\n\n第三者表記：THIRD_PARTY_NOTICES.md":"{app}\nВерсия приложения {version}\n\nЗагрузчик прошивки Licorice EN для X4 Pro и X4 Classic\nНеофициальная разработка, не связанная с XTEINK\n\nПрошивка загружается с официального Global-сервера.\nПриложение не записывает данные на устройство и не меняет регион.\n\nСведения о сторонних компонентах: THIRD_PARTY_NOTICES.md"
 ,"この設定形式には未対応です。元の設定を保持し、自動上書きを停止しました。":"Формат файла настроек не поддерживается. Исходный файл сохранён, автоматическая перезапись отключена."
 ,"元の設定を安全に保管できないため、自動上書きを停止しています。":"Автоматическая перезапись отключена: не удалось безопасно сохранить исходные настройки."
 ,"設定ファイルが大きすぎます。元の設定を保持し、自動上書きを停止しました。":"Файл настроек слишком большой. Исходный файл сохранён, автоматическая перезапись отключена."
@@ -351,7 +363,6 @@ RU = {
 ,"中止を要求しました。通信や保存の終了を待っています…":"Запрошена отмена. Ожидание завершения передачи или сохранения…"
 ,"設定はEXEと同じフォルダの settings.json に保存します。\n取得情報には機種・版・取得元・検証結果を記録します。":"Настройки сохраняются в settings.json рядом с EXE.\nJSON с метаданными содержит модель, версию, источник и результаты проверки."
 ,"\nBIN保存：成功\nサイズ・SHA-256・ESPイメージ検証：成功\nSHA-256：":"\nСохранение BIN: успешно\nРазмер, SHA-256 и проверка образа ESP: успешно\nSHA-256: "
-,"{app} v{version}\nOS：{os}\n対象：X4 Pro / EN\nFW版：{firmware}":"{app} v{version}\nОС: {os}\nУстройство: X4 Pro / EN\nВерсия FW: {firmware}"
 ,"取得情報JSONを追加保存できませんでした。BINは保存済みです。":"Не удалось дополнительно сохранить JSON с метаданными. BIN сохранён."
 ,"検証済みBINの保存先。省略時は配布情報の照会のみ":"Папка для сохранения проверенного BIN. Если не указана, выполняется только запрос сведений о прошивке."
 ,"設定を読み取れませんでした。元の設定を保持し、自動上書きを停止しました。":"Не удалось прочитать настройки. Исходный файл сохранён, автоматическая перезапись отключена."
