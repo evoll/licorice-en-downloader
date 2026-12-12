@@ -18,6 +18,7 @@ function resetRelease() {
   $("changelog").textContent = "Нет актуальной информации.";
 }
 function stopProgressTimer() { if (state.timer) { clearInterval(state.timer); state.timer = null; } }
+function setCancelable(value) { $("cancelButton").disabled = !value; }
 function stopProgressTimer() { if (state.timer) { clearInterval(state.timer); state.timer = null; } }
 function setBusy(value) {
   state.busy = value;
@@ -43,7 +44,7 @@ async function checkRelease() {
     status("Получены данные официального X4 Pro Licorice EN. Можно загружать BIN.");
   } catch (error) {
     status(error?.message || "Не удалось получить информацию о прошивке.", "error");
-  } finally { state.controller = null; setBusy(false); }
+  } finally { state.controller = null; setCancelable(false); setBusy(false); }
 }
 async function downloadFirmware() {
   if (!state.release || state.busy) return;
@@ -69,9 +70,10 @@ async function downloadFirmware() {
   } catch (error) {
     status(error?.message || "Не удалось загрузить и проверить прошивку.", "error");
   } finally {
-    state.controller = null; stopProgressTimer(); setBusy(false);
+    state.controller = null; setCancelable(false); stopProgressTimer(); setBusy(false);
   }
 }
 $("checkButton").addEventListener("click", checkRelease);
+$("cancelButton").addEventListener("click", () => { if (state.controller) { state.controller.abort(); status("Отмена запрошена…", "warn"); } });
 $("downloadButton").addEventListener("click", downloadFirmware);
 checkRelease();
