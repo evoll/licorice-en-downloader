@@ -1,5 +1,11 @@
 const PROXY_BASE_URL = (globalThis.LICORICE_PROXY_BASE_URL || "").replace(/\/$/, "");
-function proxyUrl(url) { return PROXY_BASE_URL ? PROXY_BASE_URL + "/proxy?url=" + encodeURIComponent(url) : url; }
+function proxyUrl(url, kind) {
+  if (!PROXY_BASE_URL) return url;
+  const parsed = new URL(url);
+  return kind === "api"
+    ? PROXY_BASE_URL + "/api/v1/check-update" + parsed.search
+    : PROXY_BASE_URL + "/firmware?url=" + encodeURIComponent(url);
+}
 const API_HOST = "api-prod.xteink.cc";
 const FILE_HOSTS = Object.freeze(["overseas-static-file.oss-ap-southeast-1.aliyuncs.com", "overseas-cdn-file.xteink.com"]);
 export const DEVICES = Object.freeze({
@@ -52,7 +58,7 @@ export class ReleaseClient {
       device_type: this.device.model, current_version: "V0.0.0", device_id: "", ota_type: String(this.device.otaType), lng: "en"
     });
     const apiUrl = `https://${API_HOST}/api/v1/check-update?${query}`;
-    const response = await fetch(proxyUrl(apiUrl), {
+    const response = await fetch(proxyUrl(apiUrl, "api"), {
       method: "GET", signal, cache: "no-store", redirect: "follow", mode: "cors",
     });
     if (PROXY_BASE_URL) exactUrl(response.url, [new URL(PROXY_BASE_URL).hostname]);
@@ -88,7 +94,7 @@ export class ReleaseClient {
   }
   async download(release, signal, progress) {
     exactUrl(release.url, FILE_HOSTS);
-    const response = await fetch(proxyUrl(release.url), { method: "GET", signal, cache: "no-store", redirect: "follow", mode: "cors" });
+    const response = await fetch(proxyUrl(release.url, "file"), { method: "GET", signal, cache: "no-store", redirect: "follow", mode: "cors" });
     if (PROXY_BASE_URL) exactUrl(response.url, [new URL(PROXY_BASE_URL).hostname]);
     else exactUrl(response.url, FILE_HOSTS);
     if (!response.ok) fail(`Сервер загрузки вернул HTTP ${response.status}.`);
