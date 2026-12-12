@@ -80,7 +80,7 @@ EN = {
     "配布情報が空でした。応答の意味を確認できません。":
         "The release info was empty, so the response could not be interpreted.",
     "選択した機種のLicorice EN版配布情報を検証できません。未対応の形式または情報の不一致です。":
-        "Could not verify the Licorice EN release info for X4 Pro. The format is unsupported or the details do not match.",
+        "Could not verify the Licorice EN release info for the selected device. The format is unsupported or the details do not match.",
     # network
     "転送に時間がかかりすぎています。接続を確認して再試行してください。":
         "The transfer is taking too long. Check your connection and try again.",
@@ -147,7 +147,7 @@ EN = {
         "Cannot write the log. Check write permission for the app folder.",
     "設定・保存の確認": "Settings and saving",
     "Licorice EN版を取得して、検証済みBINとして保存  /  アプリ v{version}":
-        "For X4 Pro  ·  Fetches the Licorice EN firmware and saves it as a verified BIN  /  App v{version}",
+        "Fetches Licorice EN and saves a verified BIN  /  App v{version}",
     "公式APIが案内する配布FW": "Firmware offered by the official API",
     "再確認": "Check again",
     "配布情報を未確認": "Release info not checked yet",
@@ -257,7 +257,7 @@ RU = {
 "公式APIが正常な配布情報を返しませんでした。後ほど再確認してください。":"Официальный API не вернул корректные сведения о прошивке. Повторите попытку позже.",
 "API応答に配布情報の項目がありません。":"В ответе API отсутствуют сведения о прошивке.",
 "配布情報が空でした。応答の意味を確認できません。":"API вернул пустые сведения о прошивке.",
-"X4 Pro用Licorice EN版の配布情報を検証できません。未対応の形式または情報の不一致です。":"Не удалось проверить сведения о прошивке Licorice EN для X4 Pro.",
+
 "転送に時間がかかりすぎています。接続を確認して再試行してください。":"Передача занимает слишком много времени. Проверьте соединение и повторите попытку.",
 "公式配布先が正常な応答を返しませんでした。":"Официальный сервер загрузки вернул некорректный ответ.",
 "受信データが許容サイズを超えています。":"Размер полученных данных превышает допустимый.",
@@ -339,7 +339,7 @@ RU = {
 ,"アプリのフォルダ / {path}":"Папка приложения / {path}"
 ,"前回確認時の情報：{time}":"Сведения предыдущей проверки: {time}"
 ,"\nエラー分類：{code}\n内容：{message}":"\nТип ошибки: {code}\nОписание: {message}"
-,"X4 Pro ／ EN版　転送サイズ：{size:,} バイト":"X4 Pro / EN · Размер загрузки: {size:,} байт"
+
 ,"保存するファイル：{name}":"Сохраняемый файл: {name}"
 ,"\n配布情報の取得：成功":"\nПолучение сведений о прошивке: успешно"
 ,"今回の照会では更新なしの応答でした。":"API сообщил, что обновлений нет."
