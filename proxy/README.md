@@ -7,8 +7,8 @@
 - При запуске обязателен непустой `PAGE_ORIGINS` с точными HTTPS-origin. Без него процесс отказывается запускаться.
 - Запросы без `Origin` и запросы с чужим origin блокируются.
 - Разрешён только `GET`.
-- API разрешает только `/api/v1/check-update` и фиксированный набор параметров EN для X4 Pro / X4 Classic.
-- Файловый маршрут разрешает только `.xota` по путям с точной моделью `ESP32S3_X4_TL_SSD1677` или `ESP32S3_X4_CLA_SSD1677` и каналом `ota_type_1` на двух известных CDN-хостах.
+- API разрешает только `/api/v1/check-update` и фиксированный набор параметров EN для X4 Pro / X4 Classic и обеих моделей каналов Licorice EN / XTOS.
+- Файловый маршрут разрешает только `.xota` по путям с одной из четырёх моделей: `ESP32S3_X4_TL_Licorice`, `ESP32S3_X4_CLA_Licorice`, `ESP32S3_X4_TL_SSD1677` или `ESP32S3_X4_CLA_SSD1677` и каналом `ota_type_1` на двух известных CDN-хостах.
 - Подписанные query-параметры ссылки XOTA сохраняются при проксировании. Проверять только pathname через endsWith('.xota') нельзя: так можно потерять query string.
 - Redirect разрешён максимум на три перехода и только по HTTPS в соответствующее семейство официальных хостов.
 - Удаляются `Cookie`, `Authorization` и `Proxy-Authorization`.
@@ -45,7 +45,7 @@ PAGE_ORIGINS=https://evoll.github.io PORT=8787 npm start
 ## Диагностика
 
 - `403 Origin not allowed`: проверьте точное значение `PAGE_ORIGINS` и заголовок `Origin` браузера.
-- `404 Target is not an allowed...`: проверьте модель в пути, сегмент `ota_type_1` и расширение `.xota`.
+- `404 Target is not an allowed...`: проверьте модель в пути, сегмент `ota_type_0` или `ota_type_1` в соответствии с каналом и расширение `.xota`.
 - `413 Firmware package exceeds size limit`: заявленный размер превышает установленный максимум.
 - Ошибка сети/CORS в браузере: проверьте HTTPS, DNS, сертификат reverse proxy и доступность upstream CDN.
 
