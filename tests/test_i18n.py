@@ -73,6 +73,21 @@ class CatalogTests(unittest.TestCase):
         with patch.dict(os.environ, {"LICORICE_LANG": "ru"}):
             self.assertEqual(i18n.set_language("auto"), "ru")
 
+    def test_settings_channel_round_trip_and_legacy_default(self):
+        with tempfile.TemporaryDirectory() as folder:
+            base = Path(folder)
+            settings = Settings(channel_id="xtos")
+            settings.save(base)
+            loaded, warning = Settings.load(base)
+            self.assertEqual((loaded.channel_id, warning), ("xtos", ""))
+            payload = json.loads((base / "settings.json").read_text(encoding="utf-8"))
+            del payload["channel_id"]
+            (base / "settings.json").write_text(json.dumps(payload), encoding="utf-8")
+            self.assertEqual(Settings.load(base)[0].channel_id, "licorice")
+            payload["channel_id"] = "unsupported"
+            (base / "settings.json").write_text(json.dumps(payload), encoding="utf-8")
+            self.assertEqual(Settings.load(base)[0].channel_id, "licorice")
+
     def test_settings_language_round_trip_and_fallback(self):
         with tempfile.TemporaryDirectory() as folder:
             base = Path(folder)
