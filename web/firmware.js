@@ -46,7 +46,6 @@ export class ReleaseClient {
     });
     const response = await fetch(`https://${API_HOST}/api/v1/check-update?${query}`, {
       method: "GET", signal, cache: "no-store", redirect: "error", mode: "cors",
-      headers: { "Accept": "application/json" }
     });
     if (!response.ok) fail(`Официальный API вернул HTTP ${response.status}.`);
     const payload = await response.json();
