@@ -82,8 +82,6 @@ EN = {
     "API応答に配布情報の項目がありません。": "The API response contains no release info.",
     "配布情報が空でした。応答の意味を確認できません。":
         "The release info was empty, so the response could not be interpreted.",
-    "選択した機種のLicorice EN版配布情報を検証できません。未対応の形式または情報の不一致です。":
-        "Could not verify the Licorice EN release info for the selected device. The format is unsupported or the details do not match.",
     # network
     "転送に時間がかかりすぎています。接続を確認して再試行してください。":
         "The transfer is taking too long. Check your connection and try again.",
@@ -255,7 +253,6 @@ RU = {
 "{device} ／ EN版　転送サイズ：{size:,} バイト":"{device} / EN · Размер загрузки: {size:,} байт",
 "Licorice EN版を取得して、検証済みBINとして保存  /  アプリ v{version}":"Загрузка Licorice EN и сохранение проверенного BIN / Версия приложения {version}",
 "{app} v{version}\nOS：{os}\n対象：{device} / EN\nFW版：{firmware}":"{app} v{version}\nОС: {os}\nУстройство: {device} / EN\nВерсия FW: {firmware}",
-"選択した機種のLicorice EN版配布情報を検証できません。未対応の形式または情報の不一致です。":"Не удалось проверить данные Licorice EN для выбранного устройства. Формат не поддерживается или сведения не совпадают.",
 "処理を中止しました。":"Операция отменена.",
 "対応する公式HTTPS配布先ではありません。配布情報を再確認してください。":"Источник не прошёл проверку безопасности. Проверьте сведения о выпуске.",
 "公式APIが正常な配布情報を返しませんでした。後ほど再確認してください。":"Официальный API не вернул корректные сведения о прошивке. Повторите попытку позже.",
