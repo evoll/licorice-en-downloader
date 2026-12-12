@@ -156,7 +156,7 @@ $("deviceSelect").addEventListener("change", () => {
   $("deviceName").textContent = DEVICES[state.deviceId].name;
   updateDeviceTag();
   $("targetChip").textContent = "ESP32-S3";
-  status(t("Устройство изменено. Проверьте доступность прошивки."));
+  status(t("Устройство изменено. Проверьте обновления заново."));
 });
 $("checkButton").addEventListener("click", checkRelease);
 $("cancelButton").addEventListener("click", () => { if (state.controller) { state.controller.abort(); status(t("Отмена запрошена…"), "warn"); } });
