@@ -13,7 +13,7 @@ $("deviceSelect").value = state.deviceId;
 $("channelSelect").value = state.channelId;
 $("deviceName").textContent = DEVICES[state.deviceId].name;
 function updateDeviceTag() {
-  $("deviceTag").textContent = t("Неофициальный проект · {device} · Licorice EN").replace("{device}", DEVICES[state.deviceId].name);
+  $("deviceTag").textContent = t("Неофициальный проект · {device} · {channel}").replace("{device}", DEVICES[state.deviceId].name).replace("{channel}", CHANNELS[state.channelId].name);
 }
 updateDeviceTag();
 window.addEventListener("licorice-language-change", updateDeviceTag);
@@ -176,6 +176,7 @@ $("channelSelect").addEventListener("change", () => {
   state.channelId = $("channelSelect").value;
   try { localStorage.setItem("licorice-channel", state.channelId); } catch {}
   resetRelease();
+  updateDeviceTag();
   status(t("Канал изменён. Проверьте обновления заново."));
 });
 $("deviceSelect").addEventListener("change", () => {
