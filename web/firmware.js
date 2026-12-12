@@ -89,7 +89,9 @@ export class ReleaseClient {
     const reader = response.body.getReader();
     const chunks = []; let total = 0;
     for (;;) {
+      checkAbort(signal);
       const { value, done } = await reader.read();
+      checkAbort(signal);
       if (done) break;
       total += value.length;
       if (total > release.size) { await reader.cancel(); fail("Загруженный XOTA превышает ожидаемый размер."); }
