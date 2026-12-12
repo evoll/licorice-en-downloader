@@ -18,6 +18,7 @@ function resetRelease() {
   $("changelog").textContent = "Нет актуальной информации.";
 }
 function stopProgressTimer() { if (state.timer) { clearInterval(state.timer); state.timer = null; } }
+function stopProgressTimer() { if (state.timer) { clearInterval(state.timer); state.timer = null; } }
 function setBusy(value) {
   state.busy = value;
   $("checkButton").disabled = value;
@@ -47,6 +48,7 @@ async function checkRelease() {
 async function downloadFirmware() {
   if (!state.release || state.busy) return;
   setBusy(true); state.controller = new AbortController();
+  stopProgressTimer(); state.timer = setInterval(() => { if (state.busy) status("Выполняется локальная обработка и проверка…"); }, 1500);
   $("progress").classList.remove("hidden"); $("progress").value = 0; $("fileInfo").textContent = "";
   try {
     status("Загрузка зашифрованного XOTA…");
@@ -67,7 +69,7 @@ async function downloadFirmware() {
   } catch (error) {
     status(error?.message || "Не удалось загрузить и проверить прошивку.", "error");
   } finally {
-    state.controller = null; setBusy(false);
+    state.controller = null; stopProgressTimer(); setBusy(false);
   }
 }
 $("checkButton").addEventListener("click", checkRelease);
