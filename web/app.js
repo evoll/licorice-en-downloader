@@ -138,7 +138,8 @@ async function verifyLocalXota(file) {
   }
 }
 
-$("xotaFileInput").addEventListener("change", (event) => verifyLocalXota(event.target.files?.[0]));\n$("checkButton").addEventListener("click", checkRelease);
+$("xotaFileInput").addEventListener("change", (event) => verifyLocalXota(event.target.files?.[0]));
+$("checkButton").addEventListener("click", checkRelease);
 $("cancelButton").addEventListener("click", () => { if (state.controller) { state.controller.abort(); status(t("Отмена запрошена…"), "warn"); } });
 $("downloadButton").addEventListener("click", downloadFirmware);
 checkRelease();
