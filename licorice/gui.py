@@ -16,7 +16,7 @@ import webbrowser
 
 from . import APP_NAME, __version__
 from . import i18n
-from .core import AppError, Cancelled, DEVICES
+from .core import AppError, Cancelled, DEVICES, CHANNELS, DEFAULT_CHANNEL
 from .i18n import tr
 from .network import Client
 from .service import SaveOptions, acquire, output_paths
@@ -141,6 +141,15 @@ class Application:
             values=list(self.device_labels.values()), state="readonly", width=24)
         self.device_box.pack(side="left", padx=(10, 0))
         self.device_box.bind("<<ComboboxSelected>>", self._device_changed)
+        self.channel_labels = {key: tr(channel.name) for key, channel in CHANNELS.items()}
+        channel_row = ttk.Frame(card, style="Card.TFrame")
+        channel_row.pack(fill="x", pady=(6, 2))
+        ttk.Label(channel_row, text=tr("Канал прошивки"), style="Muted.TLabel").pack(side="left")
+        self.channel_var = tk.StringVar(value=self.channel_labels.get(self.settings.channel_id, self.channel_labels[DEFAULT_CHANNEL]))
+        self.channel_box = ttk.Combobox(channel_row, textvariable=self.channel_var,
+            values=list(self.channel_labels.values()), state="readonly", width=24)
+        self.channel_box.pack(side="left", padx=(10, 0))
+        self.channel_box.bind("<<ComboboxSelected>>", self._channel_changed)
         self.release_var = tk.StringVar(value=self._target_label())
         ttk.Label(card, textvariable=self.release_var, style="Muted.TLabel").pack(anchor="w")
         self.time_var = tk.StringVar(value=tr("確認日時：—"))
@@ -236,7 +245,7 @@ class Application:
         self.busy = True
         self.cancel.clear()
         self.progress.configure(value=0)
-        for button in (self.check_button, self.download_button, self.choose_button, self.settings_button, self.device_box):
+        for button in (self.check_button, self.download_button, self.choose_button, self.settings_button, self.device_box, self.channel_box):
             button.configure(state="disabled")
         self.cancel_button.configure(state="normal")
         def run():
@@ -255,7 +264,8 @@ class Application:
 
     def _target_label(self):
         device = DEVICES.get(self.settings.device_id, DEVICES["x4pro"])
-        return tr("対象：{device} ／ EN版", device=device.name)
+        channel = CHANNELS.get(self.settings.channel_id, CHANNELS[DEFAULT_CHANNEL])
+        return tr("対象：{device} ／ {channel}", device=device.name, channel=tr(channel.name))
 
     def _device_changed(self, event=None):
         if self.busy:
@@ -273,13 +283,29 @@ class Application:
         self.status_var.set(tr("デバイスを変更しました。ファームウェアを再確認してください。"))
         self._persist()
 
+    def _channel_changed(self, event=None):
+        if self.busy:
+            return
+        selected = self.channel_var.get()
+        self.settings.channel_id = next((key for key, label in self.channel_labels.items() if label == selected), DEFAULT_CHANNEL)
+        self.release = None
+        self.version_var.set(tr("配布情報を未確認"))
+        self.release_var.set(self._target_label())
+        self.time_var.set(tr("確認日時：—"))
+        self.filename_var.set(tr("保存するファイル：配布情報の取得後に表示"))
+        self._set_changelog(tr("配布情報の取得後に表示します。"))
+        self.download_button.configure(state="disabled")
+        self.open_button.configure(state="disabled")
+        self.status_var.set(tr("Канал изменён. Проверьте обновления заново."))
+        self._persist()
+
     def check(self):
         if self.busy or self.closing:
             return
         if self.release:
             self.time_var.set(tr("前回確認時の情報です。再確認中…"))
         self.status_var.set(tr("公式APIで配布情報を確認しています…"))
-        self._start("check", lambda: Client().check(self.cancel, DEVICES[self.settings.device_id]))
+        self._start("check", lambda: Client().check(self.cancel, DEVICES[self.settings.device_id], CHANNELS[self.settings.channel_id]))
 
     def choose_destination(self):
         if self.busy:
