@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#193c2c">
+  <title>Licorice EN Downloader — Web Firmware Downloader</title>
+  <style>
+    :root{color-scheme:light;--bg:#f3f6f2;--panel:#fff;--ink:#20372b;--muted:#607166;--green:#193c2c;--line:#d8e2d9;--accent:#2f7652;--soft:#e9f3ec;--warn:#fff4d8;--danger:#a33131;font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+    *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink)}.wrap{max-width:980px;margin:auto;padding:28px 18px 64px}
+    header{background:var(--green);color:white;padding:28px;border-radius:18px}h1{font-size:clamp(1.7rem,5vw,2.4rem);line-height:1.15;margin:0 0 10px}header p{color:#d0e2d5;margin:6px 0}
+    .tag{display:inline-flex;padding:4px 10px;border:1px solid #6f957e;border-radius:999px;font-size:.82rem;margin-bottom:12px}
+    main{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(270px,.65fr);gap:18px;margin-top:18px}.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:22px;box-shadow:0 8px 24px #172a1c0b}
+    h2{font-size:1.15rem;margin:0 0 14px}h3{font-size:1rem;margin:20px 0 6px}.row{display:flex;justify-content:space-between;gap:14px;padding:10px 0;border-bottom:1px solid var(--line)}.row:last-child{border:0}.label{color:var(--muted)}.value{text-align:right;font-weight:600;overflow-wrap:anywhere}
+    .changelog{white-space:pre-wrap;overflow-wrap:anywhere;background:#f7f9f7;border:1px solid var(--line);border-radius:10px;padding:12px;max-height:180px;overflow:auto;color:#34493b}
+    button{border:0;border-radius:10px;padding:12px 16px;font:inherit;font-weight:650;cursor:pointer;background:var(--green);color:white}button.secondary{background:var(--soft);color:var(--green);border:1px solid #c5d8ca}button:disabled{opacity:.48;cursor:not-allowed}.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+    .status{padding:12px 14px;border-radius:10px;background:var(--soft);margin-top:14px;min-height:48px;overflow-wrap:anywhere}.status.error{background:#ffeded;color:var(--danger)}.status.warn{background:var(--warn);color:#674d15}
+    progress{width:100%;height:12px;margin:12px 0;accent-color:var(--accent)}.small{font-size:.88rem;color:var(--muted)}.notice{background:var(--warn);border-left:4px solid #bf8621;padding:12px 14px;border-radius:7px;margin-top:16px}
+    .hidden{display:none!important}.mono{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.86rem;word-break:break-all}footer{margin-top:20px;color:var(--muted);font-size:.88rem}
+    @media(max-width:760px){main{grid-template-columns:1fr}.wrap{padding:14px 12px 40px}header,.card{padding:18px}.row{align-items:flex-start}.value{max-width:60%}}
+  </style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="tag">Unofficial · XTEINK X4 Pro · Licorice EN</div>
+  <h1>Licorice EN Downloader</h1>
+  <p>Получение официальной прошивки, проверка и сохранение BIN прямо в браузере.</p>
+  <p class="small" style="color:#d0e2d5">Web Edition · GitHub Pages · Без установки приложения</p>
+</header>
+<main>
+  <section class="card">
+    <h2>Информация о прошивке</h2>
+    <div class="row"><span class="label">Устройство</span><span class="value">XTEINK X4 Pro</span></div>
+    <div class="row"><span class="label">Канал</span><span class="value">Licorice EN (Global)</span></div>
+    <div class="row"><span class="label">Версия приложения</span><span class="value">Web Edition 1.0</span></div>
+    <div class="row"><span class="label">Доступная версия FW</span><span class="value" id="version">—</span></div>
+    <div class="row"><span class="label">Размер XOTA</span><span class="value" id="packageSize">—</span></div>
+    <div class="row"><span class="label">Размер BIN</span><span class="value" id="imageSize">—</span></div>
+    <div class="row"><span class="label">Дата публикации</span><span class="value" id="uploaded">—</span></div>
+    <h3>Описание обновления</h3>
+    <div id="changelog" class="changelog">Нажмите «Проверить обновления».</div>
+    <div class="actions">
+      <button id="checkButton">Проверить обновления</button>
+      <button id="downloadButton" disabled>Скачать проверенный BIN</button>
+    </div>
+    <progress id="progress" class="hidden" max="100" value="0"></progress>
+    <div class="actions"><button id="cancelButton" class="secondary" disabled>Отменить операцию</button></div>
+    <div id="status" class="status" role="status" aria-live="polite">Готово к проверке официального API.</div>
+    <p id="fileInfo" class="small"></p>
+  </section>
+  <aside class="card">
+    <h2>Проверка и сохранение</h2>
+    <div class="row"><span class="label">SHA-256 BIN</span><span class="value mono" id="sha">—</span></div>
+    <div class="row"><span class="label">Целевой образ</span><span class="value">ESP32-S3 · X4 Pro</span></div>
+    <div class="row"><span class="label">Формат источника</span><span class="value">XOTA encrypted_v1</span></div>
+    <h3>Что проверяется</h3>
+    <ul class="small">
+      <li>Официальная HTTPS-ссылка и X4 Pro / EN идентификаторы.</li>
+      <li>Размер полученного XOTA и размер расшифрованного BIN.</li>
+      <li>SHA-256 BIN и сведения внутри контейнера.</li>
+      <li>ESP32-S3 image header, сегменты, XOR и конечный SHA-256.</li>
+    </ul>
+    <div class="notice"><strong>Важно.</strong> Страница сохраняет BIN на компьютер. Она не устанавливает Rescue OS и не прошивает устройство автоматически. Перед использованием BIN проверьте руководство Rescue OS и создайте резервную копию.</div>
+    <h3>Приватность</h3>
+    <p class="small">Страница не запрашивает аккаунт, device ID или подключение устройства. Запросы выполняются из браузера напрямую к официальным серверам XTEINK. Ничего не загружается на сервер GitHub Pages.</p>
+    <p class="small"><a href="https://github.com/evoll/licorice-en-downloader">Исходный код</a> · <a href="https://github.com/evoll/licorice-en-downloader/releases">Windows-версия</a> · <a href="./manual/">Руководство</a></p>
+    <h3>Совместимость браузера</h3><p class="small">Требуется современный браузер с Web Crypto API и поддержкой потоковой загрузки. Страница использует HTTPS GitHub Pages; Internet Explorer не поддерживается.</p>
+    <h3>Если браузер блокирует запрос</h3><p class="small">Браузерная политика CORS контролируется серверами XTEINK. При ошибке CORS используйте Windows-версию из Releases. Не вводите файлы устройства или персональные данные на сторонних сайтах.</p>
+  </aside>
+</main>
+<footer>Неофициальный проект, не связан с XTEINK. Логотипы и прошивка принадлежат их правообладателям. Web Edition не выполняет прямую запись во flash- память устройства.</footer>
+</div>
+<script type="module" src="./app.js"></script>
+</body>
+</html>

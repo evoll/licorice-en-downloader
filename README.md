@@ -95,3 +95,16 @@ Detailed design documents are in Japanese.
 - [Bugs, features and device requests](https://github.com/miya-bee/licorice-en-downloader/issues)
 
 When reporting a bug, please use **Details & report info** in the app. Don't post device backups or credentials. The MIT License of this app does not apply to XTEINK's firmware.
+
+
+## Browser firmware downloader (GitHub Pages)
+
+A browser edition is available from the GitHub Pages site after the Pages workflow is enabled:
+
+- **Web firmware downloader:** https://evoll.github.io/licorice-en-downloader/
+- The browser requests the official Global update API, downloads the XOTA directly, decrypts it locally, verifies the X4 Pro Licorice EN image and offers the verified BIN as a browser download.
+- No firmware is stored in this repository or uploaded to GitHub Pages.
+- This is a downloader, not a device flasher: it does not connect to USB/serial and does not write to device flash.
+- The API and file hosts must allow cross-origin browser requests (CORS). If the vendor does not permit CORS, the page will display the browser's network error; the static page cannot bypass that restriction without a separately operated proxy.
+
+The Web Edition uses the Web Crypto API (HTTPS/secure context) and a modern browser. See `web/README.md` for implementation details.
