@@ -1,4 +1,4 @@
-import createServer from "cors-proxy";
+import createServer from "cors-proxy/src/index.js";
 import "dotenv/config";
 
 const PORT = Number(process.env.PORT || 8787);
