@@ -110,7 +110,7 @@ async function aesCtrDecrypt(ciphertext, iv, channel) {
   const key = await crypto.subtle.importKey("raw", deriveKey(channel), { name: "AES-CTR" }, false, ["decrypt"]);
   return new Uint8Array(await crypto.subtle.decrypt({ name: "AES-CTR", counter: iv, length: 128 }, key, ciphertext));
 }
-async function verifyEspImage(image, chip, signal) {
+async async function verifyEspImage(image, chip, signal) {
   checkAbort(signal);
   if (image.length < 24 || image[0] !== 0xe9 || image[1] < 1 || image[1] > 16) fail("BIN не является поддерживаемым ESP image.");
   const view = new DataView(image.buffer, image.byteOffset, image.byteLength);
