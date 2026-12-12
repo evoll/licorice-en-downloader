@@ -1,0 +1,3 @@
+Source path: web/firmware.js
+Fetched revision SHA: 3d8187b5ce61cc6efc5339d049418742fe29d28a
+Validation snapshot only.
