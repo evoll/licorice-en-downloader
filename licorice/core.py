@@ -60,11 +60,11 @@ class Device:
 
 
 X4_PRO = Device("x4pro", "X4 Pro", "ESP32S3_X4_TL_SSD1677",
-                "ESP32S3_X4_TL", "SSD1677", 9, 0x7E0000, "X4Pro", "X4PRO")
+                "ESP32S3_X4_TL_Licorice", "ESP32S3_X4_TL", "SSD1677", 9, 0x7E0000, "X4Pro", "X4PRO")
 # Query-string device_type includes the controller suffix. The decrypted
 # XOTA metadata stores the bare device type and panel as separate fields.
 X4_CLASSIC = Device("x4classic", "X4 Classic", "ESP32S3_X4_CLA_SSD1677",
-                    "ESP32S3_X4_CLA", "SSD1677", 9, 0x7E0000, "X4Classic", "X4CLA")
+                    "ESP32S3_X4_CLA_Licorice", "ESP32S3_X4_CLA", "SSD1677", 9, 0x7E0000, "X4Classic", "X4CLA")
 DEVICES = {device.id: device for device in (X4_PRO, X4_CLASSIC)}
 
 
