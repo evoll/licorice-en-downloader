@@ -22,6 +22,27 @@ jobs:
           cache: pip
       - name: Install dependencies
         run: python -m pip install -r requirements-build.txt
+      - name: Inspect official XT-Cloud firmware API
+        shell: bash
+        run: |
+          node --input-type=module <<'NODE'
+          const origin = "https://xtcloud.xteink.com";
+          const page = await fetch(origin + "/firmware");
+          if (!page.ok) throw new Error(`XT-Cloud returned HTTP ${page.status}`);
+          const html = await page.text();
+          const assets = [...html.matchAll(/<script[^>]+src=["']([^"']+)["']/gi)].map(m => new URL(m[1], origin).href);
+          console.log("SCRIPT_ASSETS", JSON.stringify(assets));
+          for (const asset of assets) {
+            const response = await fetch(asset);
+            if (!response.ok) continue;
+            const source = await response.text();
+            const matches = [...source.matchAll(/.{0,220}(?:package.?variant|current.?version|firmware\/|licorice|20261212|check-update|full.?flash).{0,320}/gi)].slice(0, 60).map(m => m[0]);
+            if (matches.length) console.log("ASSET_MATCHES", asset, JSON.stringify(matches));
+          }
+          const inline = [...html.matchAll(/<script(?![^>]+src=)[^>]*>([\s\S]*?)<\/script>/gi)].map(m => m[1]);
+          console.log("INLINE_SCRIPT_COUNT", inline.length);
+          for (const source of inline) if (/firmware|api|licorice/i.test(source)) console.log("INLINE_CONFIG", source.slice(0, 12000));
+          NODE
       - name: Validate browser JavaScript modules
         shell: bash
         run: |
