@@ -2,7 +2,8 @@ const PROXY_BASE_URL = (globalThis.LICORICE_PROXY_BASE_URL || "").replace(/\/$/,
 function proxyUrl(url, kind) {
   if (!PROXY_BASE_URL) return url;
   const parsed = new URL(url);
-  return PROXY_BASE_URL + "/https://" + parsed.host + parsed.pathname + parsed.search;
+  const proxyPath = "/https://" + parsed.host + parsed.pathname;
+  return PROXY_BASE_URL + proxyPath + parsed.search;
 }
 const API_HOST = "api-prod.xteink.cc";
 const FILE_HOSTS = Object.freeze(["overseas-static-file.oss-ap-southeast-1.aliyuncs.com", "overseas-cdn-file.xteink.com"]);
