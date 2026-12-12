@@ -16,7 +16,7 @@ import webbrowser
 
 from . import APP_NAME, __version__
 from . import i18n
-from .core import AppError, Cancelled, DEVICES, CHANNELS, DEFAULT_CHANNEL, CHANNELS, DEFAULT_CHANNEL
+from .core import AppError, Cancelled, DEVICES, CHANNELS, DEFAULT_CHANNEL
 from .i18n import tr
 from .network import Client
 from .service import SaveOptions, acquire, output_paths
