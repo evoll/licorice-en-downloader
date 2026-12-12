@@ -1,7 +1,7 @@
 import { ReleaseClient, extractAndVerify } from "./firmware.js";
 
 const $ = (id) => document.getElementById(id);
-const state = { release: null, busy: false, controller: null, timer: null };
+const state = { release: null, busy: false, controller: null };
 
 function status(message, kind = "") {
   $("status").textContent = message;
@@ -17,7 +17,6 @@ function resetRelease() {
   for (const id of ["version", "packageSize", "imageSize", "uploaded", "sha"]) $(id).textContent = "—";
   $("changelog").textContent = "Нет актуальной информации.";
 }
-function stopProgressTimer() { if (state.timer) { clearInterval(state.timer); state.timer = null; } }
 function setCancelable(value) { $("cancelButton").disabled = !value; }
 function setBusy(value) {
   state.busy = value;
@@ -48,7 +47,7 @@ async function checkRelease() {
 async function downloadFirmware() {
   if (!state.release || state.busy) return;
   setBusy(true); state.controller = new AbortController();
-  stopProgressTimer(); statusTimer = setTimeout(() => { if (state.busy) status("Выполняется локальная обработка и проверка…"); }, 1500);
+
   $("progress").classList.remove("hidden"); $("progress").value = 0; $("fileInfo").textContent = "";
   try {
     status("Загрузка зашифрованного XOTA…");
@@ -56,7 +55,6 @@ async function downloadFirmware() {
       $("progress").value = total ? Math.min(100, loaded / total * 100) : 0;
       status(total ? `Загрузка XOTA: ${bytes(loaded)} / ${bytes(total)}` : `Загрузка XOTA: ${bytes(loaded)}`);
     });
-    if (statusTimer) { clearTimeout(statusTimer); statusTimer = null; }
     status("Расшифровка, извлечение и проверка ESP32-S3 BIN…");
     const verified = await extractAndVerify(packageBytes, state.release);
     const blob = new Blob([verified.image], { type: "application/octet-stream" });
@@ -70,7 +68,7 @@ async function downloadFirmware() {
   } catch (error) {
     status(error?.message || "Не удалось загрузить и проверить прошивку.", "error");
   } finally {
-    state.controller = null; setCancelable(false); if (statusTimer) { clearTimeout(statusTimer); statusTimer = null; } stopProgressTimer(); setBusy(false);
+    state.controller = null; setCancelable(false); setBusy(false);
   }
 }
 $("checkButton").addEventListener("click", checkRelease);
