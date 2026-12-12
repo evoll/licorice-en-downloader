@@ -1,10 +1,10 @@
-# Licorice EN Downloader v0.2.1 (development build)
+# Licorice EN Downloader v0.2.1 — upstream baseline notes (archived)
 
 [English](#english) | [日本語](#日本語)
 
 ## English
 
-An unofficial Windows tool that fetches the Licorice EN firmware for the XTEINK X4 Pro from the official Global API and saves it as the app BIN you install with Rescue OS. Source code is under the MIT License.
+These notes describe the upstream v0.2.1 desktop baseline before this fork added X4 Classic and selectable Global channels. They are retained as historical release notes, not as instructions to download a current fork build. This repository does not currently publish its own Windows portable ZIP.
 
 ### What's fixed
 
@@ -36,7 +36,7 @@ A `.sha256` file with the same name as the ZIP is attached. No firmware, device 
 
 ## 日本語
 
-X4 Pro用のLicorice EN版を公式Global APIから取得し、Rescue OSで導入するアプリBINとして保存する非公式ツールです。ソースコードをMITライセンスで公開します。
+この記録は、X4 ClassicとGlobalチャンネル選択を追加する前の上流v0.2.1デスクトップ版の履歴です。現在のフォーク用配布手順ではありません。本リポジトリ独自のWindowsポータブルZIPは現在公開していません。
 
 ### 修正点
 
