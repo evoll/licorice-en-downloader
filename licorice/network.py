@@ -21,11 +21,14 @@ def check_cancel(cancel: threading.Event) -> None:
 
 
 class ValidatedRedirect(HTTPRedirectHandler):
-    def __init__(self, host):
-        self.host = host
+    def __init__(self, hosts):
+        self.hosts = {hosts} if isinstance(hosts, str) else set(hosts)
 
     def redirect_request(self, req, fp, code, msg, headers, newurl):
-        validate_url(newurl, self.host)
+        host = urlsplit(newurl).hostname
+        if host not in self.hosts:
+            raise AppError("source", tr("対応する公式HTTPS配布先ではありません。配布情報を再確認してください。"))
+        validate_url(newurl, host)
         return super().redirect_request(req, fp, code, msg, headers, newurl)
 
 
@@ -33,13 +36,16 @@ class Client:
     timeout = 15
     attempts = 2
 
-    def open(self, url, host):
-        validate_url(url, host)
+    def open(self, url, hosts):
+        allowed_hosts = {hosts} if isinstance(hosts, str) else set(hosts)
         parts = urlsplit(url)
+        if parts.hostname not in allowed_hosts:
+            raise AppError("source", tr("対応する公式HTTPS配布先ではありません。配布情報を再確認してください。"))
+        validate_url(url, parts.hostname)
         escaped = urlunsplit(parts._replace(path=quote(parts.path, safe="/%:@")))
         request = Request(escaped, headers={"User-Agent": f"LicoriceENDownloader/{__version__}",
                                             "Accept-Encoding": "identity"})
-        return build_opener(ValidatedRedirect(host)).open(request, timeout=self.timeout)
+        return build_opener(ValidatedRedirect(allowed_hosts)).open(request, timeout=self.timeout)
 
     def _read(self, url, host, limit, cancel, progress=None, expected=None) -> bytes:
         deadline = time.monotonic() + 180
@@ -106,5 +112,7 @@ class Client:
         return Release.parse(payload, device)
 
     def download(self, release: Release, cancel, progress) -> bytes:
-        return self._read(release.url, release.device.file_host, release.size,
-                          cancel, progress, expected=release.size)
+        host = urlsplit(release.url).hostname
+        if host not in release.device.file_hosts:
+            raise AppError("source", tr("対応する公式HTTPS配布先ではありません。配布情報を再確認してください。"))
+        return self._read(release.url, release.device.file_hosts, release.size, cancel, progress, expected=release.size)

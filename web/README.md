@@ -1,34 +1,45 @@
 # Web Edition
 
-Static GitHub Pages downloader for the XTEINK X4 Pro and X4 Classic Licorice EN app images.
+Статический веб-загрузчик Licorice EN для XTEINK X4 Pro и X4 Classic.
 
-## How it works
+## Поток загрузки
 
-1. User selects X4 Pro or X4 Classic. The browser requests that device's release manifest from the official XTEINK Global API.
-2. Browser downloads the XOTA package from the host declared by the existing desktop implementation.
-3. The Web Crypto API decrypts XOTA locally and verifies device-specific metadata, target identifiers, the BIN SHA-256, ESP32-S3 image segments, XOR checksum and ESP image SHA-256.
-4. Only after all checks pass does the page create a local browser download for the BIN.
+1. Пользователь выбирает модель. Для каждой модели приложение формирует собственный Global API query `device_type`, включая суффикс контроллера панели.
+2. Браузер проверяет ответ официального XTEINK Global API и принимает только HTTPS-ссылку на известные хосты XTEINK file CDN.
+3. Браузер загружает XOTA. При включённом дополнительном bridge запрос идёт через отдельный, ограниченный CORS relay.
+4. Web Crypto API выполняет локальную AES-128-CTR расшифровку и проверки метаданных, модели, панели, размера, SHA-256, ESP32-S3 segments, XOR checksum и конечного SHA-256.
+5. BIN предлагается сохранить только после успешного завершения всех проверок.
 
-No XOTA or BIN is committed to this repository, uploaded to GitHub Pages, or sent to a project backend.
+## Исправленные параметры X4 Classic
 
-## Browser constraints
+| Поле | X4 Pro | X4 Classic |
+|---|---|---|
+| API query `device_type` | `ESP32S3_X4_TL_SSD1677` | `ESP32S3_X4_CLA_SSD1677` |
+| XOTA bare device | `ESP32S3_X4_TL` | `ESP32S3_X4_CLA` |
+| XOTA panel | `SSD1677` | `SSD1677` |
+| OTA channel | `1` | `1` |
 
-- HTTPS GitHub Pages is required for `crypto.subtle`.
-- The official API must allow browser access for release metadata. The object-storage host may not allow JavaScript `fetch()` because of CORS or cross-origin redirects. The page therefore keeps a fallback: open the validated official XOTA URL as a normal browser download, select the saved `.xota` file, then decrypt and verify it locally. Normal browser navigation/download does not require JavaScript CORS read access. The XOTA is never uploaded to GitHub Pages or a proxy. No proxy is provided here.
-- The browser keeps the complete XOTA and extracted image in memory. Use a current desktop browser with enough free memory.
-- A download can be interrupted by the browser or tab closure. Recheck release metadata before retrying.
+Нельзя путать embedded string `ESP32S3_X4_CLA_Licorice` с моделью check-update или значением XOTA panel. Подробности и источники — [русская документация профиля](../docs/x4-classic-profile.md).
 
-## Safety boundary
+## CORS и прямое скачивание
 
-This project downloads and verifies an application BIN. It does not expose a USB serial flasher, does not flash a connected device, and does not install or modify Rescue OS, bootloader, partitions, NVS or device identity.
+CDN может не разрешать браузеру читать ресурс с помощью JavaScript fetch из-за CORS или междоменных редиректов. Веб-страница сохраняет резервный сценарий: открывает проверенную HTTPS-ссылку XOTA как обычный download, пользователь выбирает сохранённый `.xota` локальным file input, затем браузер расшифровывает и проверяет его без передачи на сервер.
 
-## Local preview
+## Необязательный CORS bridge
 
-Serve the repository root over HTTP, then open `/web/`. For example:
+В папке [proxy](../proxy/README.md) находится отдельный сервис на базе MIT-пакета `kurrx/cors-proxy`. Он не является частью GitHub Pages; его нужно развернуть отдельно и подключить через `globalThis.LICORICE_PROXY_BASE_URL` до загрузки `app.js`. Endpoint должен быть HTTPS; bridge требует непустой allowlist точных HTTPS-origin в `PAGE_ORIGINS`.
 
-```bash
-python -m http.server 8000
-```
+Bridge ограничивает методы GET, фиксированный набор моделей и параметров API, официальные хосты CDN, HTTPS redirects и заявленный `Content-Length` XOTA; фактический размер независимо ограничивается и проверяется в браузере. Это не универсальный открытый прокси. До публикации Pages с настроенным прокси должен быть проведён тест развёрнутого сервиса, включая его ограничения и логирование.
 
-Open `http://localhost:8000/web/`. Firmware fetch will still depend on the official hosts' CORS policy.
-\n## Device profiles\n\nThe X4 Classic profile uses identifiers extracted from the user-supplied 2026-11-24 firmware image. See [the profile evidence](../docs/x4-classic-profile.md). Its official API availability and a matching encrypted XOTA still need an end-to-end live test.\n
+Без настроенного proxy web-приложение обращается напрямую к XTEINK. При CORS-ошибке остаётся ручной сценарий XOTA. Не загружайте firmware на публичные прокси.
+
+## Приватность
+
+XOTA/BIN не коммитятся и не отправляются на GitHub Pages. При direct download данные идут из браузера на официальные XTEINK servers. При включённом bridge запрос, IP-адрес, Origin и поток файла проходят через сервис bridge; владелец сервиса должен сообщить это в privacy notice.
+
+## Ограничения
+
+- GitHub Pages требует HTTPS для Web Crypto API.
+- Браузер держит XOTA и декодированный BIN в памяти.
+- Это downloader, не flasher: не используется USB serial, не изменяются bootloader, partitions, Rescue OS, NVS или device identity.
+- Наличие релиза X4 Classic подтверждается только реальным API ответом и successful matching XOTA validation. Идентификаторы из бинарного файла сами по себе не доказывают, что XTEINK публикует отдельный X4 Classic EN пакет в данный момент.

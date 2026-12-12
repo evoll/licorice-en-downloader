@@ -35,6 +35,7 @@ function setCancelable(value) { $("cancelButton").disabled = !value; }
 function scheduleStageHint() { return setTimeout(() => { if (state.busy) status(t("Проверка образа выполняется локально…")); }, 1500); }
 function setBusy(value) {
   state.busy = value;
+  $("deviceSelect").disabled = value;
   $("checkButton").disabled = value;
   $("downloadButton").disabled = value || !state.release;
 }
@@ -75,7 +76,7 @@ async function downloadFirmware() {
   let downloading = true;
   try {
     status(t("Загрузка зашифрованного XOTA…"));
-    const packageBytes = await new ReleaseClient().download(state.release, controller.signal, (loaded, total) => {
+    const packageBytes = await new ReleaseClient(state.deviceId).download(state.release, controller.signal, (loaded, total) => {
       $("progress").value = total ? Math.min(100, loaded / total * 100) : 0;
       status(total ? t("Загрузка XOTA: ") + bytes(loaded) + " / " + bytes(total) : t("Загрузка XOTA: ") + bytes(loaded));
     });

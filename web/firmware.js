@@ -1,8 +1,26 @@
+const configuredProxy = globalThis.LICORICE_PROXY_BASE_URL || "";
+let PROXY_BASE_URL = "";
+if (configuredProxy) {
+  let parsedProxy;
+  try { parsedProxy = new URL(configuredProxy); }
+  catch { throw new Error("LICORICE_PROXY_BASE_URL должен быть корректным HTTPS-origin."); }
+  if (parsedProxy.protocol !== "https:" || parsedProxy.username || parsedProxy.password ||
+      parsedProxy.pathname !== "/" || parsedProxy.search || parsedProxy.hash) {
+    throw new Error("LICORICE_PROXY_BASE_URL должен содержать только HTTPS-origin без пути и параметров.");
+  }
+  PROXY_BASE_URL = parsedProxy.origin;
+}
+function proxyUrl(url) {
+  if (!PROXY_BASE_URL) return url;
+  const parsed = new URL(url);
+  const proxyPath = "/https://" + parsed.host + parsed.pathname;
+  return PROXY_BASE_URL + proxyPath + parsed.search;
+}
 const API_HOST = "api-prod.xteink.cc";
-const FILE_HOST = "overseas-cdn-file.xteink.com";
+const FILE_HOSTS = Object.freeze(["overseas-static-file.oss-ap-southeast-1.aliyuncs.com", "overseas-cdn-file.xteink.com"]);
 export const DEVICES = Object.freeze({
-  x4pro: Object.freeze({ id: "x4pro", name: "XTEINK X4 Pro", model: "ESP32S3_X4_TL_Licorice", imageDevice: "ESP32S3_X4_TL", variant: "Licorice", chip: 9, maxImage: 0x7e0000, otaType: 1, distribution: "X4PRO", filename: "X4Pro" }),
-  x4classic: Object.freeze({ id: "x4classic", name: "XTEINK X4 Classic", model: "ESP32S3_X4_CLA_Licorice", imageDevice: "ESP32S3_X4_CLA", variant: "Licorice", chip: 9, maxImage: 0x7e0000, otaType: 1, distribution: "X4CLA", filename: "X4Classic" })
+  x4pro: Object.freeze({ id: "x4pro", name: "XTEINK X4 Pro", model: "ESP32S3_X4_TL_SSD1677", imageDevice: "ESP32S3_X4_TL", variant: "SSD1677", chip: 9, maxImage: 0x7e0000, otaType: 1, filename: "X4Pro" }),
+  x4classic: Object.freeze({ id: "x4classic", name: "XTEINK X4 Classic", model: "ESP32S3_X4_CLA_SSD1677", imageDevice: "ESP32S3_X4_CLA", variant: "SSD1677", chip: 9, maxImage: 0x7e0000, otaType: 1, filename: "X4Classic" })
 });
 export const DEFAULT_DEVICE = "x4pro";
 const KEY_TABLES = [
@@ -22,13 +40,14 @@ function asciiCString(bytes, label) {
   if ([...data].some((x) => x > 0x7f)) fail(`Некорректное поле ${label} в XOTA.`);
   return new TextDecoder("ascii").decode(data);
 }
-function exactUrl(url, host) {
+function exactUrl(url, hosts) {
   let parsed;
   try { parsed = new URL(url); } catch { fail("API вернул некорректный URL прошивки (ожидался HTTPS-адрес официального сервера)."); }
-  if (parsed.protocol !== "https:" || parsed.hostname !== host || (parsed.port && parsed.port !== "443") ||
+  const allowed = Array.isArray(hosts) ? hosts : [hosts];
+  if (parsed.protocol !== "https:" || !allowed.includes(parsed.hostname) || (parsed.port && parsed.port !== "443") ||
       parsed.username || parsed.password || parsed.hash) {
     // Expose only scheme and host, never signed URLs or query parameters.
-    fail(`Адрес источника не прошёл проверку безопасности: получен ${parsed.protocol}//${parsed.host}; ожидался https://${host}. Ссылка API изменилась или ведёт на неподтверждённый сервер.`);
+    fail(`Адрес источника не прошёл проверку безопасности: получен ${parsed.protocol}//${parsed.host}; ожидался один из официальных серверов. Ссылка API изменилась или ведёт на неподтверждённый сервер.`);
   }
   return parsed;
 }
@@ -48,10 +67,12 @@ export class ReleaseClient {
     const query = new URLSearchParams({
       device_type: this.device.model, current_version: "V0.0.0", device_id: "", ota_type: String(this.device.otaType), lng: "en"
     });
-    const response = await fetch(`https://${API_HOST}/api/v1/check-update?${query}`, {
+    const apiUrl = `https://${API_HOST}/api/v1/check-update?${query}`;
+    const response = await fetch(proxyUrl(apiUrl), {
       method: "GET", signal, cache: "no-store", redirect: "follow", mode: "cors",
     });
-    exactUrl(response.url, API_HOST);
+    if (PROXY_BASE_URL) exactUrl(response.url, [new URL(PROXY_BASE_URL).hostname]);
+    else exactUrl(response.url, API_HOST);
     if (!response.ok) fail(`Официальный API вернул HTTP ${response.status}.`);
     const payload = await response.json();
     if (!payload || payload.code !== 0 || !("data" in payload)) fail("Официальный API вернул некорректный ответ.");
@@ -60,9 +81,12 @@ export class ReleaseClient {
       fail("API не вернул данные прошивки; значение ответа неизвестно.");
     }
     const data = payload.data;
-    const url = exactUrl(data.download_url, FILE_HOST);
+    const url = exactUrl(data.download_url, FILE_HOSTS);
     const path = decodePath(url.pathname);
-    if (!path.includes(`/firmware/encrypted/${this.device.model}/`) || !path.includes(`/ota_type_${this.device.otaType}/`) || !path.endsWith(".xota") || !path.includes("-EN-PROD-") || !path.includes(`-${this.device.distribution}-`)) fail("Ссылка не относится к выбранному устройству Licorice EN.");
+    if (!path.includes(`/firmware/encrypted/${this.device.model}/`) ||
+        !path.includes(`/ota_type_${this.device.otaType}/`) || !path.endsWith(".xota")) {
+      fail("Ссылка не относится к выбранному устройству Licorice EN.");
+    }
     if (typeof data.version !== "string" || !/^[A-Za-z0-9][A-Za-z0-9._-]{0,47}$/.test(data.version)) fail("Некорректная версия прошивки.");
     if (!Number.isSafeInteger(data.size) || !Number.isSafeInteger(data.plain_size) ||
         data.plain_size < 256 || data.plain_size > this.device.maxImage || data.size !== data.plain_size + 202 ||
@@ -79,9 +103,10 @@ export class ReleaseClient {
     };
   }
   async download(release, signal, progress) {
-    exactUrl(release.url, FILE_HOST);
-    const response = await fetch(release.url, { method: "GET", signal, cache: "no-store", redirect: "follow", mode: "cors" });
-    exactUrl(response.url, FILE_HOST);
+    exactUrl(release.url, FILE_HOSTS);
+    const response = await fetch(proxyUrl(release.url), { method: "GET", signal, cache: "no-store", redirect: "follow", mode: "cors" });
+    if (PROXY_BASE_URL) exactUrl(response.url, [new URL(PROXY_BASE_URL).hostname]);
+    else exactUrl(response.url, FILE_HOSTS);
     if (!response.ok) fail(`Сервер загрузки вернул HTTP ${response.status}.`);
     const length = response.headers.get("Content-Length");
     if (length && Number(length) !== release.size) fail("Размер HTTP-ответа не совпадает с API.");

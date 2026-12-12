@@ -87,7 +87,11 @@ python tools/build.py
 
 Runs the tests, builds the EXE with PyInstaller, and creates a ZIP in `dist` with the manual, MIT License, third-party licenses and bug-fix record, plus its SHA-256. Settings, logs and downloaded firmware are never included. Run it with Windows x64 Python. The build environment needs the Tcl/Tk license files. The Tcl 8.6.12 license included in the repo comes from the official source of the same version.
 
-- [X4 Classic firmware profile evidence](docs/x4-classic-profile.md)\n\n## Documents
+- [X4 Classic firmware profile evidence (Russian)](docs/x4-classic-profile.md)
+- [Russian user manual](docs/ru/index.html)
+- [Web Edition and CORS bridge (Russian)](web/README.md)
+
+## Documents
 
 Detailed design documents are in Japanese.
 
@@ -110,6 +114,8 @@ A browser edition is available from the GitHub Pages site after the Pages workfl
 - The browser requests the official Global update API, downloads the XOTA directly, decrypts it locally, verifies the selected X4 Pro or X4 Classic Licorice EN image and offers the verified BIN as a browser download.
 - No firmware is stored in this repository or uploaded to GitHub Pages.
 - This is a downloader, not a device flasher: it does not connect to USB/serial and does not write to device flash.
-- The API and file hosts must allow cross-origin browser requests (CORS). If the vendor does not permit CORS, the page will display the browser's network error; the static page cannot bypass that restriction without a separately operated proxy.
+- Direct access is attempted first. If the file CDN blocks JavaScript access through CORS, use the built-in direct-XOTA/manual local-decryption fallback.
+- An optional restricted CORS bridge can be deployed separately from GitHub Pages; see [proxy/README.md](proxy/README.md). It is not hosted automatically and should never be exposed as a general public proxy.
+- X4 Classic uses the panel-qualified API model `ESP32S3_X4_CLA_SSD1677`; decrypted XOTA metadata uses bare device type `ESP32S3_X4_CLA` and panel `SSD1677`. See the Russian [profile notes](docs/x4-classic-profile.md).
 
 The Web Edition uses the Web Crypto API (HTTPS/secure context) and a modern browser. See `web/README.md` for implementation details.

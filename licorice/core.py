@@ -24,24 +24,29 @@ class Cancelled(AppError):
 class Device:
     id: str
     name: str
+    # Query-string device_type required by the vendor API (includes panel).
     model: str
+    # Decrypted XOTA metadata [70:94]: bare ESP-IDF device_type.
     image_device: str
+    # Decrypted XOTA metadata [94:118]: panel/controller, not Licorice.
     package_variant: str
     esp_chip: int
     max_image: int
     filename_tag: str
     distribution_tag: str
     api_host: str = "api-prod.xteink.cc"
-    file_host: str = "overseas-cdn-file.xteink.com"
+    file_host: str = "overseas-static-file.oss-ap-southeast-1.aliyuncs.com"
+    file_hosts: tuple[str, ...] = ("overseas-static-file.oss-ap-southeast-1.aliyuncs.com",
+                                   "overseas-cdn-file.xteink.com")
     ota_type: int = 1
 
 
-X4_PRO = Device("x4pro", "X4 Pro", "ESP32S3_X4_TL_Licorice",
-                "ESP32S3_X4_TL", "Licorice", 9, 0x7E0000, "X4Pro", "X4PRO")
-# Identifiers below were read from the user-supplied X4 Classic Licorice
-# 2026-11-24 ESP32-S3 image: model, image device and distribution tag.
-X4_CLASSIC = Device("x4classic", "X4 Classic", "ESP32S3_X4_CLA_Licorice",
-                    "ESP32S3_X4_CLA", "Licorice", 9, 0x7E0000, "X4Classic", "X4CLA")
+X4_PRO = Device("x4pro", "X4 Pro", "ESP32S3_X4_TL_SSD1677",
+                "ESP32S3_X4_TL", "SSD1677", 9, 0x7E0000, "X4Pro", "X4PRO")
+# Query-string device_type includes the controller suffix. The decrypted
+# XOTA metadata stores the bare device type and panel as separate fields.
+X4_CLASSIC = Device("x4classic", "X4 Classic", "ESP32S3_X4_CLA_SSD1677",
+                    "ESP32S3_X4_CLA", "SSD1677", 9, 0x7E0000, "X4Classic", "X4CLA")
 DEVICES = {device.id: device for device in (X4_PRO, X4_CLASSIC)}
 
 
@@ -94,12 +99,17 @@ class Release:
             if not isinstance(version, str) or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]{0,47}", version):
                 raise ValueError("version")
             url = data["download_url"]
-            validate_url(url, device.file_host)
-            path = unquote(urlsplit(url).path)
+            parsed_url = urlsplit(url)
+            if parsed_url.scheme != "https" or parsed_url.hostname not in device.file_hosts:
+                raise ValueError("host")
+            validate_url(url, parsed_url.hostname)
+            path = unquote(parsed_url.path)
+            # Do not pin filename tags: stock and regional Global releases use
+            # different naming conventions, while the path still identifies
+            # the model and OTA channel unambiguously.
             if (f"/firmware/encrypted/{device.model}/" not in path
                     or f"/ota_type_{device.ota_type}/" not in path
-                    or not path.endswith(".xota") or "-EN-PROD-" not in path
-                    or f"-{device.distribution_tag}-" not in path):
+                    or not path.endswith(".xota")):
                 raise ValueError("target")
             size, plain_size, ota = data["size"], data["plain_size"], data["ota_type"]
             if (type(size) is not int or type(plain_size) is not int

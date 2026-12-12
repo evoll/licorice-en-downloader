@@ -1,0 +1,12 @@
+{
+  "name": "licorice-en-downloader-cors-bridge",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=24" },
+  "scripts": { "start": "node server.js" },
+  "dependencies": {
+    "cors-proxy": "github:kurrx/cors-proxy#6bf661d3ed76590f4f41c71c70cddb538af84b25",
+    "dotenv": "^16.4.5"
+  }
+}

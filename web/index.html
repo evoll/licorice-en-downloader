@@ -21,14 +21,22 @@
     button{border:0;border-radius:10px;padding:12px 16px;font:inherit;font-weight:650;cursor:pointer;background:var(--green);color:white}button.secondary{background:var(--soft);color:var(--green);border:1px solid #c5d8ca}button:disabled{opacity:.48;cursor:not-allowed}.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
     .status{padding:12px 14px;border-radius:10px;background:var(--soft);margin-top:14px;min-height:48px;overflow-wrap:anywhere}.status.error{background:#ffeded;color:var(--danger)}.status.warn{background:var(--warn);color:#674d15}
     progress{width:100%;height:12px;margin:12px 0;accent-color:var(--accent)}.small{font-size:.88rem;color:var(--muted)}.notice{background:var(--warn);border-left:4px solid #bf8621;padding:12px 14px;border-radius:7px;margin-top:16px}
-    .language-button{float:right;width:44px;height:44px;padding:0;border:1px solid #6f957e;background:#244d3a;color:#fff;border-radius:12px;font-size:1.35rem;display:grid;place-items:center}.language-button:hover{background:#35664c}.hidden{display:none!important}.mono{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.86rem;word-break:break-all}footer{margin-top:20px;color:var(--muted);font-size:.88rem}
+    .language-button{float:right;width:44px;height:44px;padding:0;border:1px solid #6f957e;background:#244d3a;color:#fff;border-radius:12px;font-size:1.35rem;display:grid;place-items:center}.language-button:hover{background:#35664c}.language-picker{position:relative;float:right}.language-menu{position:absolute;right:0;top:50px;z-index:20;min-width:160px;padding:6px;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 30px #172a1c24}.language-menu[hidden]{display:none}.language-menu button{display:block;width:100%;text-align:left;background:#fff;color:var(--ink);padding:9px 12px;border-radius:8px;font-weight:550}.language-menu button:hover,.language-menu button[aria-checked=true]{background:var(--soft)}.language-menu button[aria-checked=true]::after{content:"✓";float:right;color:var(--accent)}.hidden{display:none!important}.mono{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.86rem;word-break:break-all}footer{margin-top:20px;color:var(--muted);font-size:.88rem}
     @media(max-width:760px){main{grid-template-columns:1fr}.wrap{padding:14px 12px 40px}header,.card{padding:18px}.row{align-items:flex-start}.value{max-width:60%}}
   </style>
 </head>
 <body>
 <div class="wrap">
 <header>
-  <button id="languageButton" class="language-button" type="button" title="Русский" aria-label="🌐 Русский">🌐</button>
+  <div class="language-picker">
+    <button id="languageButton" class="language-button" type="button" title="Выбрать язык" aria-label="Выбрать язык" aria-haspopup="true" aria-expanded="false" aria-controls="languageMenu">🌐</button>
+    <div id="languageMenu" class="language-menu" role="menu" aria-label="Язык интерфейса" hidden>
+      <button type="button" role="menuitemradio" data-locale="ru" aria-checked="true">Русский</button>
+      <button type="button" role="menuitemradio" data-locale="en" aria-checked="false">English</button>
+      <button type="button" role="menuitemradio" data-locale="ja" aria-checked="false">日本語</button>
+    </div>
+  </div>
+  <div style="clear:both"></div>
   <div class="tag" id="deviceTag">Unofficial · XTEINK X4 Pro / X4 Classic · Licorice EN</div>
   <h1>Licorice EN Downloader</h1>
   <p>Получение официальной прошивки, проверка и сохранение BIN прямо в браузере.</p>

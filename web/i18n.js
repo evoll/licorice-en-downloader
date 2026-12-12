@@ -188,7 +188,7 @@ const firmwareErrors = {
 "SHA-256 хвоста ESP image не совпадает.":["The ESP image trailer SHA-256 does not match.","ESPイメージ末尾のSHA-256が一致しません。"],
 "Размер или заголовок XOTA некорректен.":["The XOTA size or header is invalid.","XOTAのサイズまたはヘッダーが不正です。"],
 "Внутренние метаданные XOTA не совпадают с API.":["The XOTA metadata does not match the API response.","XOTA内部のメタデータがAPI応答と一致しません。"],
-"XOTA предназначен не для X4 Pro Licorice.":["The XOTA is not intended for X4 Pro Licorice.","このXOTAはX4 Pro Licorice用ではありません。"],
+"XOTA предназначен не для выбранного устройства Licorice.":["The XOTA is not intended for the selected Licorice device.","このXOTAは選択されたLicoriceデバイス用ではありません。"],
 "Размер или SHA-256 BIN не совпадает с API.":["The BIN size or SHA-256 does not match the API metadata.","BINのサイズまたはSHA-256がAPIのメタデータと一致しません。"]
 };
 for (const [source, translations] of Object.entries(firmwareErrors)) {
@@ -197,6 +197,8 @@ for (const [source, translations] of Object.entries(firmwareErrors)) {
 }
 
 let current = "ru";
+function readPreference(key) { try { return localStorage.getItem(key); } catch { return null; } }
+function savePreference(key, value) { try { localStorage.setItem(key, value); } catch {} }
 const originalText = new WeakMap();
 const localeNames = {ru:"Русский",en:"English",ja:"日本語"};
 export function t(value) {
@@ -224,21 +226,51 @@ function apply() {
     node.nodeValue = raw.replace(trimmed, translated);
   }
   const button = document.getElementById("languageButton");
-  if (button) { button.title = localeNames[current]; button.setAttribute("aria-label", "🌐 " + localeNames[current]); button.dataset.locale = current; }
+  const menu = document.getElementById("languageMenu");
+  if (button) {
+    button.title = localeNames[current];
+    button.setAttribute("aria-label", "🌐 " + localeNames[current]);
+    button.dataset.locale = current;
+  }
+  if (menu) {
+    menu.querySelectorAll("[data-locale]").forEach((item) => {
+      item.setAttribute("aria-checked", String(item.dataset.locale === current));
+    });
+  }
 }
 export function setLanguage(next) {
   if (!["ru","en","ja"].includes(next)) return;
-  current = next; localStorage.setItem("licorice-language", next); apply();
+  current = next; savePreference("licorice-language", next); apply();
   window.dispatchEvent(new CustomEvent("licorice-language-change", {detail:{language:next}}));
 }
 export function getLanguage() { return current; }
 export function initI18n() {
-  const saved = localStorage.getItem("licorice-language");
+  const saved = readPreference("licorice-language");
   const detected = (navigator.language || "").toLowerCase().startsWith("ja") ? "ja" :
     (navigator.language || "").toLowerCase().startsWith("en") ? "en" : "ru";
   current = ["ru","en","ja"].includes(saved) ? saved : detected;
-  document.getElementById("languageButton")?.addEventListener("click", () => {
-    const order = ["ru","en","ja"]; setLanguage(order[(order.indexOf(current)+1)%order.length]);
-  });
+  const button = document.getElementById("languageButton");
+  const menu = document.getElementById("languageMenu");
+  if (button && menu) {
+    const closeMenu = () => { menu.hidden = true; button.setAttribute("aria-expanded", "false"); };
+    button.addEventListener("click", () => {
+      menu.hidden = !menu.hidden;
+      button.setAttribute("aria-expanded", String(!menu.hidden));
+      if (!menu.hidden) menu.querySelector("[data-locale][aria-checked=true]")?.focus();
+    });
+    menu.querySelectorAll("[data-locale]").forEach((item) => {
+      item.addEventListener("click", () => {
+        setLanguage(item.dataset.locale);
+        closeMenu();
+        button.focus();
+      });
+    });
+    document.addEventListener("pointerdown", (event) => {
+      if (!menu.hidden && !event.target.closest(".language-picker")) closeMenu();
+    });
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && !menu.hidden) { closeMenu(); button.focus(); }
+    });
+  }
   apply();
 }
