@@ -99,7 +99,7 @@ class ManifestTests(unittest.TestCase):
     def test_xtos_global_channel_uses_ota_type_zero_and_its_own_key(self):
         payload, _, image, _ = sample()
         data = payload["data"]
-        data["download_url"] = data["download_url"].replace("ota_type_1", "ota_type_0")
+        data["download_url"] = data["download_url"].replace("ESP32S3_X4_TL_Licorice", "ESP32S3_X4_TL_SSD1677").replace("ota_type_1", "ota_type_0")
         data["ota_type"] = 0
         release = Release.parse(payload, X4_PRO, CHANNELS["xtos"])
         self.assertEqual(release.ota_type, 0)
@@ -124,7 +124,7 @@ class ManifestTests(unittest.TestCase):
         payload, _, _, _ = sample()
         with self.assertRaises(AppError):
             Release.parse(payload, X4_PRO, CHANNELS["xtos"])
-        payload["data"]["download_url"] = payload["data"]["download_url"].replace("ota_type_1", "ota_type_0")
+        payload["data"]["download_url"] = payload["data"]["download_url"].replace("ESP32S3_X4_TL_Licorice", "ESP32S3_X4_TL_SSD1677").replace("ota_type_1", "ota_type_0")
         payload["data"]["ota_type"] = 0
         release = Release.parse(payload, X4_PRO, CHANNELS["xtos"])
         self.assertEqual(release.channel, CHANNELS["xtos"])
@@ -425,6 +425,7 @@ class NetworkTests(unittest.TestCase):
         with patch.object(client, "open", return_value=Response(json.dumps(payload).encode())) as opened:
             release = client.check(threading.Event(), X4_PRO, CHANNELS["xtos"])
         self.assertIn("ota_type=0", opened.call_args.args[0])
+        self.assertIn("device_type=ESP32S3_X4_TL_SSD1677", opened.call_args.args[0])
         self.assertEqual(release.channel.id, "xtos")
 
     def test_receive_limit_and_short_read(self):
