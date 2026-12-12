@@ -11,6 +11,7 @@ const KEY_TABLES = [
 ];
 
 function fail(message) { throw new Error(message); }
+function checkAbort(signal) { if (signal?.aborted) throw new DOMException("Операция отменена пользователем.", "AbortError"); }
 function decodePath(path) { try { return decodeURIComponent(path); } catch { fail("Некорректный URL-путь в API."); } }
 function hex(bytes) { return [...bytes].map((x) => x.toString(16).padStart(2, "0")).join(""); }
 function fromHex(value) { return Uint8Array.from(value.match(/../g), (x) => parseInt(x, 16)); }
