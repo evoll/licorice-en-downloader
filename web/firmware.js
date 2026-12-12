@@ -11,6 +11,7 @@ const KEY_TABLES = [
 ];
 
 function fail(message) { throw new Error(message); }
+function decodePath(path) { try { return decodeURIComponent(path); } catch { fail("Некорректный URL-путь в API."); } }
 function hex(bytes) { return [...bytes].map((x) => x.toString(16).padStart(2, "0")).join(""); }
 function fromHex(value) { return Uint8Array.from(value.match(/../g), (x) => parseInt(x, 16)); }
 function asciiCString(bytes, label) {
@@ -52,7 +53,7 @@ export class ReleaseClient {
     }
     const data = payload.data;
     const url = exactUrl(data.download_url, FILE_HOST);
-    const path = decodeURIComponent(url.pathname);
+    const path = decodePath(url.pathname);
     if (!path.includes(`/firmware/encrypted/${MODEL}/`) ||
         !path.includes(`/ota_type_${OTA_TYPE}/`) || !path.endsWith(".xota") ||
         !path.includes("-EN-PROD-") || !path.includes("-X4PRO-")) fail("Ссылка не относится к X4 Pro Licorice EN.");
@@ -62,7 +63,7 @@ export class ReleaseClient {
         data.ota_type !== OTA_TYPE || data.ota_format !== "encrypted_v1") fail("Формат и размер XOTA не поддерживаются.");
     if (typeof data.plain_sha256 !== "string" || !/^[0-9a-f]{64}$/i.test(data.plain_sha256)) fail("Некорректный SHA-256 из API.");
     const alternate = data.checksum?.sha256;
-    if (alternate && String(alternate).toLowerCase() !== data.plain_sha256.toLowerCase()) fail("SHA-256 из API не совпадают.");
+    if (alternate != null && (typeof alternate !== "string" || !/^[0-9a-f]{64}$/i.test(alternate) || alternate.toLowerCase() !== data.plain_sha256.toLowerCase())) fail("SHA-256 из API не совпадают.");
     return {
       version: data.version, url: url.href, size: data.size, plainSize: data.plain_size,
       sha256: data.plain_sha256.toLowerCase(),
@@ -72,7 +73,7 @@ export class ReleaseClient {
   }
   async download(release, signal, progress) {
     exactUrl(release.url, FILE_HOST);
-    const response = await fetch(release.url, { method: "GET", signal, cache: "no-store" });
+    const response = await fetch(release.url, { method: "GET", signal, cache: "no-store", redirect: "error" });
     if (!response.ok) fail(`Сервер загрузки вернул HTTP ${response.status}.`);
     const length = response.headers.get("Content-Length");
     if (length && Number(length) !== release.size) fail("Размер HTTP-ответа не совпадает с API.");
