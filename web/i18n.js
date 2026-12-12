@@ -129,6 +129,41 @@ const dictionaries = {
     "Отмена запрошена…":"キャンセルを要求しました…","Загрузка XOTA: ":"XOTAダウンロード: "
   }
 };
+
+const firmwareErrors = {
+"Некорректный URL-путь в API.":["Invalid URL path in the API response.","APIレスポンスのURLパスが不正です。"],
+"API вернул некорректный URL прошивки (ожидался HTTPS-адрес официального сервера).":["The API returned an invalid firmware URL; an official HTTPS address was expected.","APIが不正なファームウェアURLを返しました。公式HTTPSアドレスが必要です。"],
+"Официальный API вернул некорректный ответ.":["The official API returned an invalid response.","公式APIが不正な応答を返しました。"],
+"API не вернул данные прошивки; значение ответа неизвестно.":["The API returned no firmware data; the response cannot be interpreted.","APIからファームウェア情報が返されませんでした。応答を解釈できません。"],
+"Ссылка не относится к X4 Pro Licorice EN.":["The URL does not identify an X4 Pro Licorice EN release.","このURLはX4 Pro Licorice ENのリリースではありません。"],
+"Некорректная версия прошивки.":["Invalid firmware version.","ファームウェアのバージョンが不正です。"],
+"Формат и размер XOTA не поддерживаются.":["The XOTA format or size is not supported.","XOTAの形式またはサイズはサポートされていません。"],
+"Некорректный SHA-256 из API.":["The SHA-256 value from the API is invalid.","APIから取得したSHA-256が不正です。"],
+"SHA-256 из API не совпадают.":["The SHA-256 values returned by the API do not match.","APIが返したSHA-256が一致しません。"],
+"Размер HTTP-ответа не совпадает с API.":["The HTTP response size does not match the API metadata.","HTTP応答のサイズがAPIのメタデータと一致しません。"],
+"Размер загруженного XOTA не совпадает с API.":["The downloaded XOTA size does not match the API metadata.","ダウンロードしたXOTAのサイズがAPIのメタデータと一致しません。"],
+"Загруженный XOTA превышает ожидаемый размер.":["The downloaded XOTA exceeds the expected size.","ダウンロードしたXOTAが想定サイズを超えています。"],
+"Загруженный XOTA неполный.":["The downloaded XOTA is incomplete.","ダウンロードしたXOTAが不完全です。"],
+"Неподдерживаемый тип OTA.":["Unsupported OTA type.","サポートされていないOTAタイプです。"],
+"BIN не является поддерживаемым ESP image.":["The BIN is not a supported ESP image.","BINはサポート対象のESPイメージではありません。"],
+"ESP chip ID или SHA-256 флаг не поддерживается.":["The ESP chip ID or SHA-256 flag is not supported.","ESPチップIDまたはSHA-256フラグはサポートされていません。"],
+"Заголовок ESP-сегмента обрезан.":["An ESP segment header is truncated.","ESPセグメントヘッダーが途中で切れています。"],
+"Размер ESP-сегмента некорректен.":["An ESP segment has an invalid size.","ESPセグメントのサイズが不正です。"],
+"ESP app descriptor не обнаружен.":["The ESP app descriptor was not found.","ESPアプリ記述情報が見つかりません。"],
+"Некорректная длина хвоста ESP image.":["The ESP image trailer has an invalid length.","ESPイメージ末尾の長さが不正です。"],
+"Неправильный padding ESP image.":["The ESP image padding is invalid.","ESPイメージのパディングが不正です。"],
+"ESP XOR checksum не совпадает.":["The ESP XOR checksum does not match.","ESPのXORチェックサムが一致しません。"],
+"SHA-256 хвоста ESP image не совпадает.":["The ESP image trailer SHA-256 does not match.","ESPイメージ末尾のSHA-256が一致しません。"],
+"Размер или заголовок XOTA некорректен.":["The XOTA size or header is invalid.","XOTAのサイズまたはヘッダーが不正です。"],
+"Внутренние метаданные XOTA не совпадают с API.":["The XOTA metadata does not match the API response.","XOTA内部のメタデータがAPI応答と一致しません。"],
+"XOTA предназначен не для X4 Pro Licorice.":["The XOTA is not intended for X4 Pro Licorice.","このXOTAはX4 Pro Licorice用ではありません。"],
+"Размер или SHA-256 BIN не совпадает с API.":["The BIN size or SHA-256 does not match the API metadata.","BINのサイズまたはSHA-256がAPIのメタデータと一致しません。"]
+};
+for (const [source, translations] of Object.entries(firmwareErrors)) {
+  dictionaries.en[source] = translations[0];
+  dictionaries.ja[source] = translations[1];
+}
+
 let current = "ru";
 const originalText = new WeakMap();
 const localeNames = {ru:"Русский",en:"English",ja:"日本語"};
