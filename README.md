@@ -2,7 +2,7 @@
 
 [日本語](README.ja.md) | English | [Русский](docs/ru/index.html)
 
-An unofficial Windows tool that fetches the Licorice EN firmware for the XTEINK X4 Pro e-reader from the official Global update API and saves it as the app BIN you install with Rescue OS. The source code is released under the MIT License.
+An unofficial Windows tool that fetches the Licorice EN firmware for the XTEINK X4 Pro and X4 Classic e-readers from the official Global update API and saves it as the app BIN you install with Rescue OS. The source code is released under the MIT License.
 
 **This is development build v0.2.1.** Fetching, extracting, verifying and saving the official release have been tested. Installing the produced BIN on a real device, booting it and choosing a language have not been tested yet.
 
@@ -36,13 +36,13 @@ The portable app UI is available in Japanese, English and Russian, following the
 
 ## Features
 
-- Checks release info, limited to the Licorice EN build for X4 Pro.
+- Selects XTEINK X4 Pro or X4 Classic, then checks the matching Licorice EN release info.
 - Decrypts and extracts the XOTA, and verifies size, SHA-256, target identifiers and the ESP image.
 - Saves the BIN only after verification succeeds, asks before overwriting files with the same name, and supports cancelling.
 - Optionally also saves the original XOTA and an info JSON.
 - Stores settings next to the EXE. A destination inside the app folder is stored as a relative path.
 - Shows and copies details for bug reports.
-- English and Japanese UI (Auto, 日本語, English).
+- Japanese, English and Russian UI (Auto, 日本語, English, Русский).
 
 ## Development
 
@@ -87,7 +87,7 @@ python tools/build.py
 
 Runs the tests, builds the EXE with PyInstaller, and creates a ZIP in `dist` with the manual, MIT License, third-party licenses and bug-fix record, plus its SHA-256. Settings, logs and downloaded firmware are never included. Run it with Windows x64 Python. The build environment needs the Tcl/Tk license files. The Tcl 8.6.12 license included in the repo comes from the official source of the same version.
 
-## Documents
+- [X4 Classic firmware profile evidence](docs/x4-classic-profile.md)\n\n## Documents
 
 Detailed design documents are in Japanese.
 
