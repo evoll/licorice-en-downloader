@@ -145,6 +145,14 @@ class ManifestTests(unittest.TestCase):
             with self.subTest(payload=payload), self.assertRaises(AppError):
                 Release.parse(payload)
 
+    def test_manifest_accepts_both_official_cdn_hosts(self):
+        payload, _, _, _ = sample()
+        for host in X4_PRO.file_hosts:
+            with self.subTest(host=host):
+                candidate = json.loads(json.dumps(payload))
+                candidate["data"]["download_url"] = candidate["data"]["download_url"].replace(X4_PRO.file_host, host)
+                self.assertEqual(Release.parse(candidate).url, candidate["data"]["download_url"])
+
     def test_trusted_url_only(self):
         for host in X4_PRO.file_hosts:
             validate_url("https://" + host + "/firmware/test.xota", host)
@@ -317,6 +325,12 @@ class StorageAndWorkflowTests(unittest.TestCase):
 
 
 class NetworkTests(unittest.TestCase):
+    def test_download_rejects_host_outside_device_allowlist_before_io(self):
+        _, release, _, _ = sample()
+        forged = replace(release, url="https://attacker.example/firmware/fake.xota")
+        with self.assertRaises(AppError):
+            Client().download(forged, threading.Event(), lambda *_: None)
+
     def test_x4_classic_query_includes_panel_suffix(self):
         payload, _, _, _ = sample()
         payload["data"]["download_url"] = payload["data"]["download_url"].replace(
