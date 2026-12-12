@@ -10,9 +10,9 @@ const FILE_HOSTS = new Set([
   "overseas-static-file.oss-ap-southeast-1.aliyuncs.com",
   "overseas-cdn-file.xteink.com"
 ]);
-const MODELS = new Set([
-  "ESP32S3_X4_TL_Licorice", "ESP32S3_X4_CLA_Licorice",
-  "ESP32S3_X4_TL_SSD1677", "ESP32S3_X4_CLA_SSD1677"
+const MODEL_OTA_TYPES = new Map([
+  ["ESP32S3_X4_TL_Licorice", "1"], ["ESP32S3_X4_CLA_Licorice", "1"],
+  ["ESP32S3_X4_TL_SSD1677", "0"], ["ESP32S3_X4_CLA_SSD1677", "0"]
 ]);
 const MAX_FIRMWARE_BYTES = 0x7e0000 + 202;
 const RATE_WINDOW_MS = 60_000;
@@ -74,8 +74,7 @@ function isApiTarget(target) {
 function isValidApiQuery(query) {
   const keys = [...query.keys()];
   return keys.length === 5 && new Set(keys).size === 5 &&
-    MODELS.has(query.get("device_type")) &&
-    ["0", "1"].includes(query.get("ota_type")) &&
+    MODEL_OTA_TYPES.get(query.get("device_type")) === query.get("ota_type") &&
     query.get("lng") === "en" &&
     query.get("device_id") === "" &&
     query.get("current_version") === "V0.0.0" &&
