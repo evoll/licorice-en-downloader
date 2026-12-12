@@ -1,4 +1,7 @@
-import { ReleaseClient, extractAndVerify } from "./firmware.js";\nimport { initI18n, t } from "./i18n.js";\n\ninitI18n();
+import { ReleaseClient, extractAndVerify } from "./firmware.js";
+import { initI18n, t } from "./i18n.js";
+
+initI18n();
 
 const $ = (id) => document.getElementById(id);
 const state = { release: null, busy: false, controller: null };
