@@ -146,6 +146,8 @@ class ManifestTests(unittest.TestCase):
                 Release.parse(payload)
 
     def test_trusted_url_only(self):
+        for host in X4_PRO.file_hosts:
+            validate_url("https://" + host + "/firmware/test.xota", host)
         for url in ["http://" + X4_PRO.file_host, "https://" + X4_PRO.file_host + ".evil.test/fw",
                     "https://user:secret@" + X4_PRO.file_host, "https://" + X4_PRO.file_host + ":444/fw"]:
             with self.subTest(url=url), self.assertRaises(AppError):
@@ -328,6 +330,31 @@ class NetworkTests(unittest.TestCase):
         self.assertEqual(info["device_type"], "ESP32S3_X4_TL")
         self.assertEqual(info["package_variant"], "SSD1677")
         self.assertTrue(extracted)
+
+    def test_x4_classic_xota_metadata_matches_selected_device(self):
+        _, release, image, _ = sample()
+        payload = {"code": 0, "data": {
+            "version": release.version,
+            "download_url": "https://" + X4_CLASSIC.file_host +
+                "/firmware/encrypted/ESP32S3_X4_CLA_SSD1677/test/ota_type_1/classic.xota",
+            "size": len(image) + 202, "plain_size": len(image),
+            "plain_sha256": hashlib.sha256(image).hexdigest(),
+            "ota_type": 1, "ota_format": "encrypted_v1"}}
+        classic_release = Release.parse(payload, X4_CLASSIC)
+        meta = bytearray(182)
+        struct.pack_into("<I", meta, 0, len(image))
+        meta[4:36] = hashlib.sha256(image).digest()
+        meta[36] = 1
+        meta[38:46] = b"26111202"
+        meta[70:84] = b"ESP32S3_X4_CLA"
+        meta[94:101] = b"SSD1677"
+        iv = bytes(range(16))
+        enc = Cipher(algorithms.AES(derive_key(1)), modes.CTR(iv)).encryptor()
+        package = b"XOTA" + iv + enc.update(bytes(meta) + image) + enc.finalize()
+        extracted, info = extract_xota(package, classic_release)
+        self.assertEqual(extracted, image)
+        self.assertEqual(info["device_type"], "ESP32S3_X4_CLA")
+        self.assertEqual(info["package_variant"], "SSD1677")
 
     def test_query_contains_empty_id_and_no_real_device_identity(self):
         payload, release, _, _ = sample()
