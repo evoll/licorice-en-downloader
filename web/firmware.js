@@ -65,13 +65,14 @@ export class ReleaseClient {
     if (!path.includes(`/firmware/encrypted/${this.device.model}/`) || !path.includes(`/ota_type_${this.device.otaType}/`) || !path.endsWith(".xota") || !path.includes("-EN-PROD-") || !path.includes(`-${this.device.distribution}-`)) fail("Ссылка не относится к выбранному устройству Licorice EN.");
     if (typeof data.version !== "string" || !/^[A-Za-z0-9][A-Za-z0-9._-]{0,47}$/.test(data.version)) fail("Некорректная версия прошивки.");
     if (!Number.isSafeInteger(data.size) || !Number.isSafeInteger(data.plain_size) ||
-        data.plain_size < 256 || data.plain_size > MAX_IMAGE || data.size !== data.plain_size + 202 ||
-        data.ota_type !== OTA_TYPE || data.ota_format !== "encrypted_v1") fail("Формат и размер XOTA не поддерживаются.");
+        data.plain_size < 256 || data.plain_size > this.device.maxImage || data.size !== data.plain_size + 202 ||
+        data.ota_type !== this.device.otaType || data.ota_format !== "encrypted_v1") fail("Формат и размер XOTA не поддерживаются.");
     if (typeof data.plain_sha256 !== "string" || !/^[0-9a-f]{64}$/i.test(data.plain_sha256)) fail("Некорректный SHA-256 из API.");
     const alternate = data.checksum?.sha256;
     if (alternate && (typeof alternate !== "string" || !/^[0-9a-f]{64}$/i.test(alternate) || alternate.toLowerCase() !== data.plain_sha256.toLowerCase())) fail("SHA-256 из API не совпадают.");
     return {
-      device: this.device, version: data.version, url: url.href, size: data.size, plainSize: data.plain_size,\n      stem: `XT_Licorice_${data.version}_${this.device.filename}_EN`,
+      device: this.device, version: data.version, url: url.href, size: data.size, plainSize: data.plain_size,
+      stem: `XT_Licorice_${data.version}_${this.device.filename}_EN`,
       sha256: data.plain_sha256.toLowerCase(),
       uploaded: typeof data.upload_time === "string" ? data.upload_time : "",
       changelog: typeof data.change_log === "string" ? data.change_log : ""
@@ -167,7 +168,7 @@ export async function extractAndVerify(packageBytes, release, signal) {
     image,
     info: {
       ...info, metadataVersion: cstring(meta.subarray(38, 70), "metadata version"),
-      device: device.id, plainSha256: release.sha256, xotaSha256: hex(await digest(packageBytes, signal))
+      device: device.id, device: device.id, plainSha256: release.sha256, xotaSha256: hex(await digest(packageBytes, signal))
     }
   };
 }
