@@ -75,7 +75,7 @@ async function downloadFirmware() {
     a.click();
     a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 30_000);
-    $("fileInfo").textContent = `Сохранено в загрузки браузера. SHA-256: ${verified.info.plainSha256}`;
+    $("fileInfo").textContent = t("Сохранено в загрузки браузера. SHA-256: ") + verified.info.plainSha256;
     status(t("BIN успешно проверен и передан браузеру для сохранения."));
   } catch (error) {
     const message = error?.name === "AbortError" ? t("Операция отменена.") : (error instanceof TypeError ? t("Браузер не получил файл. Проверьте соединение и CORS-разрешения сервера XTEINK.") : (t(error?.message || "") || t("Не удалось загрузить и проверить прошивку.")));
