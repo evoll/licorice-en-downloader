@@ -130,6 +130,7 @@ const dictionaries = {
   }
 };
 let current = "ru";
+const originalText = new WeakMap();
 const localeNames = {ru:"Русский",en:"English",ja:"日本語"};
 export function t(value) { return dictionaries[current]?.[value] ?? value; }
 function apply() {
@@ -139,8 +140,8 @@ function apply() {
   const nodes = [];
   while (walker.nextNode()) nodes.push(walker.currentNode);
   for (const node of nodes) {
-    if (node.dataset.i18nOriginal === undefined) node.dataset.i18nOriginal = node.nodeValue;
-    const raw = node.dataset.i18nOriginal;
+    let raw = originalText.get(node);
+    if (raw === undefined) { raw = node.nodeValue; originalText.set(node, raw); }
     const trimmed = raw.trim();
     if (!trimmed) continue;
     const translated = t(trimmed);
