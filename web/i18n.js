@@ -45,6 +45,14 @@ const dictionaries = {
     "Загрузка XOTA: ":"Загрузка XOTA: "
   },
   en: {
+    "Неофициальный проект · {device} · Licorice EN":"Unofficial · {device} · Licorice EN",
+    "Получены данные официальной прошивки {device} Licorice EN. Можно загружать BIN.":"Official {device} Licorice EN release information received. BIN is ready to download.",
+    "XTEINK X4 Pro":"XTEINK X4 Pro",
+    "XTEINK X4 Classic":"XTEINK X4 Classic",
+    "Устройство изменено. Проверьте обновления заново.":"Device changed. Check for firmware again.",
+    "Ссылка не относится к выбранному устройству Licorice EN.":"The URL does not match the selected Licorice EN device profile.",
+    "Официальная HTTPS-ссылка и идентификаторы выбранного устройства / EN.":"Official HTTPS URL and selected device / EN identifiers.",
+
     "Licorice EN Downloader — Web Firmware Downloader":"Licorice EN Downloader — Web Firmware Downloader",
     "Unofficial · XTEINK X4 Pro · Licorice EN":"Unofficial · XTEINK X4 Pro · Licorice EN",
     "Получение официальной прошивки, проверка и сохранение BIN прямо в браузере.":"Fetch, verify and save the official firmware BIN directly in your browser.",
@@ -57,7 +65,7 @@ const dictionaries = {
     "Отменить операцию":"Cancel operation","Готово к проверке официального API.":"Ready to check the official API.",
     "Проверка и сохранение":"Verification and download","Целевой образ":"Target image",
     "Формат источника":"Source format","Что проверяется":"Validation checks",
-    "Официальная HTTPS-ссылка и X4 Pro / EN идентификаторы.":"Official HTTPS URL and X4 Pro / EN identifiers.",
+    "Официальная HTTPS-ссылка и идентификаторы выбранного устройства / EN.":"Official HTTPS URL and selected device / EN identifiers.",
     "Размер полученного XOTA и размер расшифрованного BIN.":"Downloaded XOTA and decrypted BIN sizes.",
     "SHA-256 BIN и сведения внутри контейнера.":"BIN SHA-256 and container metadata.",
     "ESP32-S3 image header, сегменты, XOR и конечный SHA-256.":"ESP32-S3 image header, segments, XOR and final SHA-256.",
@@ -95,6 +103,14 @@ const dictionaries = {
 
   },
   ja: {
+    "Неофициальный проект · {device} · Licorice EN":"非公式 · {device} · Licorice EN",
+    "Получены данные официальной прошивки {device} Licorice EN. Можно загружать BIN.":"{device} Licorice ENの公式ファームウェア情報を取得しました。BINをダウンロードできます。",
+    "XTEINK X4 Pro":"XTEINK X4 Pro",
+    "XTEINK X4 Classic":"XTEINK X4 Classic",
+    "Устройство изменено. Проверьте обновления заново.":"デバイスが変更されました。ファームウェアを再確認してください。",
+    "Ссылка не относится к выбранному устройству Licorice EN.":"URLが選択したLicorice ENデバイスに一致しません。",
+    "Официальная HTTPS-ссылка и идентификаторы выбранного устройства / EN.":"公式HTTPS URLと選択したデバイス/EN識別子。",
+
     "Licorice EN Downloader — Web Firmware Downloader":"Licorice EN Downloader — Web Firmware Downloader",
     "Unofficial · XTEINK X4 Pro · Licorice EN":"非公式 · XTEINK X4 Pro · Licorice EN",
     "Получение официальной прошивки, проверка и сохранение BIN прямо в браузере.":"公式ファームウェアを取得・検証し、BINをブラウザーに保存します。",
