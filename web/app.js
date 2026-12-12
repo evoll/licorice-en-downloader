@@ -3,7 +3,6 @@ import { ReleaseClient, extractAndVerify } from "./firmware.js";
 const $ = (id) => document.getElementById(id);
 const state = { release: null, busy: false, controller: null, timer: null };
 
-let statusTimer = null;
 function status(message, kind = "") {
   $("status").textContent = message;
   $("status").className = "status" + (kind ? " " + kind : "");
@@ -57,7 +56,8 @@ async function downloadFirmware() {
       $("progress").value = total ? Math.min(100, loaded / total * 100) : 0;
       status(total ? `Загрузка XOTA: ${bytes(loaded)} / ${bytes(total)}` : `Загрузка XOTA: ${bytes(loaded)}`);
     });
-    if (statusTimer) { clearTimeout(statusTimer); statusTimer = null; }\n    status("Расшифровка, извлечение и проверка ESP32-S3 BIN…");
+    if (statusTimer) { clearTimeout(statusTimer); statusTimer = null; }
+    status("Расшифровка, извлечение и проверка ESP32-S3 BIN…");
     const verified = await extractAndVerify(packageBytes, state.release);
     const blob = new Blob([verified.image], { type: "application/octet-stream" });
     const url = URL.createObjectURL(blob);
