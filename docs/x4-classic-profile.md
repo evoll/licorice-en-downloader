@@ -12,10 +12,10 @@ The X4 Classic profile was added from the user-supplied file `X4C_20261124.bin`.
 - App descriptor: project `dragon_example`; descriptor version `6c038dd0e-dirty`.
 - Firmware identification strings: `XT Licorice 20261124` and `XTOS Licorice 20261124`.
 - Embedded device identifiers:
-  - model: `ESP32S3_X4_CLA_Licorice`
-  - image device: `ESP32S3_X4_CLA`
-  - short distribution token: `X4CLA`
-  - product name: `X4 Classic`
+  - product name: `X4 Classic` at file offset `0x1012B`
+  - image device: `ESP32S3_X4_CLA` at `0x10136`
+  - API model: `ESP32S3_X4_CLA_Licorice` at `0x10145`
+  - short distribution token: `X4CLA` at `0x1015D`
 - The ESP segment XOR checksum and final image SHA-256 both validate.
 
 ## OTA crypto constants
