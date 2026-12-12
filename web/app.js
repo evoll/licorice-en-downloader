@@ -70,11 +70,10 @@ async function downloadFirmware() {
     $("fileInfo").textContent = `Сохранено в загрузки браузера. SHA-256: ${verified.info.plainSha256}`;
     status("BIN успешно проверен и передан браузеру для сохранения.");
   } catch (error) {
+  } catch (error) {
+    status(error?.name === "AbortError" ? "Операция отменена." : (error?.message || "Не удалось загрузить и проверить прошивку."), error?.name === "AbortError" ? "warn" : "error");
     if (stageHint) clearTimeout(stageHint);
     state.controller = null; setCancelable(false); setBusy(false);
-  } finally {
-    if (stageHint) clearTimeout(stageHint);\n    state.controller = null; setCancelable(false); setBusy(false);
-  }
 }
 $("checkButton").addEventListener("click", checkRelease);
 $("cancelButton").addEventListener("click", () => { if (state.controller) { state.controller.abort(); status("Отмена запрошена…", "warn"); } });
