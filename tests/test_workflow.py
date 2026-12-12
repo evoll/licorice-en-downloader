@@ -131,7 +131,7 @@ class ManifestTests(unittest.TestCase):
 
     def test_rejects_wrong_distribution_and_model(self):
         for original, replacement in [("ota_type_1", "ota_type_0"),
-                                      ("ESP32S3_X4_TL_SSD1677", "ESP32S3_X4_CLA_SSD1677")]:
+                                      ("ESP32S3_X4_TL_Licorice", "ESP32S3_X4_CLA_Licorice")]:
             with self.subTest(original=original):
                 payload, _, _, _ = sample()
                 payload["data"]["download_url"] = payload["data"]["download_url"].replace(original, replacement)
@@ -368,7 +368,7 @@ class NetworkTests(unittest.TestCase):
     def test_x4_classic_licorice_query_uses_legacy_licorice_model(self):
         payload, _, _, _ = sample()
         payload["data"]["download_url"] = payload["data"]["download_url"].replace(
-            "ESP32S3_X4_TL_SSD1677", X4_CLASSIC.model).replace("x4pro", "x4classic")
+            "ESP32S3_X4_TL_Licorice", X4_CLASSIC.licorice_model).replace("x4pro", "x4classic")
         client = Client()
         with patch.object(client, "open", return_value=Response(json.dumps(payload).encode())) as opened:
             client.check(threading.Event(), X4_CLASSIC)
