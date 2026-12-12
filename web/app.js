@@ -9,7 +9,11 @@ try { if (["x4pro", "x4classic"].includes(localStorage.getItem("licorice-device"
 const state = { release: null, busy: false, controller: null, deviceId: savedDevice };
 $("deviceSelect").value = state.deviceId;
 $("deviceName").textContent = DEVICES[state.deviceId].name;
-$("deviceTag").textContent = t("Неофициальный проект · {device} · Licorice EN").replace("{device}", DEVICES[state.deviceId].name);
+function updateDeviceTag() {
+  updateDeviceTag();
+}
+updateDeviceTag();
+window.addEventListener("licorice-language-change", updateDeviceTag);
 
 function status(message, kind = "") {
   $("status").textContent = message;
