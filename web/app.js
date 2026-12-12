@@ -1,10 +1,10 @@
-import { ReleaseClient, extractAndVerify } from "./firmware.js";
+import { ReleaseClient, extractAndVerify, DEVICES, DEFAULT_DEVICE } from "./firmware.js";
 import { initI18n, t } from "./i18n.js";
 
 initI18n();
 
 const $ = (id) => document.getElementById(id);
-const state = { release: null, busy: false, controller: null };
+const state = { release: null, busy: false, controller: null, deviceId: DEFAULT_DEVICE };
 
 function status(message, kind = "") {
   $("status").textContent = message;
@@ -34,7 +34,7 @@ async function checkRelease() {
   setBusy(true); state.controller = new AbortController(); setCancelable(true);
   resetRelease(); $("progress").classList.add("hidden"); status(t("Запрос к официальному Global API…"));
   try {
-    const client = new ReleaseClient();
+    const client = new ReleaseClient(state.deviceId);
     const release = await client.check(state.controller.signal);
     if (!release) { status(t("Официальный API не сообщил о доступной прошивке."), "warn"); return; }
     state.release = release;
@@ -47,7 +47,7 @@ async function checkRelease() {
     $("changelog").textContent = release.changelog || t("Описание обновления отсутствует.");
     $("downloadButton").disabled = false;
     $("corsFallback").classList.add("hidden");
-    status(t("Получены данные официальной прошивки X4 Pro Licorice EN. Можно загружать BIN."));
+    status(t("Получены данные официальной прошивки {device} Licorice EN. Можно загружать BIN.").replace("{device}", DEVICES[state.deviceId].name));
   } catch (error) {
     const message = error?.name === "AbortError" ? t("Проверка отменена.") : (error instanceof TypeError ? t("Браузер не получил ответ. Проверьте соединение и CORS-разрешения серверов XTEINK.") : (t(error?.message || "") || t("Не удалось получить информацию о прошивке.")));
     status(message, error?.name === "AbortError" ? "warn" : "error");
@@ -79,7 +79,7 @@ async function downloadFirmware() {
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = `XT_Licorice_${state.release.version}_X4Pro_EN.bin`;
+    a.download = `${state.release.stem}.bin`;
     document.body.append(a);
     a.click();
     a.remove();
@@ -119,7 +119,7 @@ async function verifyLocalXota(file) {
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = `XT_Licorice_${state.release.version}_X4Pro_EN.bin`;
+    a.download = `${state.release.stem}.bin`;
     document.body.append(a);
     a.click();
     a.remove();
@@ -139,6 +139,14 @@ async function verifyLocalXota(file) {
 }
 
 $("xotaFileInput").addEventListener("change", (event) => verifyLocalXota(event.target.files?.[0]));
+$("deviceSelect").addEventListener("change", () => {
+  if (state.busy) return;
+  state.deviceId = $("deviceSelect").value;
+  resetRelease();
+  $("deviceName").textContent = DEVICES[state.deviceId].name;
+  $("targetChip").textContent = "ESP32-S3";
+  status(t("Устройство изменено. Проверьте доступность прошивки."));
+});
 $("checkButton").addEventListener("click", checkRelease);
 $("cancelButton").addEventListener("click", () => { if (state.controller) { state.controller.abort(); status(t("Отмена запрошена…"), "warn"); } });
 $("downloadButton").addEventListener("click", downloadFirmware);
