@@ -139,11 +139,12 @@ function apply() {
   const nodes = [];
   while (walker.nextNode()) nodes.push(walker.currentNode);
   for (const node of nodes) {
-    const raw = node.nodeValue;
+    if (node.dataset.i18nOriginal === undefined) node.dataset.i18nOriginal = node.nodeValue;
+    const raw = node.dataset.i18nOriginal;
     const trimmed = raw.trim();
     if (!trimmed) continue;
     const translated = t(trimmed);
-    if (translated !== trimmed) node.nodeValue = raw.replace(trimmed, translated);
+    node.nodeValue = raw.replace(trimmed, translated);
   }
   const button = document.getElementById("languageButton");
   if (button) { button.title = localeNames[current]; button.setAttribute("aria-label", "🌐 " + localeNames[current]); button.dataset.locale = current; }
