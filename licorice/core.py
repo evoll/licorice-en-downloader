@@ -153,6 +153,6 @@ class Release:
         except AppError:
             raise
         except (KeyError, ValueError, TypeError, AttributeError):
-            raise AppError("manifest", tr("選択した機種のLicorice EN版配布情報を検証できません。未対応の形式または情報の不一致です。")) from None
+            raise AppError("manifest", tr("選択した機種とチャンネルの配布情報を検証できません。未対応の形式または情報の不一致です。")) from None
         return cls(device, version, url, size, plain_size, digest.lower(), changelog,
                    uploaded, datetime.now(timezone.utc).isoformat(), ota, channel)
