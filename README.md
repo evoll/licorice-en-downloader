@@ -87,7 +87,11 @@ python tools/build.py
 
 Runs the tests, builds the EXE with PyInstaller, and creates a ZIP in `dist` with the manual, MIT License, third-party licenses and bug-fix record, plus its SHA-256. Settings, logs and downloaded firmware are never included. Run it with Windows x64 Python. The build environment needs the Tcl/Tk license files. The Tcl 8.6.12 license included in the repo comes from the official source of the same version.
 
-- [X4 Classic firmware profile evidence (Russian)](docs/x4-classic-profile.md)\n- [Russian user manual](docs/ru/index.html)\n- [Web Edition and CORS bridge (Russian)](web/README.md)\n\n## Documents
+- [X4 Classic firmware profile evidence (Russian)](docs/x4-classic-profile.md)
+- [Russian user manual](docs/ru/index.html)
+- [Web Edition and CORS bridge (Russian)](web/README.md)
+
+## Documents
 
 Detailed design documents are in Japanese.
 
