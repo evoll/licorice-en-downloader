@@ -40,8 +40,10 @@ class CatalogTests(unittest.TestCase):
         self.assertEqual(sorted(set(i18n.EN) - used), [])
 
     def test_placeholders_match(self):
+        self.assertEqual(set(i18n.EN), set(i18n.RU))
         for japanese, english in i18n.EN.items():
             self.assertEqual(fields(japanese), fields(english), japanese)
+            self.assertEqual(fields(japanese), fields(i18n.RU[japanese]), japanese)
 
     def test_english_entries_contain_no_japanese(self):
         for japanese, english in i18n.EN.items():
