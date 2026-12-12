@@ -56,7 +56,7 @@ async function downloadFirmware() {
       status(total ? `Загрузка XOTA: ${bytes(loaded)} / ${bytes(total)}` : `Загрузка XOTA: ${bytes(loaded)}`);
     });
     status("Расшифровка, извлечение и проверка ESP32-S3 BIN…");
-    const verified = await extractAndVerify(packageBytes, state.release);
+    const verified = await extractAndVerify(packageBytes, state.release, state.controller.signal);
     const blob = new Blob([verified.image], { type: "application/octet-stream" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
