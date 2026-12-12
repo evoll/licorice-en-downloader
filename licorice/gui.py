@@ -135,7 +135,7 @@ class Application:
         self.device_labels = {key: tr(device.name) for key, device in DEVICES.items()}
         device_row = ttk.Frame(card, style="Card.TFrame")
         device_row.pack(fill="x", pady=(8, 2))
-        ttk.Label(device_row, text=tr("Устройство"), style="Muted.TLabel").pack(side="left")
+        ttk.Label(device_row, text=tr("デバイス"), style="Muted.TLabel").pack(side="left")
         self.device_var = tk.StringVar(value=self.device_labels.get(self.settings.device_id, self.device_labels["x4pro"]))
         self.device_box = ttk.Combobox(device_row, textvariable=self.device_var,
             values=list(self.device_labels.values()), state="readonly", width=24)
@@ -270,7 +270,7 @@ class Application:
         self._set_changelog(tr("配布情報の取得後に表示します。"))
         self.download_button.configure(state="disabled")
         self.open_button.configure(state="disabled")
-        self.status_var.set(tr("Устройство изменено. Проверьте обновления заново."))
+        self.status_var.set(tr("デバイスを変更しました。ファームウェアを再確認してください。"))
         self._persist()
 
     def check(self):
