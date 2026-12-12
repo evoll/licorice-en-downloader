@@ -61,10 +61,8 @@ def font_family() -> str:
 
 
 EN = {
-    "XTEINK X4 Pro": "XTEINK X4 Pro",
-    "XTEINK X4 Classic": "XTEINK X4 Classic",
-    "Устройство": "Device",
-    "Устройство изменено. Проверьте обновления заново.": "Device changed. Check for firmware again.",
+    "デバイス": "Device",
+    "デバイスを変更しました。ファームウェアを再確認してください。": "Device changed. Check for firmware again.",
     "対象：{device} ／ EN版": "Target: {device} / EN",
     "{device} ／ EN版　転送サイズ：{size:,} バイト": "{device} / EN   Download size: {size:,} bytes",
     "Licorice EN版を取得して、検証済みBINとして保存  /  アプリ v{version}": "Downloads Licorice EN and saves a verified BIN / App v{version}",
@@ -241,10 +239,8 @@ EN = {
 
 
 RU = {
-"XTEINK X4 Pro":"XTEINK X4 Pro",
-"XTEINK X4 Classic":"XTEINK X4 Classic",
-"Устройство":"Устройство",
-"Устройство изменено. Проверьте обновления заново.":"Устройство изменено. Проверьте обновления заново.",
+"デバイス":"Устройство",
+"デバイスを変更しました。ファームウェアを再確認してください。":"Устройство изменено. Проверьте обновления заново.",
 "対象：{device} ／ EN版":"Устройство: {device} / EN",
 "{device} ／ EN版　転送サイズ：{size:,} バイト":"{device} / EN · Размер загрузки: {size:,} байт",
 "Licorice EN版を取得して、検証済みBINとして保存  /  アプリ v{version}":"Загрузка Licorice EN и сохранение проверенного BIN / Версия приложения {version}",
