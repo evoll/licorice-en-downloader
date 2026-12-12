@@ -87,3 +87,16 @@ python tools/build.py
 - [不具合・機能・対応機種の要望](https://github.com/miya-bee/licorice-en-downloader/issues)
 
 不具合報告にはアプリの「詳細・報告用情報」を利用してください。個体バックアップや認証情報の投稿は不要です。XTEINKのFWには本アプリのMITライセンスを適用しません。
+
+
+## ブラウザー版ファームウェアダウンローダー（GitHub Pages）
+
+GitHub Pages向けのWeb版を追加しました（Pages公開設定後に利用可能）。
+
+- **Web版ファームウェア取得ページ：** https://evoll.github.io/licorice-en-downloader/
+- ブラウザーから公式Global更新APIを照会し、XOTAを直接取得、ローカルで復号・検証した後、検証済みBINを保存します。
+- ファームウェアをリポジトリやGitHub Pagesへ保存・アップロードしません。
+- Web版はダウンローダーであり、USB/シリアル経由の端末書き込みには対応しません。
+- 公式API・ファイル配布ホストのCORS許可が必要です。CORSが許可されていない場合、ブラウザーからの取得は失敗します。静的ページ側でCORS制限を回避することはできません。
+
+詳細は `web/README.md` を参照してください。
