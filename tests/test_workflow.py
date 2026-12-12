@@ -419,7 +419,7 @@ class NetworkTests(unittest.TestCase):
 
     def test_xtos_channel_requests_ota_type_zero(self):
         payload, _, _, _ = sample()
-        payload["data"]["download_url"] = payload["data"]["download_url"].replace("ota_type_1", "ota_type_0")
+        payload["data"]["download_url"] = payload["data"]["download_url"].replace("ESP32S3_X4_TL_Licorice", "ESP32S3_X4_TL_SSD1677").replace("ota_type_1", "ota_type_0")
         payload["data"]["ota_type"] = 0
         client = Client()
         with patch.object(client, "open", return_value=Response(json.dumps(payload).encode())) as opened:
