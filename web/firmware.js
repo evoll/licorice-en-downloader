@@ -150,7 +150,9 @@ export async function extractAndVerify(packageBytes, release, signal) {
   if (cstring(meta.subarray(70, 94), "device") !== IMAGE_DEVICE ||
       cstring(meta.subarray(94, 118), "variant") !== VARIANT) fail("XOTA предназначен не для X4 Pro Licorice.");
   if (image.length !== release.plainSize || hex(await digest(image)) !== release.sha256) fail("Размер или SHA-256 BIN не совпадает с API.");
+  checkAbort(signal);
   const info = await verifyEspImage(image, 9);
+  checkAbort(signal);
   return {
     image,
     info: {
