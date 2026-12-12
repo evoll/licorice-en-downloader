@@ -126,12 +126,12 @@ async function verifyEspImage(image, chip, signal) {
       if (segment.length < 80 || hex(segment.subarray(0, 4)) !== "3254cdab") fail("ESP app descriptor не обнаружен.");
       descriptor = segment;
     }
-    for (const byte of segment) checksum ^= byte;
+    for (let j = 0; j < segment.length; j++) { if ((j & 0x3fff) === 0) checkAbort(signal); checksum ^= segment[j]; }
     offset += length;
   }
   const checksumAt = (Math.floor((offset + 16) / 16) * 16) - 1;
   if (checksumAt + 33 !== image.length) fail("Некорректная длина хвоста ESP image.");
-  for (let i = offset; i < checksumAt; i++) if (image[i] !== 0) fail("Неправильный padding ESP image.");
+  for (let i = offset; i < checksumAt; i++) { if ((i & 0x3fff) === 0) checkAbort(signal); if (image[i] !== 0) fail("Неправильный padding ESP image."); }
   if (image[checksumAt] !== checksum) fail("ESP XOR checksum не совпадает.");
   const trailerHash = await digest(image.subarray(0, checksumAt + 1));
   if (hex(trailerHash) !== hex(image.subarray(checksumAt + 1))) fail("SHA-256 хвоста ESP image не совпадает.");
