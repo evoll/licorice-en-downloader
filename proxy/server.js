@@ -59,7 +59,7 @@ function allowedTarget(req, res) {
     const query = parsed.searchParams;
     const keys = [...query.keys()];
     if (keys.length !== 5 || new Set(keys).size !== 5 ||
-        !MODELS.has(query.get("device_type")) || query.get("ota_type") !== "1" ||
+        !MODELS.has(query.get("device_type")) || !["0", "1"].includes(query.get("ota_type")) ||
         query.get("lng") !== "en" || query.get("device_id") !== "" ||
         query.get("current_version") !== "V0.0.0" || keys.some((key) =>
           !["device_type", "ota_type", "lng", "device_id", "current_version"].includes(key))) {
