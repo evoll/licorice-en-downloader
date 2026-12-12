@@ -42,6 +42,8 @@ class Device:
     name: str
     # Query-string device_type required by the vendor API (includes panel).
     model: str
+    # Legacy Licorice API model; the generic panel model above is used by XT/XTOS.
+    licorice_model: str
     # Decrypted XOTA metadata [70:94]: bare ESP-IDF device_type.
     image_device: str
     # Decrypted XOTA metadata [94:118]: panel/controller, not Licorice.
@@ -125,7 +127,8 @@ class Release:
             # Do not pin filename tags: stock and regional Global releases use
             # different naming conventions, while the path still identifies
             # the model and OTA channel unambiguously.
-            if (f"/firmware/encrypted/{device.model}/" not in path
+            api_model = device.licorice_model if channel.id == "licorice" else device.model
+            if (f"/firmware/encrypted/{api_model}/" not in path
                     or f"/ota_type_{channel.ota_type}/" not in path
                     or not path.endswith(".xota")):
                 raise ValueError("target")
