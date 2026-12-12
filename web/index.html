@@ -29,10 +29,10 @@
 <div class="wrap">
 <header>
   <button id="languageButton" class="language-button" type="button" title="Русский" aria-label="🌐 Русский">🌐</button>
-  <div class="tag">Unofficial · XTEINK X4 Pro · Licorice EN</div>
+  <div class="tag">Неофициальный проект · XTEINK X4 Pro · Licorice EN</div>
   <h1>Licorice EN Downloader</h1>
-  <p>Получение официальной прошивки, проверка и сохранение BIN прямо в браузере.</p>
-  <p class="small" style="color:#d0e2d5">Web Edition · GitHub Pages · Без установки приложения</p>
+  <p>Загрузка официальной прошивки, проверка и сохранение BIN прямо в браузере.</p>
+  <p class="small" style="color:#d0e2d5">Веб-версия · GitHub Pages · Без установки</p>
 </header>
 <main>
   <section class="card">
@@ -62,20 +62,20 @@
     <div class="row"><span class="label">Формат источника</span><span class="value">XOTA encrypted_v1</span></div>
     <h3>Что проверяется</h3>
     <ul class="small">
-      <li>Официальная HTTPS-ссылка и X4 Pro / EN идентификаторы.</li>
-      <li>Размер полученного XOTA и размер расшифрованного BIN.</li>
-      <li>SHA-256 BIN и сведения внутри контейнера.</li>
-      <li>ESP32-S3 image header, сегменты, XOR и конечный SHA-256.</li>
+      <li>Официальная HTTPS-ссылка и идентификаторы X4 Pro / EN.</li>
+      <li>Размер XOTA и расшифрованного BIN.</li>
+      <li>SHA-256 BIN и метаданные контейнера.</li>
+      <li>Заголовок ESP32-S3, сегменты, XOR и итоговый SHA-256.</li>
     </ul>
-    <div class="notice"><strong>Важно.</strong> Страница сохраняет BIN на компьютер. Она не устанавливает Rescue OS и не прошивает устройство автоматически. Перед использованием BIN проверьте руководство Rescue OS и создайте резервную копию.</div>
+    <div class="notice"><strong>Важно.</strong> Страница сохраняет BIN на компьютер. Она не устанавливает Rescue OS и не прошивает устройство автоматически. Перед использованием BIN изучите руководство Rescue OS и создайте резервную копию.</div>
     <h3>Приватность</h3>
-    <p class="small">Страница не запрашивает аккаунт, device ID или подключение устройства. Запросы выполняются из браузера напрямую к официальным серверам XTEINK. Ничего не загружается на сервер GitHub Pages.</p>
+    <p class="small">Страница не запрашивает аккаунт, device ID или подключение устройства. Браузер обращается напрямую к официальным серверам XTEINK. Данные не загружаются на GitHub Pages.</p>
     <p class="small"><a href="https://github.com/evoll/licorice-en-downloader">Исходный код</a> · <a href="https://github.com/evoll/licorice-en-downloader/releases">Windows-версия</a> · <a href="./manual/">Руководство</a></p>
-    <h3>Совместимость браузера</h3><p class="small">Требуется современный браузер с Web Crypto API и поддержкой потоковой загрузки. Страница использует HTTPS GitHub Pages; Internet Explorer не поддерживается.</p>
-    <h3>Если браузер блокирует запрос</h3><p class="small">Браузерная политика CORS контролируется серверами XTEINK. При ошибке CORS используйте Windows-версию из Releases. Не вводите файлы устройства или персональные данные на сторонних сайтах.</p>
+    <h3>Совместимость браузера</h3><p class="small">Нужен современный браузер с Web Crypto API и потоковой загрузкой. Сайт работает через HTTPS GitHub Pages; Internet Explorer не поддерживается.</p>
+    <h3>Если браузер блокирует запрос</h3><p class="small">Политика CORS определяется серверами XTEINK. Если браузер сообщает об ошибке CORS, используйте Windows-версию из Releases. Не передавайте файлы устройства и личные данные сторонним сайтам.</p>
   </aside>
 </main>
-<footer>Неофициальный проект, не связан с XTEINK. Логотипы и прошивка принадлежат их правообладателям. Web Edition не выполняет прямую запись во flash- память устройства.</footer>
+<footer>Неофициальный проект, не связанный с XTEINK. Права на логотипы и прошивку принадлежат их владельцам. Веб-версия не записывает данные непосредственно во flash-память устройства.</footer>
 </div>
 <script type="module" src="./app.js"></script>
 </body>
