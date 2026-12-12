@@ -384,8 +384,8 @@ class Application:
         ttk.Checkbutton(frame, text=tr("取得情報JSONも保存する"), variable=metadata).pack(anchor="w")
         ttk.Label(frame, text=tr("設定はEXEと同じフォルダの settings.json に保存します。\n取得情報には機種・版・取得元・検証結果を記録します。"), padding=(0, 16)).pack(anchor="w")
         # Language names are shown in their own language so either user can find theirs.
-        choices = {"auto": tr("自動（Windowsの表示言語）"), "ja": "日本語", "en": "English"}
-        ttk.Label(frame, text="表示言語 / Language", font=(self.font, 12, "bold")).pack(anchor="w")
+        choices = {"auto": tr("自動（Windowsの表示言語）"), "ja": "日本語", "en": "English", "ru": "Русский"}
+        ttk.Label(frame, text="🌐 表示言語 / Language / Язык", font=(self.font, 12, "bold")).pack(anchor="w")
         language = tk.StringVar(value=choices.get(self.settings.language, choices["auto"]))
         self.language_box = ttk.Combobox(frame, textvariable=language, values=list(choices.values()),
                                          state="readonly", width=30)
@@ -432,7 +432,7 @@ class Application:
 
     def open_manual(self):
         # A bundled manual works before the GitHub Pages site is published.
-        relative = "docs/en/index.html" if i18n.language() == "en" else "docs/index.html"
+        relative = "docs/en/index.html" if i18n.language() == "en" else "docs/ru/index.html" if i18n.language() == "ru" else "docs/index.html"
         manual = self.base / relative
         if manual.is_file():
             webbrowser.open(manual.as_uri())
