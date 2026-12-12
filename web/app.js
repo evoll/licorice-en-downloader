@@ -10,7 +10,7 @@ const state = { release: null, busy: false, controller: null, deviceId: savedDev
 $("deviceSelect").value = state.deviceId;
 $("deviceName").textContent = DEVICES[state.deviceId].name;
 function updateDeviceTag() {
-  $("deviceTag").textContent = t("Неофициальный проект · {device} · Licorice EN").replace("{device}", DEVICES[state.deviceId].name);
+  updateDeviceTag();
 }
 updateDeviceTag();
 window.addEventListener("licorice-language-change", updateDeviceTag);
