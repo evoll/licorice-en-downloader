@@ -32,7 +32,7 @@ class Device:
     filename_tag: str
     distribution_tag: str
     api_host: str = "api-prod.xteink.cc"
-    file_host: str = "overseas-static-file.oss-ap-southeast-1.aliyuncs.com"
+    file_host: str = "overseas-cdn-file.xteink.com"
     ota_type: int = 1
 
 
