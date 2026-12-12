@@ -17,7 +17,7 @@ An unofficial Windows tool that fetches firmware for the XTEINK X4 Pro and X4 Cl
 - [Releases](https://github.com/evoll/licorice-en-downloader/releases)
 - [Manual (English)](https://evoll.github.io/licorice-en-downloader/manual/en/)
 
-For normal use, get the portable ZIP above. GitHub's “Code → Download ZIP” is the source code.
+There is currently no portable ZIP release for this fork. GitHub's “Code → Download ZIP” contains source code only.
 
 ## Usage
 
@@ -25,7 +25,7 @@ For normal use, get the portable ZIP above. GitHub's “Code → Download ZIP”
 2. Run `LicoriceENDownloader.exe`. You don't need to install Python.
 3. Check the release info and the destination, then click **Download BIN**.
 4. When the status reads **Downloaded and verified**, click **Open folder**.
-5. Read the [manual](https://miya-bee.github.io/licorice-en-downloader/en/) for installation notes and what to check.
+5. Read the [manual](https://evoll.github.io/licorice-en-downloader/manual/en/) for installation notes and what to check.
 
 ![Main window with English UI](docs/images/main-en.jpg)
 
