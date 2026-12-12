@@ -49,6 +49,7 @@ async function downloadFirmware() {
   if (!state.release || state.busy) return;
   setBusy(true);
   state.controller = new AbortController();
+  setCancelable(true);
   const controller = state.controller;
   $("progress").classList.remove("hidden");
   $("progress").value = 0;
