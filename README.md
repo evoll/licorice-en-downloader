@@ -1,10 +1,15 @@
 # Licorice EN Downloader
 
-[日本語](README.ja.md) | English
+[日本語](README.ja.md) | English | [Русский](docs/ru/index.html)
 
 An unofficial Windows tool that fetches the Licorice EN firmware for the XTEINK X4 Pro e-reader from the official Global update API and saves it as the app BIN you install with Rescue OS. The source code is released under the MIT License.
 
 **This is development build v0.2.1.** Fetching, extracting, verifying and saving the official release have been tested. Installing the produced BIN on a real device, booting it and choosing a language have not been tested yet.
+
+## Web Edition
+
+- [Browser firmware downloader](https://evoll.github.io/licorice-en-downloader/)
+- [Russian manual](https://evoll.github.io/licorice-en-downloader/manual/ru/)
 
 ## Download
 
@@ -27,7 +32,7 @@ For normal use, get the portable ZIP above. GitHub's “Code → Download ZIP”
 
 Where to get Rescue OS: [Rescue OS for X4 Pro, release article by its author “E” (in Japanese)](https://note.com/ample_zephyr2723/n/necd67d1bccb3). See the download section of the article. Chapter 5 of the manual covers preparation separately.
 
-The UI is in English or Japanese, following the Windows display language (switch under **Settings**). The vendor's changelog is shown as published. You don't need to connect the device, sign in, or enter a device ID. The app does not patch the firmware or write to the device.
+The portable app UI is available in Japanese, English and Russian, following the Windows display language by default (change under **Settings**). The vendor's changelog is shown as published. You don't need to connect the device, sign in, or enter a device ID. The app does not patch the firmware or write to the device.
 
 ## Features
 
