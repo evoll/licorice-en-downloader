@@ -19,7 +19,6 @@ function resetRelease() {
 }
 function stopProgressTimer() { if (state.timer) { clearInterval(state.timer); state.timer = null; } }
 function setCancelable(value) { $("cancelButton").disabled = !value; }
-function stopProgressTimer() { if (state.timer) { clearInterval(state.timer); state.timer = null; } }
 function setBusy(value) {
   state.busy = value;
   $("checkButton").disabled = value;
@@ -27,7 +26,7 @@ function setBusy(value) {
 }
 async function checkRelease() {
   if (state.busy) return;
-  setBusy(true); state.controller = new AbortController();
+  setBusy(true); state.controller = new AbortController(); setCancelable(true);
   resetRelease(); $("progress").classList.add("hidden"); status("Запрос к официальному Global API…");
   try {
     const client = new ReleaseClient();
