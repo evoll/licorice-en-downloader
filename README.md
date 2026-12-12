@@ -21,10 +21,7 @@ There is currently no portable ZIP release for this fork. GitHub's “Code → D
 
 ## Usage
 
-1. Extract the whole portable ZIP to a folder you can write to.
-2. Run `LicoriceENDownloader.exe`. You don't need to install Python.
-3. Check the release info and the destination, then click **Download BIN**.
-4. When the status reads **Downloaded and verified**, click **Open folder**.
+A portable ZIP for this fork is not published yet. To use the current code, follow the Development and Building instructions below; after a fork-specific ZIP is published, extract it and run `LicoriceENDownloader.exe`.
 5. Read the [manual](https://evoll.github.io/licorice-en-downloader/manual/en/) for installation notes and what to check.
 
 ![Main window with English UI](docs/images/main-en.jpg)
