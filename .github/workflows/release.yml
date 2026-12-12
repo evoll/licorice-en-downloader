@@ -1,0 +1,43 @@
+name: Windows portable release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-release:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a # v7
+      - name: Set up Python
+        uses: actions/setup-python@bb5e5575e12eb054fcabfc659449102a2e4d0c9d # v7
+        with:
+          python-version: '3.10.11'
+          architecture: x64
+          cache: pip
+      - name: Install build dependencies
+        run: python -m pip install -r requirements-build.txt
+      - name: Build and test Windows portable package
+        env:
+          PYTHONUTF8: '1'
+        run: python tools/build.py
+      - name: Verify package checksum
+        shell: bash
+        run: |
+          cd dist
+          sha256sum --check LicoriceENDownloader-*-windows-x64-dev.zip.sha256
+      - name: Publish prerelease
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          gh release create "${GITHUB_REF_NAME}" dist/LicoriceENDownloader-*-windows-x64-dev.zip dist/LicoriceENDownloader-*-windows-x64-dev.zip.sha256 \
+            --title "Licorice EN Downloader ${GITHUB_REF_NAME}" \
+            --notes "Windows x64 development build. Includes X4 Pro and X4 Classic profiles, selectable Licorice EN (Global) and XT/XTOS (Global) channels, local XOTA decryption and BIN validation. Real-device installation has not been verified." \
+            --prerelease

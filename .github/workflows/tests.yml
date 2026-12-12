@@ -43,3 +43,12 @@ jobs:
         env:
           PYTHONUTF8: '1'
         run: python tools/build.py
+      - name: Upload Windows portable package
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: LicoriceENDownloader-windows-x64-dev
+          path: |
+            dist/LicoriceENDownloader-*-windows-x64-dev.zip
+            dist/LicoriceENDownloader-*-windows-x64-dev.zip.sha256
+          if-no-files-found: error
+          retention-days: 30
