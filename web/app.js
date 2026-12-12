@@ -35,6 +35,7 @@ function setCancelable(value) { $("cancelButton").disabled = !value; }
 function scheduleStageHint() { return setTimeout(() => { if (state.busy) status(t("Проверка образа выполняется локально…")); }, 1500); }
 function setBusy(value) {
   state.busy = value;
+  $("deviceSelect").disabled = value;
   $("checkButton").disabled = value;
   $("downloadButton").disabled = value || !state.release;
 }
