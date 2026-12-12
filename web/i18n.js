@@ -169,7 +169,7 @@ const originalText = new WeakMap();
 const localeNames = {ru:"Русский",en:"English",ja:"日本語"};
 export function t(value) {
   if (typeof value === "string" && value.startsWith("Адрес источника не прошёл проверку безопасности: получен ")) {
-    const match = value.match(/получен (https?:\\/\\/[^;]+); ожидался (https?:\\/\\/[^.]+)\\./);
+    const match = value.match(/получен (https:\/\/[^;]+); ожидался (https:\/\/[^.]+)\./);
     if (match) {
       if (current === "en") return `Firmware source failed security validation: received ${match[1]}, expected ${match[2]}. The API link may have changed or points to an untrusted host.`;
       if (current === "ja") return `ファームウェアの配布元がセキュリティ検証に失敗しました。取得先: ${match[1]}、期待値: ${match[2]}。APIリンクが変更されたか、未確認のホストを指しています。`;
