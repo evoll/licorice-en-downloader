@@ -14,7 +14,7 @@ No XOTA or BIN is committed to this repository, uploaded to GitHub Pages, or sen
 ## Browser constraints
 
 - HTTPS GitHub Pages is required for `crypto.subtle`.
-- The official API and object-storage host must provide suitable CORS headers. A static GitHub Pages site cannot relax a remote server's CORS policy. If CORS is not enabled, fetch will fail in the browser; this needs vendor-side CORS or a separately deployed, controlled proxy. No proxy is provided here.
+- The official API must allow browser access for release metadata. The object-storage host may not allow JavaScript `fetch()` because of CORS or cross-origin redirects. The page therefore keeps a fallback: open the validated official XOTA URL as a normal browser download, select the saved `.xota` file, then decrypt and verify it locally. Normal browser navigation/download does not require JavaScript CORS read access. The XOTA is never uploaded to GitHub Pages or a proxy. No proxy is provided here.
 - The browser keeps the complete XOTA and extracted image in memory. Use a current desktop browser with enough free memory.
 - A download can be interrupted by the browser or tab closure. Recheck release metadata before retrying.
 
