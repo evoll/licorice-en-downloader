@@ -11,7 +11,7 @@ import sys
 import tempfile
 import threading
 
-from .core import AppError, Cancelled
+from .core import AppError, Cancelled, DEVICES
 from .i18n import LANGUAGES, tr
 
 
@@ -77,6 +77,7 @@ class Settings:
     geometry: str = "920x830"
     protected: bool = False
     language: str = "auto"
+    device_id: str = "x4pro"
 
     def destination_path(self, base: Path) -> Path:
         path = Path(self.destination)
@@ -97,7 +98,7 @@ class Settings:
             raise AppError("settings", tr("保存先の設定が不正です。保存先を選び直してください。")) from None
         payload = {"schema_version": 1, "destination": self.destination,
                    "save_xota": self.save_xota, "save_metadata": self.save_metadata,
-                   "geometry": self.geometry, "language": self.language}
+                   "geometry": self.geometry, "language": self.language, "device_id": self.device_id}
         atomic_write(base / "settings.json", json.dumps(payload, ensure_ascii=False, indent=2).encode("utf-8"), True)
 
     @classmethod
@@ -124,8 +125,11 @@ class Settings:
             language = payload.get("language", "auto")
             if language not in LANGUAGES:
                 language = "auto"
+            device_id = payload.get("device_id", "x4pro")
+            if device_id not in DEVICES:
+                device_id = "x4pro"
             return cls(destination, payload["save_xota"], payload["save_metadata"], geometry,
-                       language=language), ""
+                       language=language, device_id=device_id), ""
         except (OSError, ValueError, KeyError, TypeError, AttributeError, RecursionError):
             # Copy instead of moving: an unreadable/unwritable file stays intact.
             try:
