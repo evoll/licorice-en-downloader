@@ -1,18 +1,20 @@
 # Licorice CORS bridge
 
-Необязательный ограниченный CORS bridge для официального XTEINK Global API и CDN пакетов XOTA. GitHub Pages остаётся статическим сайтом: proxy нужно отдельно развернуть на инфраструктуре, которой вы управляете.
+Ограниченный CORS bridge для официального XTEINK Global API и CDN пакетов XOTA. GitHub Pages остаётся статическим сайтом: proxy нужно отдельно развернуть на инфраструктуре, которой вы управляете.
 
 ## Ограничения безопасности
 
 - При запуске обязателен непустой `PAGE_ORIGINS` с точными HTTPS-origin. Без него процесс отказывается запускаться.
-- Запросы без `Origin` и запросы с чужим origin блокируются.
-- Разрешён только `GET`.
-- API разрешает только `/api/v1/check-update` и фиксированный набор параметров EN для X4 Pro / X4 Classic.
-- Файловый маршрут разрешает только `.xota` по путям с точной моделью `ESP32S3_X4_TL_SSD1677` или `ESP32S3_X4_CLA_SSD1677` и каналом `ota_type_1` на двух известных CDN-хостах.
-- Подписанные query-параметры ссылки XOTA сохраняются при проксировании. Проверять только pathname через endsWith('.xota') нельзя: так можно потерять query string.
-- Redirect разрешён максимум на три перехода и только по HTTPS в соответствующее семейство официальных хостов.
-- Удаляются `Cookie`, `Authorization` и `Proxy-Authorization`.
-- Включены лимит частоты 60 запросов в минуту на IP и проверка заявленного `Content-Length` для XOTA (не более `0x7e0000 + 202` байт). Клиент браузера дополнительно проверяет фактическое количество полученных байт и SHA-256.
+- Запросы без `Origin` и запросы с чужим origin блокируются до preflight и до обращения к upstream.
+- Разрешены только `GET` и CORS preflight для GET.
+- API разрешает только `/api/v1/check-update` и фиксированный набор параметров EN для X4 Pro / X4 Classic и обеих моделей каналов Licorice EN / XTOS.
+- Файловый маршрут разрешает только `.xota` по путям с одной из четырёх моделей: `ESP32S3_X4_TL_Licorice`, `ESP32S3_X4_CLA_Licorice`, `ESP32S3_X4_TL_SSD1677` или `ESP32S3_X4_CLA_SSD1677`, с каналом `ota_type_0` или `ota_type_1`, на двух известных CDN-хостах.
+- Подписанные query-параметры ссылки XOTA сохраняются при проксировании.
+- Redirect разрешён максимум на три перехода и только по HTTPS в соответствующее семейство официальных хостов; для XOTA повторно проверяются host и путь.
+- Удалены все входящие пользовательские cookies и авторизационные заголовки: upstream-запрос формируется мостом заново.
+- Лимит частоты — 60 запросов в минуту на IP. Для XOTA проверяется заявленный и фактический размер потока (не более `0x7e0000 + 202` байт).
+- CORS-ответы используют точный разрешённый Origin, а не wildcard. Сетевые ошибки моста также возвращаются с тем же Origin.
+- Мост реализован на встроенных `node:http` и `node:https`; сторонний `cors-proxy` удалён, чтобы исключить его ранние OPTIONS-ответы и wildcard-заголовки в обработчиках ошибок.
 - Не разворачивайте этот сервис как универсальный публичный CORS-прокси.
 
 ## Развёртывание
@@ -25,6 +27,12 @@ npm install
 PAGE_ORIGINS=https://evoll.github.io PORT=8787 npm start
 ```
 
+Запуск тестов:
+
+```sh
+npm test
+```
+
 В production используйте HTTPS reverse proxy и укажите точный origin GitHub Pages, включая только origin без пути. Например, `https://evoll.github.io`, а не полный URL проекта. Для собственного домена добавьте его отдельным элементом через запятую.
 
 Перед загрузкой `web/firmware.js` задайте endpoint bridge до подключения модуля:
@@ -34,7 +42,7 @@ PAGE_ORIGINS=https://evoll.github.io PORT=8787 npm start
 <script type="module" src="./app.js"></script>
 ```
 
-Клиент проксирует адреса в формате upstream `kurrx/cors-proxy`: `/https://<official-host>/<path>?<signed-query>`. Он не использует выдуманные маршруты вида `/firmware?url=...`.
+Клиент использует адреса в формате `/https://<official-host>/<path>?<signed-query>`. Подписанные параметры не теряются при формировании upstream URL.
 
 Без `LICORICE_PROXY_BASE_URL` приложение обращается напрямую к XTEINK и сохраняет резервный сценарий: открыть прямую ссылку XOTA, скачать контейнер, выбрать его через локальный file input и расшифровать/проверить в браузере.
 
@@ -45,8 +53,8 @@ PAGE_ORIGINS=https://evoll.github.io PORT=8787 npm start
 ## Диагностика
 
 - `403 Origin not allowed`: проверьте точное значение `PAGE_ORIGINS` и заголовок `Origin` браузера.
-- `404 Target is not an allowed...`: проверьте модель в пути, сегмент `ota_type_1` и расширение `.xota`.
-- `413 Firmware package exceeds size limit`: заявленный размер превышает установленный максимум.
+- `404 Target is not an allowed...`: проверьте модель, CDN host, сегмент `ota_type_0` или `ota_type_1` и расширение `.xota`.
+- `413 Firmware package exceeds size limit`: заявленный или фактический размер превышает установленный максимум.
+- `502 Upstream request failed`: проверьте доступность официального API/CDN с VPS и журналы службы.
 - Ошибка сети/CORS в браузере: проверьте HTTPS, DNS, сертификат reverse proxy и доступность upstream CDN.
 
-Upstream package: https://github.com/kurrx/cors-proxy. Лицензия MIT; attribution — `THIRD_PARTY_NOTICES.md`.
