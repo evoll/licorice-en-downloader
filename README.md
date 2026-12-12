@@ -2,7 +2,7 @@
 
 [日本語](README.ja.md) | English | [Русский](docs/ru/index.html)
 
-An unofficial Windows tool that fetches the Licorice EN firmware for the XTEINK X4 Pro and X4 Classic e-readers from the official Global update API and saves it as the app BIN you install with Rescue OS. The source code is released under the MIT License.
+An unofficial Windows tool that fetches firmware for the XTEINK X4 Pro and X4 Classic e-readers from the official Global update API and saves it as an app BIN for installation with Rescue OS. Choose either Licorice EN (Global, default) or XT/XTOS (Global). The source code is released under the MIT License.
 
 **This is development build v0.2.1.** Fetching, extracting, verifying and saving the official release have been tested. Installing the produced BIN on a real device, booting it and choosing a language have not been tested yet.
 
