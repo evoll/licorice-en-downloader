@@ -2,7 +2,7 @@
 
 日本語 | [English](README.md) | [Русский](docs/ru/index.html)
 
-XTEINK製電子書籍リーダー X4 Pro用のLicorice EN版を公式Global更新APIから取得し、Rescue OSで導入するアプリBINとして保存する、Windows用の非公式ツールです。ソースコードはMITライセンスで公開します。
+XTEINK製電子書籍リーダー X4 ProまたはX4 Classic用のLicorice EN版を公式Global更新APIから取得し、Rescue OSで導入するアプリBINとして保存する、Windows用の非公式ツールです。ソースコードはMITライセンスで公開します。
 
 **現在は開発版 v0.2.1です。** 公式配布物の取得・抽出・検証・保存は確認していますが、出力BINの実機導入・起動・言語選択は未検証です。
 
@@ -36,7 +36,7 @@ Rescue OSの入手先：[Rescue OS for X4 Pro — 作者Eさんの配布記事](
 
 ## 機能
 
-- X4 ProのLicorice EN版に限定した配布情報の確認。
+- X4 ProまたはX4 Classicを選択して、対応するLicorice EN版の配布情報を確認。
 - XOTAの復号・抽出、サイズ・SHA-256・対象識別情報・ESPイメージの検証。
 - 検証成功後のBIN保存、同名ファイルの上書き確認、キャンセル。
 - 任意で元のXOTAと取得情報JSONを追加保存。
