@@ -19,8 +19,8 @@ function proxyUrl(url) {
 const API_HOST = "api-prod.xteink.cc";
 const FILE_HOSTS = Object.freeze(["overseas-static-file.oss-ap-southeast-1.aliyuncs.com", "overseas-cdn-file.xteink.com"]);
 export const DEVICES = Object.freeze({
-  x4pro: Object.freeze({ id: "x4pro", name: "XTEINK X4 Pro", model: "ESP32S3_X4_TL_SSD1677", imageDevice: "ESP32S3_X4_TL", variant: "SSD1677", chip: 9, maxImage: 0x7e0000, otaType: 1, filename: "X4Pro" }),
-  x4classic: Object.freeze({ id: "x4classic", name: "XTEINK X4 Classic", model: "ESP32S3_X4_CLA_SSD1677", imageDevice: "ESP32S3_X4_CLA", variant: "SSD1677", chip: 9, maxImage: 0x7e0000, otaType: 1, filename: "X4Classic" })
+  x4pro: Object.freeze({ id: "x4pro", name: "XTEINK X4 Pro", model: "ESP32S3_X4_TL_SSD1677", licoriceModel: "ESP32S3_X4_TL_Licorice", imageDevice: "ESP32S3_X4_TL", variant: "SSD1677", chip: 9, maxImage: 0x7e0000, otaType: 1, filename: "X4Pro" }),
+  x4classic: Object.freeze({ id: "x4classic", name: "XTEINK X4 Classic", model: "ESP32S3_X4_CLA_SSD1677", licoriceModel: "ESP32S3_X4_CLA_Licorice", imageDevice: "ESP32S3_X4_CLA", variant: "SSD1677", chip: 9, maxImage: 0x7e0000, otaType: 1, filename: "X4Classic" })
 });
 export const DEFAULT_DEVICE = "x4pro";
 export const CHANNELS = Object.freeze({
@@ -70,7 +70,7 @@ export class ReleaseClient {
   constructor(deviceId = DEFAULT_DEVICE, channelId = DEFAULT_CHANNEL) { this.device = DEVICES[deviceId] || DEVICES[DEFAULT_DEVICE]; this.channel = CHANNELS[channelId] || CHANNELS[DEFAULT_CHANNEL]; }
   async check(signal) {
     const query = new URLSearchParams({
-      device_type: this.device.model, current_version: "V0.0.0", device_id: "", ota_type: String(this.channel.otaType), lng: "en"
+      device_type: this.channel.id === "licorice" ? this.device.licoriceModel : this.device.model, current_version: "V0.0.0", device_id: "", ota_type: String(this.channel.otaType), lng: "en"
     });
     const apiUrl = `https://${API_HOST}/api/v1/check-update?${query}`;
     const response = await fetch(proxyUrl(apiUrl), {
@@ -88,7 +88,8 @@ export class ReleaseClient {
     const data = payload.data;
     const url = exactUrl(data.download_url, FILE_HOSTS);
     const path = decodePath(url.pathname);
-    if (!path.includes(`/firmware/encrypted/${this.device.model}/`) ||
+    const apiModel = this.channel.id === "licorice" ? this.device.licoriceModel : this.device.model;
+    if (!path.includes(`/firmware/encrypted/${apiModel}/`) ||
         !path.includes(`/ota_type_${this.channel.otaType}/`) || !path.endsWith(".xota")) {
       fail("Ссылка не относится к выбранному устройству и каналу.");
     }
