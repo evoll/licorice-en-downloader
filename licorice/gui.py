@@ -419,7 +419,7 @@ class Application:
         return datetime.fromisoformat(value).astimezone().strftime(pattern)
 
     def _report_header(self):
-        return tr("{app} v{version}\nOS：{os}\n対象：{device} / EN\nFW版：{firmware}", app=APP_NAME, version=__version__, device=DEVICES[self.settings.device_id].name,
+        return tr("{app} v{version}\nOS：{os}\n対象：{device} / {channel}\nFW版：{firmware}", app=APP_NAME, version=__version__, device=DEVICES[self.settings.device_id].name, channel=CHANNELS[self.settings.channel_id].name,
                   os=f"{platform.system()} {platform.release()} {platform.machine()}",
                   firmware=self.release.version if self.release else tr("未取得"))
 
