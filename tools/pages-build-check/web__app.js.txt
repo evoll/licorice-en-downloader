@@ -1,3 +1,0 @@
-Source path: web/app.js
-Fetched revision SHA: 82b1abcc22f2cc1b461de4529e1497f99814ae98
-Validation snapshot only.
