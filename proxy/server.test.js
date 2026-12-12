@@ -62,14 +62,21 @@ test("blocks requests without an approved Origin", async () => {
 });
 
 test("preflight permits only approved origin and GET", async () => {
-  const allowed = await fetch(`${base}${apiTarget("ESP32S3_X4_TL_Licorice", 1)}`, {
+  const customHeaders = await fetch(`${base}${apiTarget("ESP32S3_X4_TL_Licorice", 1)}`, {
     method: "OPTIONS",
     headers: { Origin: origin, "Access-Control-Request-Method": "GET", "Access-Control-Request-Headers": "x-test" }
+  });
+  assert.equal(customHeaders.status, 400);
+  assert.equal(customHeaders.headers.get("access-control-allow-headers"), null);
+
+  const allowed = await fetch(`${base}${apiTarget("ESP32S3_X4_TL_Licorice", 1)}`, {
+    method: "OPTIONS",
+    headers: { Origin: origin, "Access-Control-Request-Method": "GET" }
   });
   assert.equal(allowed.status, 204);
   assert.equal(allowed.headers.get("access-control-allow-origin"), origin);
   assert.equal(allowed.headers.get("access-control-allow-methods"), "GET, OPTIONS");
-  assert.equal(allowed.headers.get("access-control-allow-headers"), "x-test");
+  assert.equal(allowed.headers.get("access-control-allow-headers"), null);
   assert.equal(allowed.headers.get("vary"), "Origin");
 
   const denied = await fetch(`${base}${apiTarget("ESP32S3_X4_TL_Licorice", 1)}`, {
