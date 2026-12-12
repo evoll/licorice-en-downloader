@@ -416,6 +416,16 @@ class NetworkTests(unittest.TestCase):
         self.assertIn("device_type=ESP32S3_X4_TL_SSD1677", query_url)
         self.assertEqual(result.version, release.version)
 
+    def test_xtos_channel_requests_ota_type_zero(self):
+        payload, _, _, _ = sample()
+        payload["data"]["download_url"] = payload["data"]["download_url"].replace("ota_type_1", "ota_type_0")
+        payload["data"]["ota_type"] = 0
+        client = Client()
+        with patch.object(client, "open", return_value=Response(json.dumps(payload).encode())) as opened:
+            release = client.check(threading.Event(), X4_PRO, CHANNELS["xtos"])
+        self.assertIn("ota_type=0", opened.call_args.args[0])
+        self.assertEqual(release.channel.id, "xtos")
+
     def test_receive_limit_and_short_read(self):
         client = Client()
         for data, expected in [(b"12345", 4), (b"12", 4)]:
