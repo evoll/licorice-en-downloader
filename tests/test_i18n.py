@@ -64,13 +64,20 @@ class CatalogTests(unittest.TestCase):
         with patch.dict(os.environ, {"LICORICE_LANG": "ja"}):
             self.assertEqual(i18n.set_language("bogus"), "ja")
 
+    def test_russian_catalog_and_detection(self):
+        i18n.set_language("ru")
+        self.assertEqual(i18n.tr("BINをダウンロード"), "Скачать BIN")
+        self.assertIn("HTTP 503", i18n.tr("公式配布先への接続に失敗しました（HTTP {code}）。配布情報を再確認してください。", code=503))
+        with patch.dict(os.environ, {"LICORICE_LANG": "ru"}):
+            self.assertEqual(i18n.set_language("auto"), "ru")
+
     def test_settings_language_round_trip_and_fallback(self):
         with tempfile.TemporaryDirectory() as folder:
             base = Path(folder)
-            settings = Settings(language="en")
+            settings = Settings(language="ru")
             settings.save(base)
             loaded, warning = Settings.load(base)
-            self.assertEqual((loaded.language, warning), ("en", ""))
+            self.assertEqual((loaded.language, warning), ("ru", ""))
             payload = json.loads((base / "settings.json").read_text(encoding="utf-8"))
             for value in ("fr", ["en"], None):
                 payload["language"] = value
