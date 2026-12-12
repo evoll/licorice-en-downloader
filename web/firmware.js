@@ -29,8 +29,11 @@ function exactUrl(url, host) {
       parsed.username || parsed.password || parsed.hash) fail("Источник не соответствует официальному HTTPS-хосту.");
   return parsed;
 }
-async function digest(data, signal) {\n  checkAbort(signal);
-  const result = new Uint8Array(await crypto.subtle.digest("SHA-256", data));\n  checkAbort(signal);\n  return result;
+async function digest(data, signal) {
+  checkAbort(signal);
+  const result = new Uint8Array(await crypto.subtle.digest("SHA-256", data));
+  checkAbort(signal);
+  return result;
 }
 function u32(view, offset) { return view.getUint32(offset, true); }
 function u16(view, offset) { return view.getUint16(offset, true); }
@@ -107,12 +110,14 @@ async function aesCtrDecrypt(ciphertext, iv, channel) {
   const key = await crypto.subtle.importKey("raw", deriveKey(channel), { name: "AES-CTR" }, false, ["decrypt"]);
   return new Uint8Array(await crypto.subtle.decrypt({ name: "AES-CTR", counter: iv, length: 128 }, key, ciphertext));
 }
-function verifyEspImage(image, chip, signal) {\n  checkAbort(signal);
+function verifyEspImage(image, chip, signal) {
+  checkAbort(signal);
   if (image.length < 24 || image[0] !== 0xe9 || image[1] < 1 || image[1] > 16) fail("BIN не является поддерживаемым ESP image.");
   const view = new DataView(image.buffer, image.byteOffset, image.byteLength);
   if (u16(view, 12) !== chip || image[23] !== 1) fail("ESP chip ID или SHA-256 флаг не поддерживается.");
   let offset = 24, checksum = 0xef, descriptor = null;
-  for (let i = 0; i < image[1]; i++) {\n    checkAbort(signal);
+  for (let i = 0; i < image[1]; i++) {
+    checkAbort(signal);
     if (offset + 8 > image.length) fail("Заголовок ESP-сегмента обрезан.");
     const length = u32(view, offset + 4); offset += 8;
     if (length > image.length - offset) fail("Размер ESP-сегмента некорректен.");
