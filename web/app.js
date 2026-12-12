@@ -1,4 +1,4 @@
-import { ReleaseClient, extractAndVerify, DEVICES, DEFAULT_DEVICE } from "./firmware.js";
+import { ReleaseClient, extractAndVerify, DEVICES, DEFAULT_DEVICE, CHANNELS, DEFAULT_CHANNEL } from "./firmware.js";
 import { initI18n, t } from "./i18n.js";
 
 initI18n();
@@ -6,8 +6,11 @@ initI18n();
 const $ = (id) => document.getElementById(id);
 let savedDevice = DEFAULT_DEVICE;
 try { if (["x4pro", "x4classic"].includes(localStorage.getItem("licorice-device"))) savedDevice = localStorage.getItem("licorice-device"); } catch {}
-const state = { release: null, busy: false, controller: null, deviceId: savedDevice, verifiedUrl: null };
+let savedChannel = DEFAULT_CHANNEL;
+try { if (Object.hasOwn(CHANNELS, localStorage.getItem("licorice-channel"))) savedChannel = localStorage.getItem("licorice-channel"); } catch {}
+const state = { release: null, busy: false, controller: null, deviceId: savedDevice, channelId: savedChannel, verifiedUrl: null };
 $("deviceSelect").value = state.deviceId;
+$("channelSelect").value = state.channelId;
 $("deviceName").textContent = DEVICES[state.deviceId].name;
 function updateDeviceTag() {
   $("deviceTag").textContent = t("Неофициальный проект · {device} · Licorice EN").replace("{device}", DEVICES[state.deviceId].name);
@@ -39,6 +42,7 @@ function scheduleStageHint() { return setTimeout(() => { if (state.busy) status(
 function setBusy(value) {
   state.busy = value;
   $("deviceSelect").disabled = value;
+  $("channelSelect").disabled = value;
   $("checkButton").disabled = value;
   $("downloadButton").disabled = value || !state.release;
 }
@@ -47,7 +51,7 @@ async function checkRelease() {
   setBusy(true); state.controller = new AbortController(); setCancelable(true);
   resetRelease(); $("progress").classList.add("hidden"); status(t("Запрос к официальному Global API…"));
   try {
-    const client = new ReleaseClient(state.deviceId);
+    const client = new ReleaseClient(state.deviceId, state.channelId);
     const release = await client.check(state.controller.signal);
     if (!release) { status(t("Официальный API не сообщил о доступной прошивке."), "warn"); return; }
     state.release = release;
@@ -60,7 +64,7 @@ async function checkRelease() {
     $("changelog").textContent = release.changelog || t("Описание обновления отсутствует.");
     $("downloadButton").disabled = false;
     $("corsFallback").classList.add("hidden");
-    status(t("Получены данные официальной прошивки {device} Licorice EN. Можно загружать BIN.").replace("{device}", DEVICES[state.deviceId].name));
+    status(t("Получены данные официальной прошивки {device} {channel}. Можно загружать BIN.").replace("{device}", DEVICES[state.deviceId].name).replace("{channel}", CHANNELS[state.channelId].name));
   } catch (error) {
     const message = error?.name === "AbortError" ? t("Проверка отменена.") : (error instanceof TypeError ? t("Браузер не получил ответ. Проверьте соединение и CORS-разрешения серверов XTEINK.") : (t(error?.message || "") || t("Не удалось получить информацию о прошивке.")));
     status(message, error?.name === "AbortError" ? "warn" : "error");
@@ -110,7 +114,7 @@ async function downloadFirmware() {
   let downloading = true;
   try {
     status(t("Загрузка зашифрованного XOTA…"));
-    const packageBytes = await new ReleaseClient(state.deviceId).download(state.release, controller.signal, (loaded, total) => {
+    const packageBytes = await new ReleaseClient(state.deviceId, state.channelId).download(state.release, controller.signal, (loaded, total) => {
       $("progress").value = total ? Math.min(100, loaded / total * 100) : 0;
       status(total ? t("Загрузка XOTA: ") + bytes(loaded) + " / " + bytes(total) : t("Загрузка XOTA: ") + bytes(loaded));
     });
@@ -167,6 +171,13 @@ async function verifyLocalXota(file) {
 }
 
 $("xotaFileInput").addEventListener("change", (event) => verifyLocalXota(event.target.files?.[0]));
+$("channelSelect").addEventListener("change", () => {
+  if (state.busy) return;
+  state.channelId = $("channelSelect").value;
+  try { localStorage.setItem("licorice-channel", state.channelId); } catch {}
+  resetRelease();
+  status(t("Канал изменён. Проверьте обновления заново."));
+});
 $("deviceSelect").addEventListener("change", () => {
   if (state.busy) return;
   state.deviceId = $("deviceSelect").value;
