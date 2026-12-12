@@ -1,7 +1,7 @@
 import { ReleaseClient, extractAndVerify } from "./firmware.js";
 
 const $ = (id) => document.getElementById(id);
-const state = { release: null, busy: false, controller: null };
+const state = { release: null, busy: false, controller: null, timer: null };
 
 function status(message, kind = "") {
   $("status").textContent = message;
@@ -17,6 +17,7 @@ function resetRelease() {
   for (const id of ["version", "packageSize", "imageSize", "uploaded", "sha"]) $(id).textContent = "—";
   $("changelog").textContent = "Нет актуальной информации.";
 }
+function stopProgressTimer() { if (state.timer) { clearInterval(state.timer); state.timer = null; } }
 function setBusy(value) {
   state.busy = value;
   $("checkButton").disabled = value;
