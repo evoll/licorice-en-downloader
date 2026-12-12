@@ -27,7 +27,7 @@ CDN может не разрешать браузеру читать ресур�
 
 ## Необязательный CORS bridge
 
-В папке [proxy](../proxy/README.md) находится отдельный сервис на базе MIT-пакета `kurrx/cors-proxy`. Он не является частью GitHub Pages; его нужно развернуть отдельно и подключить через `globalThis.LICORICE_PROXY_BASE_URL` перед загрузкой `firmware.js`.
+В папке [proxy](../proxy/README.md) находится отдельный сервис на базе MIT-пакета `kurrx/cors-proxy`. Он не является частью GitHub Pages; его нужно развернуть отдельно и подключить через `globalThis.LICORICE_PROXY_BASE_URL` до загрузки `app.js`. Endpoint должен быть HTTPS; bridge требует непустой allowlist точных HTTPS-origin в `PAGE_ORIGINS`.
 
 Bridge ограничивает методы GET, фиксированный набор моделей и параметров API, официальные хосты CDN, HTTPS redirects и размер XOTA. Это не универсальный открытый прокси. До публикации Pages с настроенным прокси должен быть проведён тест развёрнутого сервиса, включая его ограничения и логирование.
 
