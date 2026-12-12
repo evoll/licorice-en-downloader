@@ -81,8 +81,9 @@ function isValidApiQuery(query) {
     keys.every((key) => ["device_type", "ota_type", "lng", "device_id", "current_version"].includes(key));
 }
 function isValidXotaTarget(target) {
-  return FILE_HOSTS.has(target.hostname) &&
-    /^\/firmware\/encrypted\/(ESP32S3_X4_TL_Licorice|ESP32S3_X4_CLA_Licorice|ESP32S3_X4_TL_SSD1677|ESP32S3_X4_CLA_SSD1677)\/.+\/ota_type_[01]\/[^/]+\.xota$/.test(target.pathname);
+  if (!FILE_HOSTS.has(target.hostname)) return false;
+  const match = target.pathname.match(/^\\/firmware\\/encrypted\\/(ESP32S3_X4_TL_Licorice|ESP32S3_X4_CLA_Licorice|ESP32S3_X4_TL_SSD1677|ESP32S3_X4_CLA_SSD1677)\\/.+\\/ota_type_([01])\\/[^/]+\\.xota$/);
+  return Boolean(match && MODEL_OTA_TYPES.get(match[1]) === match[2]);
 }
 function targetKind(target) {
   if (target?.protocol !== "https:") return null;
