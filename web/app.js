@@ -57,8 +57,10 @@ async function downloadFirmware() {
       $("progress").value = total ? Math.min(100, loaded / total * 100) : 0;
       status(total ? `Загрузка XOTA: ${bytes(loaded)} / ${bytes(total)}` : `Загрузка XOTA: ${bytes(loaded)}`);
     });
-    status("Расшифровка, извлечение и проверка ESP32-S3 BIN…");\n    stageHint = scheduleStageHint();
-    const verified = await extractAndVerify(packageBytes, state.release, state.controller.signal);\n    if (stageHint) { clearTimeout(stageHint); stageHint = null; }
+    status("Расшифровка, извлечение и проверка ESP32-S3 BIN…");
+    stageHint = scheduleStageHint();
+    const verified = await extractAndVerify(packageBytes, state.release, state.controller.signal);
+    if (stageHint) { clearTimeout(stageHint); stageHint = null; }
     const blob = new Blob([verified.image], { type: "application/octet-stream" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
@@ -68,7 +70,8 @@ async function downloadFirmware() {
     $("fileInfo").textContent = `Сохранено в загрузки браузера. SHA-256: ${verified.info.plainSha256}`;
     status("BIN успешно проверен и передан браузеру для сохранения.");
   } catch (error) {
-    status(error?.message || "Не удалось загрузить и проверить прошивку.", "error");
+    if (stageHint) clearTimeout(stageHint);
+    state.controller = null; setCancelable(false); setBusy(false);
   } finally {
     if (stageHint) clearTimeout(stageHint);\n    state.controller = null; setCancelable(false); setBusy(false);
   }
