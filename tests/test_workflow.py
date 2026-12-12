@@ -13,7 +13,7 @@ from urllib.error import URLError
 
 from cryptography.hazmat.primitives.ciphers import Cipher, algorithms, modes
 
-from licorice.core import AppError, Cancelled, Release, X4_PRO, X4_CLASSIC, validate_url
+from licorice.core import AppError, Cancelled, Release, X4_PRO, X4_CLASSIC, CHANNELS, DEFAULT_CHANNEL, validate_url
 from licorice.firmware import derive_key, extract_xota, verify_esp_image
 from licorice.network import Client, ValidatedRedirect
 from licorice.service import SaveOptions, acquire
@@ -94,6 +94,39 @@ class ManifestTests(unittest.TestCase):
         release = Release.parse(payload, X4_CLASSIC)
         self.assertEqual(release.device, X4_CLASSIC)
         self.assertEqual(release.stem, "XT_Licorice_26111201_X4Classic_EN")
+
+    def test_xtos_global_channel_uses_ota_type_zero_and_its_own_key(self):
+        payload, _, image, _ = sample()
+        data = payload["data"]
+        data["download_url"] = data["download_url"].replace("ota_type_1", "ota_type_0")
+        data["ota_type"] = 0
+        release = Release.parse(payload, X4_PRO, CHANNELS["xtos"])
+        self.assertEqual(release.ota_type, 0)
+        self.assertEqual(release.channel.id, "xtos")
+        self.assertEqual(release.stem, "XT_XTOS_26111201_X4Pro_EN")
+        meta = bytearray(182)
+        struct.pack_into("<I", meta, 0, len(image))
+        meta[4:36] = bytes.fromhex(release.sha256)
+        meta[36] = 0
+        meta[38:46] = b"26111202"
+        meta[70:83] = b"ESP32S3_X4_TL"
+        meta[94:101] = b"SSD1677"
+        iv = bytes(range(16))
+        enc = Cipher(algorithms.AES(derive_key(0)), modes.CTR(iv)).encryptor()
+        package = b"XOTA" + iv + enc.update(bytes(meta) + image) + enc.finalize()
+        extracted, info = extract_xota(package, release)
+        self.assertEqual(extracted, image)
+        self.assertEqual(info["plain_sha256"], release.sha256)
+
+    def test_channel_defaults_to_licorice_and_rejects_cross_channel_manifest(self):
+        self.assertEqual(DEFAULT_CHANNEL, "licorice")
+        payload, _, _, _ = sample()
+        with self.assertRaises(AppError):
+            Release.parse(payload, X4_PRO, CHANNELS["xtos"])
+        payload["data"]["download_url"] = payload["data"]["download_url"].replace("ota_type_1", "ota_type_0")
+        payload["data"]["ota_type"] = 0
+        release = Release.parse(payload, X4_PRO, CHANNELS["xtos"])
+        self.assertEqual(release.channel, CHANNELS["xtos"])
 
     def test_rejects_wrong_distribution_and_model(self):
         for original, replacement in [("ota_type_1", "ota_type_0"),
