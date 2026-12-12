@@ -71,7 +71,7 @@ async function checkRelease() {
   } finally { state.controller = null; setCancelable(false); setBusy(false); }
 }
 
-async function saveVerifiedImage(image, filename, pickerPromise = null) {
+async function saveVerifiedImage(image, filename) {
   $("verifiedDownload").classList.add("hidden");
   if (!(image instanceof Uint8Array) || image.byteLength === 0) {
     throw new Error("Проверенный BIN пуст или имеет неподдерживаемый формат.");
@@ -79,48 +79,44 @@ async function saveVerifiedImage(image, filename, pickerPromise = null) {
   if (state.release && image.byteLength !== state.release.plainSize) {
     throw new Error("Размер проверенного BIN не совпадает с ожидаемым размером.");
   }
-  if (pickerPromise) {
-    const handle = await pickerPromise;
-    const writable = await handle.createWritable();
-    // Write a standalone ArrayBuffer: some browser implementations mishandle
-    // a typed-array view when it is passed directly as a Blob/FileSystem part.
-    const bytes = image.buffer.slice(image.byteOffset, image.byteOffset + image.byteLength);
-    await writable.write(bytes);
-    await writable.close();
-    return "picker";
-  }
-  if (state.verifiedUrl) URL.revokeObjectURL(state.verifiedUrl);
-  // Copy the exact view range into an independent ArrayBuffer. This avoids
-  // zero-byte downloads in browsers that incorrectly serialize typed-array
-  // BlobParts, and excludes any bytes outside a subarray's view.
-  const bytes = image.buffer.slice(image.byteOffset, image.byteOffset + image.byteLength);
-  const blob = new Blob([bytes], { type: "application/octet-stream" });
+
+  // Always make a fresh, tightly-sized byte copy. Do not pass a view backed by
+  // the decrypted XOTA buffer to Blob or the File System Access API.
+  const copy = new Uint8Array(image.byteLength);
+  copy.set(image);
+  const blob = new Blob([copy], { type: "application/octet-stream" });
   if (blob.size !== image.byteLength) {
-    throw new Error("Не удалось подготовить BIN для сохранения: размер Blob не совпадает.");
+    throw new Error(`Ошибка подготовки BIN: Blob содержит ${blob.size} байт вместо ${image.byteLength}.`);
   }
+
+  // Read the Blob back before exposing it as a download. This catches browser
+  // serialization failures instead of silently offering an empty/corrupt file.
+  const roundTrip = new Uint8Array(await blob.arrayBuffer());
+  if (roundTrip.byteLength !== image.byteLength) {
+    throw new Error("Браузер сформировал BIN неправильного размера.");
+  }
+  const [sourceHash, blobHash] = await Promise.all([
+    crypto.subtle.digest("SHA-256", copy),
+    crypto.subtle.digest("SHA-256", roundTrip)
+  ]);
+  const toHex = (value) => [...new Uint8Array(value)].map((byte) => byte.toString(16).padStart(2, "0")).join("");
+  if (toHex(sourceHash) !== toHex(blobHash)) {
+    throw new Error("Контрольная сумма подготовленного файла не совпадает с проверенным BIN.");
+  }
+
+  if (state.verifiedUrl) URL.revokeObjectURL(state.verifiedUrl);
   state.verifiedUrl = URL.createObjectURL(blob);
   const link = $("verifiedDownloadLink");
   link.href = state.verifiedUrl;
   link.download = filename;
   link.setAttribute("type", "application/octet-stream");
+  link.textContent = t("Сохранить проверенный BIN") + ` (${bytes(blob.size)})`;
   $("verifiedDownload").classList.remove("hidden");
-  return "manual";
+  return { mode: "manual", size: blob.size, sha256: toHex(blobHash) };
 }
 
 async function downloadFirmware() {
   if (!state.release || state.busy) return;
-  // Open the native Save File Picker during the original click activation.
-  let pickerPromise = null;
-  if (typeof window.showSaveFilePicker === "function") {
-    try {
-      pickerPromise = window.showSaveFilePicker({
-        suggestedName: `${state.release.stem}.bin`,
-        types: [{ description: "ESP32 firmware image", accept: { "application/octet-stream": [".bin"] } }]
-      });
-    } catch (error) {
-      if (error?.name === "AbortError") return;
-    }
-  }
   setBusy(true);
   state.controller = new AbortController();
   setCancelable(true);
@@ -141,9 +137,9 @@ async function downloadFirmware() {
     stageHint = scheduleStageHint();
     const verified = await extractAndVerify(packageBytes, state.release, controller.signal);
     if (stageHint) { clearTimeout(stageHint); stageHint = null; }
-    const saveMode = await saveVerifiedImage(verified.image, `${state.release.stem}.bin`, pickerPromise);
+    const saved = const saved = await saveVerifiedImage(verified.image, `${state.release.stem}.bin`);
     $("fileInfo").textContent = t("SHA-256 BIN: ") + verified.info.plainSha256;
-    status(saveMode === "picker" ? t("BIN успешно проверен и сохранён.") : t("BIN проверен. Нажмите отдельную ссылку «Сохранить проверенный BIN»."));
+    status(t("BIN проверен и подготовлен к сохранению: ") + bytes(saved.size) + ". Нажмите ссылку ниже.");
   } catch (error) {
     if (downloading && error instanceof TypeError && error?.name !== "AbortError") {
       $("progress").classList.add("hidden");
@@ -176,7 +172,7 @@ async function verifyLocalXota(file) {
     await saveVerifiedImage(verified.image, `${state.release.stem}.bin`);
     $("fileInfo").textContent = t("BIN проверен. SHA-256: ") + verified.info.plainSha256;
     $("corsFallback").classList.add("hidden");
-    status(t("BIN проверен. Нажмите отдельную ссылку «Сохранить проверенный BIN»."));
+    status(t("BIN проверен и подготовлен к сохранению: ") + bytes(saved.size) + ". Нажмите ссылку ниже.");
   } catch (error) {
     const message = error?.name === "AbortError" ? t("Операция отменена.") : (t(error?.message || "") || t("Не удалось загрузить и проверить прошивку."));
     status(message, error?.name === "AbortError" ? "warn" : "error");
