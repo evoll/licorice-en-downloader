@@ -36,7 +36,7 @@ The portable app UI is available in Japanese, English and Russian, following the
 
 ## Features
 
-- Selects XTEINK X4 Pro or X4 Classic, then checks the matching Licorice EN release info.
+- Selects XTEINK X4 Pro or X4 Classic and one of two Global firmware channels: Licorice EN (default) or XT/XTOS.
 - Decrypts and extracts the XOTA, and verifies size, SHA-256, target identifiers and the ESP image.
 - Saves the BIN only after verification succeeds, asks before overwriting files with the same name, and supports cancelling.
 - Optionally also saves the original XOTA and an info JSON.
