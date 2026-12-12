@@ -16,7 +16,7 @@ import webbrowser
 
 from . import APP_NAME, __version__
 from . import i18n
-from .core import AppError, Cancelled, DEVICES, CHANNELS, DEFAULT_CHANNEL
+from .core import AppError, Cancelled, DEVICES, CHANNELS, DEFAULT_CHANNEL, CHANNELS, DEFAULT_CHANNEL
 from .i18n import tr
 from .network import Client
 from .service import SaveOptions, acquire, output_paths
@@ -144,7 +144,7 @@ class Application:
         self.channel_labels = {key: tr(channel.name) for key, channel in CHANNELS.items()}
         channel_row = ttk.Frame(card, style="Card.TFrame")
         channel_row.pack(fill="x", pady=(6, 2))
-        ttk.Label(channel_row, text=tr("Канал прошивки"), style="Muted.TLabel").pack(side="left")
+        ttk.Label(channel_row, text=tr("ファームウェアチャンネル"), style="Muted.TLabel").pack(side="left")
         self.channel_var = tk.StringVar(value=self.channel_labels.get(self.settings.channel_id, self.channel_labels[DEFAULT_CHANNEL]))
         self.channel_box = ttk.Combobox(channel_row, textvariable=self.channel_var,
             values=list(self.channel_labels.values()), state="readonly", width=24)
@@ -296,7 +296,7 @@ class Application:
         self._set_changelog(tr("配布情報の取得後に表示します。"))
         self.download_button.configure(state="disabled")
         self.open_button.configure(state="disabled")
-        self.status_var.set(tr("Канал изменён. Проверьте обновления заново."))
+        self.status_var.set(tr("配布チャンネルを変更しました。ファームウェアを再確認してください。"))
         self._persist()
 
     def check(self):
@@ -372,7 +372,7 @@ class Application:
                         self.release = result
                         if result:
                             self.version_var.set(result.version)
-                            self.release_var.set(tr("{device} ／ EN版　転送サイズ：{size:,} バイト", device=result.device.name, size=result.size))
+                            self.release_var.set(tr("{device} ／ {channel}　転送サイズ：{size:,} バイト", device=result.device.name, channel=result.channel.name, size=result.size))
                             self.time_var.set(tr("確認：{checked}　配布日時（配布元表記）：{uploaded}",
                                checked=self._local_time(result.checked), uploaded=result.uploaded or tr("不明")))
                             self.filename_var.set(tr("保存するファイル：{name}", name=result.stem + ".bin"))
@@ -401,7 +401,7 @@ class Application:
                 elif kind == "idle":
                     self.busy = False
                     self.cancel_button.configure(state="disabled")
-                    for button in (self.check_button, self.choose_button, self.settings_button, self.device_box):
+                    for button in (self.check_button, self.choose_button, self.settings_button, self.device_box, self.channel_box):
                         button.configure(state="normal")
                     self.download_button.configure(state="normal" if self.release else "disabled")
         except queue.Empty:
