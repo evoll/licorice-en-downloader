@@ -106,5 +106,7 @@ class Client:
         return Release.parse(payload, device)
 
     def download(self, release: Release, cancel, progress) -> bytes:
-        return self._read(release.url, urlsplit(release.url).hostname, release.size,
-                          cancel, progress, expected=release.size)
+        host = urlsplit(release.url).hostname
+        if host not in release.device.file_hosts:
+            raise AppError("source", tr("対応する公式HTTPS配布先ではありません。配布情報を再確認してください。"))
+        return self._read(release.url, host, release.size, cancel, progress, expected=release.size)
