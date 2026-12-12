@@ -142,3 +142,15 @@ test("rejects unknown hosts, wrong file extensions and unsupported methods", asy
   });
   assert.equal(post.status, 405);
 });
+
+test("rejects model and OTA channel mismatches", async () => {
+  const wrongApiChannel = await fetch(`${base}${apiTarget("ESP32S3_X4_TL_Licorice", 0)}`, {
+    method: "OPTIONS", headers: { Origin: origin, "Access-Control-Request-Method": "GET" }
+  });
+  assert.equal(wrongApiChannel.status, 404);
+
+  const wrongFileChannel = await fetch(`${base}/https://overseas-cdn-file.xteink.com/firmware/encrypted/ESP32S3_X4_TL_Licorice/release/ota_type_0/file.xota`, {
+    method: "OPTIONS", headers: { Origin: origin, "Access-Control-Request-Method": "GET" }
+  });
+  assert.equal(wrongFileChannel.status, 404);
+});
