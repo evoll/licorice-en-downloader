@@ -1,12 +1,12 @@
 # Web Edition
 
-Static GitHub Pages downloader for the XTEINK X4 Pro Licorice EN app image.
+Static GitHub Pages downloader for the XTEINK X4 Pro and X4 Classic Licorice EN app images.
 
 ## How it works
 
-1. Browser requests the current release manifest from the official XTEINK Global API.
+1. User selects X4 Pro or X4 Classic. The browser requests that device's release manifest from the official XTEINK Global API.
 2. Browser downloads the XOTA package from the host declared by the existing desktop implementation.
-3. The Web Crypto API decrypts XOTA locally and verifies metadata, target identifiers, the BIN SHA-256, ESP32-S3 image segments, XOR checksum and ESP image SHA-256.
+3. The Web Crypto API decrypts XOTA locally and verifies device-specific metadata, target identifiers, the BIN SHA-256, ESP32-S3 image segments, XOR checksum and ESP image SHA-256.
 4. Only after all checks pass does the page create a local browser download for the BIN.
 
 No XOTA or BIN is committed to this repository, uploaded to GitHub Pages, or sent to a project backend.
@@ -31,3 +31,4 @@ python -m http.server 8000
 ```
 
 Open `http://localhost:8000/web/`. Firmware fetch will still depend on the official hosts' CORS policy.
+\n## Device profiles\n\nThe X4 Classic profile uses identifiers extracted from the user-supplied 2026-11-24 firmware image. See [the profile evidence](../docs/x4-classic-profile.md). Its official API availability and a matching encrypted XOTA still need an end-to-end live test.\n
