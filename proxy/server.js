@@ -50,6 +50,11 @@ function reject(res, code, message, headers = {}) {
   return true;
 }
 function isApiRequest(req) {
+  // cors-proxy rewrites req.url to the upstream URL before redirect/response
+  // callbacks. Preserve the request class in proxyState during validation.
+  if (typeof req.proxyState?.isApiRequest === "boolean") {
+    return req.proxyState.isApiRequest;
+  }
   return parsedRequest(req)?.pathname === `/https://${API_HOST}/api/v1/check-update`;
 }
 function allowedTarget(req, res) {
@@ -68,6 +73,7 @@ function allowedTarget(req, res) {
           !["device_type", "ota_type", "lng", "device_id", "current_version"].includes(key))) {
       return reject(res, 400, "Unsupported update query");
     }
+    req.proxyState.isApiRequest = true;
     return false;
   }
   const fileMatch = parsed.pathname.match(
@@ -75,6 +81,7 @@ function allowedTarget(req, res) {
   );
   if (fileMatch) {
     if (req.method !== "GET") return reject(res, 405, "Method not allowed", { allow: "GET" });
+    req.proxyState.isApiRequest = false;
     return false;
   }
   return reject(res, 404, "Target is not an allowed XTEINK EN firmware resource");
@@ -87,19 +94,23 @@ const server = createServer({
   isEmptyOriginAllowed: false,
   handleInitialRequest: allowedTarget,
   checkRateLimit: rateLimit,
-  isAllowedToFollowRedirect: (req, res, proxyReq, proxyRes) => {
-    const location = proxyRes.headers.location;
-    if (!location) return false;
-    let next;
-    try { next = new URL(location, req.proxyState.location); } catch { return false; }
-    if (next.protocol !== "https:") return false;
-    return isApiRequest(req) ? next.hostname === API_HOST : FILE_HOSTS.has(next.hostname);
+  isAllowedToFollowRedirect: (req, res, proxyReq, proxyRes, next) => {
+    // cors-proxy resolves Location against the current URL and supplies the
+    // parsed destination as the fifth callback argument.
+    if (!next || next.protocol !== "https:") return false;
+    return isApiRequest(req)
+      ? next.hostname === API_HOST
+      : FILE_HOSTS.has(next.hostname);
   },
   handleResponse: (req, res, proxyReq, proxyRes) => {
-    const allowed = isApiRequest(req) ? new Set([API_HOST]) : FILE_HOSTS;
-    if (!allowed.has(req.proxyState.location?.hostname)) return reject(res, 502, "Upstream redirect escaped the allowlist");
+    const apiRequest = isApiRequest(req);
+    const allowed = apiRequest ? new Set([API_HOST]) : FILE_HOSTS;
+    // proxyState.location tracks the actual upstream URL after allowed redirects.
+    if (!allowed.has(req.proxyState.location?.hostname)) {
+      return reject(res, 502, "Upstream redirect escaped the allowlist");
+    }
     const lengthHeader = proxyRes.headers["content-length"];
-    if (!isApiRequest(req) && lengthHeader !== undefined) {
+    if (!apiRequest && lengthHeader !== undefined) {
       const length = Number(lengthHeader);
       if (!Number.isSafeInteger(length) || length < 0 || length > MAX_FIRMWARE_BYTES) {
         return reject(res, 413, "Firmware package exceeds size limit");
