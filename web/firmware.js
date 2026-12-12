@@ -83,6 +83,7 @@ export class ReleaseClient {
     if (length && Number(length) !== release.size) fail("Размер HTTP-ответа не совпадает с API.");
     if (!response.body) {
       const buffer = new Uint8Array(await response.arrayBuffer());
+      checkAbort(signal);
       if (buffer.length !== release.size) fail("Размер загруженного XOTA не совпадает с API.");
       progress(buffer.length, release.size); return buffer;
     }
@@ -99,7 +100,7 @@ export class ReleaseClient {
     }
     if (total !== release.size) fail("Загруженный XOTA неполный.");
     const result = new Uint8Array(total); let offset = 0;
-    for (const chunk of chunks) { result.set(chunk, offset); offset += chunk.length; }
+    for (const chunk of chunks) { checkAbort(signal); result.set(chunk, offset); offset += chunk.length; }
     return result;
   }
 }
