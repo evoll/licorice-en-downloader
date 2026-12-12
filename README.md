@@ -111,7 +111,7 @@ A browser edition is available from the GitHub Pages site after the Pages workfl
 - No firmware is stored in this repository or uploaded to GitHub Pages.
 - This is a downloader, not a device flasher: it does not connect to USB/serial and does not write to device flash.
 - Direct access is attempted first. If the file CDN blocks JavaScript access through CORS, use the built-in direct-XOTA/manual local-decryption fallback.
-- An optional restricted CORS bridge can be deployed separately from GitHub Pages; see [proxy/README.md](proxy/README.md). It is not hosted automatically and should never be exposed as a general public proxy.
+- The published Web Edition routes API and XOTA requests through the project's restricted CORS bridge at `https://crs-proxy.awg-home.ru`; the endpoint is configured in `web/index.html`. The bridge is operated separately from GitHub Pages and must never be exposed as a general public proxy. See [proxy/README.md](proxy/README.md).
 - X4 Classic uses the panel-qualified API model `ESP32S3_X4_CLA_SSD1677`; decrypted XOTA metadata uses bare device type `ESP32S3_X4_CLA` and panel `SSD1677`. See the Russian [profile notes](docs/x4-classic-profile.md).
 
 The Web Edition uses the Web Crypto API (HTTPS/secure context) and a modern browser. See `web/README.md` for implementation details.
