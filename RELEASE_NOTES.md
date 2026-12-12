@@ -14,19 +14,15 @@ These notes describe the upstream v0.2.1 desktop baseline before this fork added
 
 The English UI from v0.2.0 is unchanged.
 
-### Download and run
+### Current fork distribution
 
-1. Download `LicoriceENDownloader-v0.2.1-windows-x64-dev.zip`.
-2. Extract the whole ZIP and run `LicoriceENDownloader.exe`.
-3. Check the release info and destination, then click **Download BIN**.
+The upstream v0.2.1 ZIP is not a substitute for this fork: it does not contain X4 Classic support or the channel-specific API selection. Do not use the upstream binary when you need those features. Build the current source using the [repository README](README.md). Check this fork's [Releases](https://github.com/evoll/licorice-en-downloader/releases) for a future fork-specific portable ZIP.
 
-No Python needed. Windows x64. Settings are stored next to the EXE. To update, you can copy `settings.json` from your old folder into the new one.
-
-- [Manual (English)](https://miya-bee.github.io/licorice-en-downloader/en/)
+- [Manual (English)](https://evoll.github.io/licorice-en-downloader/manual/en/)
 - [Rescue OS (release article, in Japanese)](https://note.com/ample_zephyr2723/n/necd67d1bccb3)
-- [Bugs and requests](https://github.com/miya-bee/licorice-en-downloader/issues)
+- [Bugs and requests](https://github.com/evoll/licorice-en-downloader/issues)
 
-A `.sha256` file with the same name as the ZIP is attached. No firmware, device backups or personal settings are included.
+No firmware, device backups or personal settings are included in source or release archives.
 
 ### Status and limits
 
@@ -46,19 +42,15 @@ A `.sha256` file with the same name as the ZIP is attached. No firmware, device 
 
 v0.2.0の英語表示はそのままです。
 
-### ダウンロードと起動
+### 現在のフォークの配布
 
-1. `LicoriceENDownloader-v0.2.1-windows-x64-dev.zip` をダウンロードします。
-2. ZIPをすべて展開し、`LicoriceENDownloader.exe` を起動します。
-3. 配布情報と保存先を確認し、「BINをダウンロード」を押します。
+上流v0.2.1のZIPには、本フォークのX4 Classic対応とチャンネル別API選択が含まれないため代用しないでください。現在のソースからのビルド手順は[README](README.ja.md)を確認してください。専用ポータブルZIPの公開後は、本リポジトリの[Releases](https://github.com/evoll/licorice-en-downloader/releases)から取得できます。
 
-Pythonの導入は不要です。Windows x64向けです。設定はEXEと同じフォルダに保存します。旧版の `settings.json` を新しいフォルダへコピーすると、設定を引き継げます。
-
-- [操作マニュアル](https://miya-bee.github.io/licorice-en-downloader/)
+- [操作マニュアル](https://evoll.github.io/licorice-en-downloader/manual/)
 - [Rescue OSの入手先](https://note.com/ample_zephyr2723/n/necd67d1bccb3)
-- [不具合・要望](https://github.com/miya-bee/licorice-en-downloader/issues)
+- [不具合・要望](https://github.com/evoll/licorice-en-downloader/issues)
 
-ZIPと同名の `.sha256` を添付しています。FW本体・端末バックアップ・個人設定は同梱していません。
+FW本体・端末バックアップ・個人設定はソースや配布アーカイブに同梱しません。
 
 ### 確認済み・制約
 
