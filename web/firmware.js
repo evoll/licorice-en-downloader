@@ -141,7 +141,8 @@ export async function extractAndVerify(packageBytes, release, signal) {
   checkAbort(signal);
   if (!(packageBytes instanceof Uint8Array) || packageBytes.length !== release.size ||
       new TextDecoder().decode(packageBytes.subarray(0, 4)) !== "XOTA") fail("Размер или заголовок XOTA некорректен.");
-  const decoded = await aesCtrDecrypt(packageBytes.subarray(20), packageBytes.subarray(4, 20), OTA_TYPE);\n  checkAbort(signal);
+  const decoded = await aesCtrDecrypt(packageBytes.subarray(20), packageBytes.subarray(4, 20), OTA_TYPE);
+  checkAbort(signal);
   const meta = decoded.subarray(0, 182), image = decoded.subarray(182);
   const view = new DataView(meta.buffer, meta.byteOffset, meta.byteLength);
   if (u32(view, 0) !== release.plainSize || meta[36] !== OTA_TYPE || meta[37] !== 0 ||
