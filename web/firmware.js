@@ -24,9 +24,12 @@ function asciiCString(bytes, label) {
 }
 function exactUrl(url, host) {
   let parsed;
-  try { parsed = new URL(url); } catch { fail("Некорректный URL прошивки."); }
+  try { parsed = new URL(url); } catch { fail("API вернул некорректный URL прошивки (ожидался HTTPS-адрес официального сервера)."); }
   if (parsed.protocol !== "https:" || parsed.hostname !== host || (parsed.port && parsed.port !== "443") ||
-      parsed.username || parsed.password || parsed.hash) fail("Источник не соответствует официальному HTTPS-хосту.");
+      parsed.username || parsed.password || parsed.hash) {
+    // Expose only scheme and host, never signed URLs or query parameters.
+    fail(`Адрес источника не прошёл проверку безопасности: получен ${parsed.protocol}//${parsed.host}; ожидался https://${host}. Ссылка API изменилась или ведёт на неподтверждённый сервер.`);
+  }
   return parsed;
 }
 async function digest(data, signal) {
