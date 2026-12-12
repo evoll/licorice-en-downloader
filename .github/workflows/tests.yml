@@ -44,7 +44,7 @@ jobs:
           PYTHONUTF8: '1'
         run: python tools/build.py
       - name: Upload Windows portable package
-        uses: actions/upload-artifact@5f327015a708106f6f1b7c9a633901af30fe80cb # v5
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: LicoriceENDownloader-windows-x64-dev
           path: |
