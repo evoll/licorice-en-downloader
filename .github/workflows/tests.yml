@@ -25,6 +25,18 @@ jobs:
           const html = await page.text();
           const assets = [...html.matchAll(/<script[^>]+src=["']([^"']+)["']/gi)].map(m => new URL(m[1], origin).href);
           console.log("SCRIPT_ASSETS", JSON.stringify(assets));
+          for (const asset of [origin + "/assets/FirmwareFlashView-1KNddJly.js", origin + "/config.js"]) {
+            const response = await fetch(asset);
+            console.log("FIRMWARE_MODULE_STATUS", asset, response.status);
+            if (!response.ok) continue;
+            const source = await response.text();
+            for (const term of ["packageVariant", "package_variant", "currentVersion", "current_version", "Licorice", "20261212", "firmware", "fullFlash", "full-flash", "downloadUrl", "download_url", "api/"]) {
+              let at = -1, count = 0;
+              while ((at = source.toLowerCase().indexOf(term.toLowerCase(), at + 1)) >= 0 && count++ < 10) {
+                console.log("FIRMWARE_MODULE_CONTEXT", asset, term, source.slice(Math.max(0, at - 900), Math.min(source.length, at + 1800)));
+              }
+            }
+          }
           const visited = new Set();
           const queue = [...assets];
           while (queue.length && visited.size < 80) {
