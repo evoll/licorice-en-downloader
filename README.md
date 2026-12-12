@@ -22,7 +22,7 @@ There is currently no portable ZIP release for this fork. GitHub's “Code → D
 ## Usage
 
 A portable ZIP for this fork is not published yet. To use the current code, follow the Development and Building instructions below; after a fork-specific ZIP is published, extract it and run `LicoriceENDownloader.exe`.
-5. Read the [manual](https://evoll.github.io/licorice-en-downloader/manual/en/) for installation notes and what to check.
+See the [manual](https://evoll.github.io/licorice-en-downloader/manual/en/) for installation notes and what to check.
 
 ![Main window with English UI](docs/images/main-en.jpg)
 
@@ -107,7 +107,7 @@ When reporting a bug, please use **Details & report info** in the app. Don't pos
 A browser edition is available from the GitHub Pages site after the Pages workflow is enabled:
 
 - **Web firmware downloader:** https://evoll.github.io/licorice-en-downloader/
-- The browser requests the official Global update API, downloads the XOTA directly, decrypts it locally, verifies the selected X4 Pro or X4 Classic Licorice EN image and offers the verified BIN as a browser download.
+- The browser requests the official Global update API, downloads the XOTA directly, decrypts it locally, verifies the selected X4 Pro or X4 Classic image for the chosen Global channel and offers the verified BIN as a browser download.
 - No firmware is stored in this repository or uploaded to GitHub Pages.
 - This is a downloader, not a device flasher: it does not connect to USB/serial and does not write to device flash.
 - Direct access is attempted first. If the file CDN blocks JavaScript access through CORS, use the built-in direct-XOTA/manual local-decryption fallback.
