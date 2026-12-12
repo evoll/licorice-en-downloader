@@ -47,33 +47,43 @@ async function checkRelease() {
 }
 async function downloadFirmware() {
   if (!state.release || state.busy) return;
-  setBusy(true); state.controller = new AbortController();
-
-  $("progress").classList.remove("hidden"); $("progress").value = 0; $("fileInfo").textContent = "";
+  setBusy(true);
+  state.controller = new AbortController();
+  const controller = state.controller;
+  $("progress").classList.remove("hidden");
+  $("progress").value = 0;
+  $("fileInfo").textContent = "";
   let stageHint = null;
   try {
     status("Загрузка зашифрованного XOTA…");
-    const packageBytes = await new ReleaseClient().download(state.release, state.controller.signal, (loaded, total) => {
+    const packageBytes = await new ReleaseClient().download(state.release, controller.signal, (loaded, total) => {
       $("progress").value = total ? Math.min(100, loaded / total * 100) : 0;
       status(total ? `Загрузка XOTA: ${bytes(loaded)} / ${bytes(total)}` : `Загрузка XOTA: ${bytes(loaded)}`);
     });
     status("Расшифровка, извлечение и проверка ESP32-S3 BIN…");
     stageHint = scheduleStageHint();
-    const verified = await extractAndVerify(packageBytes, state.release, state.controller.signal);
+    const verified = await extractAndVerify(packageBytes, state.release, controller.signal);
     if (stageHint) { clearTimeout(stageHint); stageHint = null; }
     const blob = new Blob([verified.image], { type: "application/octet-stream" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
-    a.href = url; a.download = `XT_Licorice_${state.release.version}_X4Pro_EN.bin`;
-    document.body.append(a); a.click(); a.remove();
+    a.href = url;
+    a.download = `XT_Licorice_${state.release.version}_X4Pro_EN.bin`;
+    document.body.append(a);
+    a.click();
+    a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 30_000);
     $("fileInfo").textContent = `Сохранено в загрузки браузера. SHA-256: ${verified.info.plainSha256}`;
     status("BIN успешно проверен и передан браузеру для сохранения.");
   } catch (error) {
-  } catch (error) {
-    status(error?.name === "AbortError" ? "Операция отменена." : (error?.message || "Не удалось загрузить и проверить прошивку."), error?.name === "AbortError" ? "warn" : "error");
+    status(error?.name === "AbortError" ? "Операция отменена." : (error?.message || "Не удалось загрузить и проверить прошивку."),
+      error?.name === "AbortError" ? "warn" : "error");
+  } finally {
     if (stageHint) clearTimeout(stageHint);
-    state.controller = null; setCancelable(false); setBusy(false);
+    if (state.controller === controller) state.controller = null;
+    setCancelable(false);
+    setBusy(false);
+  }
 }
 $("checkButton").addEventListener("click", checkRelease);
 $("cancelButton").addEventListener("click", () => { if (state.controller) { state.controller.abort(); status("Отмена запрошена…", "warn"); } });
