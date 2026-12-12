@@ -106,5 +106,5 @@ class Client:
         return Release.parse(payload, device)
 
     def download(self, release: Release, cancel, progress) -> bytes:
-        return self._read(release.url, release.device.file_host, release.size,
+        return self._read(release.url, urlsplit(release.url).hostname, release.size,
                           cancel, progress, expected=release.size)
