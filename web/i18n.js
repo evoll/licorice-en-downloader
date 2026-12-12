@@ -90,7 +90,7 @@ const dictionaries = {
     "Скачать исходный XOTA с официального сервера XTEINK":"Download original XOTA from the official XTEINK server",
     "Выбрать скачанный файл XOTA:":"Select the downloaded XOTA file:",
     "XOTA не отправляется на GitHub Pages или другие серверы. Сохраняйте файл только с официального домена XTEINK.":"The XOTA is not uploaded to GitHub Pages or any other server. Only download it from the official XTEINK domain.",
-    "Браузер не может прочитать файл с CDN из-за CORS. Используйте резервный способ ниже: скачайте XOTA по прямой ссылке и выберите этот файл для локальной проверки.":"The browser cannot read the CDN file because of CORS. Use the fallback below: download the XOTA directly, then select that file for local verification.",
+    "Браузер не смог прочитать ответ CDN (возможна блокировка CORS или перенаправления). Используйте резервный способ ниже: скачайте XOTA по прямой ссылке и выберите этот файл для локальной проверки.":"The browser could not read the CDN response (CORS or a redirect restriction may be involved). Use the fallback below: download the XOTA directly, then select that file for local verification.",
     "Проверка выбранного XOTA и локальная расшифровка…":"Verifying the selected XOTA and decrypting it locally…"
 
   },
@@ -140,7 +140,7 @@ const dictionaries = {
     "Скачать исходный XOTA с официального сервера XTEINK":"XTEINK公式サーバーから元のXOTAをダウンロード",
     "Выбрать скачанный файл XOTA:":"ダウンロードしたXOTAファイルを選択:",
     "XOTA не отправляется на GitHub Pages или другие серверы. Сохраняйте файл только с официального домена XTEINK.":"XOTAはGitHub Pagesや他のサーバーに送信されません。XTEINK公式ドメインからのみダウンロードしてください。",
-    "Браузер не может прочитать файл с CDN из-за CORS. Используйте резервный способ ниже: скачайте XOTA по прямой ссылке и выберите этот файл для локальной проверки.":"CORS制限によりブラウザーがCDNファイルを読み取れません。下の代替方法を使用してください。XOTAを直接ダウンロードし、そのファイルを選択してローカルで検証します。",
+    "Браузер не смог прочитать ответ CDN (возможна блокировка CORS или перенаправления). Используйте резервный способ ниже: скачайте XOTA по прямой ссылке и выберите этот файл для локальной проверки.":"ブラウザーがCDNの応答を読み取れませんでした（CORSまたはリダイレクト制限の可能性があります）。下の代替方法を使用してください。XOTAを直接ダウンロードし、そのファイルを選択してローカルで検証します。",
     "Проверка выбранного XOTA и локальная расшифровка…":"選択したXOTAを検証し、ローカルで復号しています…"
 
   }
