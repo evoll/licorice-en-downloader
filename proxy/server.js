@@ -82,7 +82,7 @@ function isValidApiQuery(query) {
 }
 function isValidXotaTarget(target) {
   if (!FILE_HOSTS.has(target.hostname)) return false;
-  const match = target.pathname.match(/^\\/firmware\\/encrypted\\/(ESP32S3_X4_TL_Licorice|ESP32S3_X4_CLA_Licorice|ESP32S3_X4_TL_SSD1677|ESP32S3_X4_CLA_SSD1677)\\/.+\\/ota_type_([01])\\/[^/]+\\.xota$/);
+  const match = target.pathname.match(/^\/firmware\/encrypted\/(ESP32S3_X4_TL_Licorice|ESP32S3_X4_CLA_Licorice|ESP32S3_X4_TL_SSD1677|ESP32S3_X4_CLA_SSD1677)\/[^/]+\/ota_type_([01])\/[^/]+\.xota$/);
   return Boolean(match && MODEL_OTA_TYPES.get(match[1]) === match[2]);
 }
 function targetKind(target) {
