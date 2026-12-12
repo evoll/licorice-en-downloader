@@ -63,12 +63,14 @@ async function downloadFirmware() {
   $("progress").value = 0;
   $("fileInfo").textContent = "";
   let stageHint = null;
+  let downloading = true;
   try {
     status(t("Загрузка зашифрованного XOTA…"));
     const packageBytes = await new ReleaseClient().download(state.release, controller.signal, (loaded, total) => {
       $("progress").value = total ? Math.min(100, loaded / total * 100) : 0;
       status(total ? t("Загрузка XOTA: ") + bytes(loaded) + " / " + bytes(total) : t("Загрузка XOTA: ") + bytes(loaded));
     });
+    downloading = false;
     status(t("Расшифровка, извлечение и проверка ESP32-S3 BIN…"));
     stageHint = scheduleStageHint();
     const verified = await extractAndVerify(packageBytes, state.release, controller.signal);
@@ -85,7 +87,7 @@ async function downloadFirmware() {
     $("fileInfo").textContent = t("Сохранено в загрузки браузера. SHA-256: ") + verified.info.plainSha256;
     status(t("BIN успешно проверен и передан браузеру для сохранения."));
   } catch (error) {
-    if (error instanceof TypeError && error?.name !== "AbortError") {
+    if (downloading && error instanceof TypeError && error?.name !== "AbortError") {
       $("corsFallback").classList.remove("hidden");
       status(t("Браузер не может прочитать файл с CDN из-за CORS. Используйте резервный способ ниже: скачайте XOTA по прямой ссылке и выберите этот файл для локальной проверки."), "warn");
     } else {
@@ -133,7 +135,8 @@ async function verifyLocalXota(file) {
     $("xotaFileInput").value = "";
   }
 }
-\n$("xotaFileInput").addEventListener("change", (event) => verifyLocalXota(event.target.files?.[0]));\n$("checkButton").addEventListener("click", checkRelease);
+
+$("xotaFileInput").addEventListener("change", (event) => verifyLocalXota(event.target.files?.[0]));\n$("checkButton").addEventListener("click", checkRelease);
 $("cancelButton").addEventListener("click", () => { if (state.controller) { state.controller.abort(); status(t("Отмена запрошена…"), "warn"); } });
 $("downloadButton").addEventListener("click", downloadFirmware);
 checkRelease();
