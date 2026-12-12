@@ -4,7 +4,7 @@
 
 XTEINK製電子書籍リーダー X4 ProまたはX4 Classic用ファームウェアを公式Global更新APIから取得し、Rescue OSで導入するアプリBINとして保存する、Windows用の非公式ツールです。Licorice EN (Global、初期設定) と XT/XTOS (Global) を選択できます。ソースコードはMITライセンスで公開します。
 
-**現在は開発版 v0.2.1です。** 公式配布物の取得・抽出・検証・保存は確認していますが、出力BINの実機導入・起動・言語選択は未検証です。
+**デスクトップアプリは上流の開発版 v0.2.1をベースに、このリポジトリでX4 ClassicとGlobalチャンネル選択機能を追加しています。** 公式配布物の取得・抽出・検証・保存は確認していますが、出力BINの実機導入・起動・言語選択は未検証です。
 
 ## Web版
 
@@ -13,10 +13,9 @@ XTEINK製電子書籍リーダー X4 ProまたはX4 Classic用ファームウェ
 
 ## ダウンロード
 
-- [開発版 v0.2.1（Windows x64ポータブルZIP）](https://github.com/miya-bee/licorice-en-downloader/releases/download/v0.2.1/LicoriceENDownloader-v0.2.1-windows-x64-dev.zip)
-- [SHA-256](https://github.com/miya-bee/licorice-en-downloader/releases/download/v0.2.1/LicoriceENDownloader-v0.2.1-windows-x64-dev.zip.sha256)
-- [配布ページ・リリース情報](https://github.com/miya-bee/licorice-en-downloader/releases)
-- [日本語の操作マニュアル](https://miya-bee.github.io/licorice-en-downloader/)
+- **Windowsポータブル版：** このリポジトリでは現在、独自の配布ZIPを公開していません。上流のv0.2.1バイナリには本フォークのチャンネル選択機能が含まれないため、代用しないでください。下記の手順で現在のソースからビルドしてください。
+- [配布ページ・リリース情報](https://github.com/evoll/licorice-en-downloader/releases)
+- [日本語の操作マニュアル](https://evoll.github.io/licorice-en-downloader/manual/)
 
 通常の利用では、上のポータブルZIPを取得してください。GitHubの「Code → Download ZIP」はソースコードです。
 
@@ -49,7 +48,7 @@ Rescue OSの入手先：[Rescue OS for X4 Pro — 作者Eさんの配布記事](
 Python 3.10以降、Tkinter、cryptographyを使用します。Windows x64 / Python 3.10.11 / Tcl/Tk 8.6.12で開発・確認しています。正式な対応Windows範囲は確認中です。
 
 ```powershell
-git clone https://github.com/miya-bee/licorice-en-downloader.git
+git clone https://github.com/evoll/licorice-en-downloader.git
 cd licorice-en-downloader
 python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements-build.txt
@@ -89,7 +88,7 @@ python tools/build.py
 - [バグ調査・修正記録](BUG_AUDIT.md)
 - [第三者表記](THIRD_PARTY_NOTICES.md)
 - [MITライセンス](LICENSE)
-- [不具合・機能・対応機種の要望](https://github.com/miya-bee/licorice-en-downloader/issues)
+- [不具合・機能・対応機種の要望](https://github.com/evoll/licorice-en-downloader/issues)
 
 不具合報告にはアプリの「詳細・報告用情報」を利用してください。個体バックアップや認証情報の投稿は不要です。XTEINKのFWには本アプリのMITライセンスを適用しません。
 
