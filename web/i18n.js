@@ -224,7 +224,17 @@ function apply() {
     node.nodeValue = raw.replace(trimmed, translated);
   }
   const button = document.getElementById("languageButton");
-  if (button) { button.title = localeNames[current]; button.setAttribute("aria-label", "🌐 " + localeNames[current]); button.dataset.locale = current; }
+  const menu = document.getElementById("languageMenu");
+  if (button) {
+    button.title = localeNames[current];
+    button.setAttribute("aria-label", "🌐 " + localeNames[current]);
+    button.dataset.locale = current;
+  }
+  if (menu) {
+    menu.querySelectorAll("[data-locale]").forEach((item) => {
+      item.setAttribute("aria-checked", String(item.dataset.locale === current));
+    });
+  }
 }
 export function setLanguage(next) {
   if (!["ru","en","ja"].includes(next)) return;
@@ -237,8 +247,28 @@ export function initI18n() {
   const detected = (navigator.language || "").toLowerCase().startsWith("ja") ? "ja" :
     (navigator.language || "").toLowerCase().startsWith("en") ? "en" : "ru";
   current = ["ru","en","ja"].includes(saved) ? saved : detected;
-  document.getElementById("languageButton")?.addEventListener("click", () => {
-    const order = ["ru","en","ja"]; setLanguage(order[(order.indexOf(current)+1)%order.length]);
-  });
+  const button = document.getElementById("languageButton");
+  const menu = document.getElementById("languageMenu");
+  if (button && menu) {
+    const closeMenu = () => { menu.hidden = true; button.setAttribute("aria-expanded", "false"); };
+    button.addEventListener("click", () => {
+      menu.hidden = !menu.hidden;
+      button.setAttribute("aria-expanded", String(!menu.hidden));
+      if (!menu.hidden) menu.querySelector("[data-locale][aria-checked=true]")?.focus();
+    });
+    menu.querySelectorAll("[data-locale]").forEach((item) => {
+      item.addEventListener("click", () => {
+        setLanguage(item.dataset.locale);
+        closeMenu();
+        button.focus();
+      });
+    });
+    document.addEventListener("pointerdown", (event) => {
+      if (!menu.hidden && !event.target.closest(".language-picker")) closeMenu();
+    });
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && !menu.hidden) { closeMenu(); button.focus(); }
+    });
+  }
   apply();
 }
