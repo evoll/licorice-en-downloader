@@ -1,5 +1,16 @@
-const PROXY_BASE_URL = (globalThis.LICORICE_PROXY_BASE_URL || "").replace(/\/$/, "");
-function proxyUrl(url, kind) {
+const configuredProxy = globalThis.LICORICE_PROXY_BASE_URL || "";
+let PROXY_BASE_URL = "";
+if (configuredProxy) {
+  let parsedProxy;
+  try { parsedProxy = new URL(configuredProxy); }
+  catch { throw new Error("LICORICE_PROXY_BASE_URL должен быть корректным HTTPS-origin."); }
+  if (parsedProxy.protocol !== "https:" || parsedProxy.username || parsedProxy.password ||
+      parsedProxy.pathname !== "/" || parsedProxy.search || parsedProxy.hash) {
+    throw new Error("LICORICE_PROXY_BASE_URL должен содержать только HTTPS-origin без пути и параметров.");
+  }
+  PROXY_BASE_URL = parsedProxy.origin;
+}
+function proxyUrl(url) {
   if (!PROXY_BASE_URL) return url;
   const parsed = new URL(url);
   const proxyPath = "/https://" + parsed.host + parsed.pathname;
@@ -57,7 +68,7 @@ export class ReleaseClient {
       device_type: this.device.model, current_version: "V0.0.0", device_id: "", ota_type: String(this.device.otaType), lng: "en"
     });
     const apiUrl = `https://${API_HOST}/api/v1/check-update?${query}`;
-    const response = await fetch(proxyUrl(apiUrl, "api"), {
+    const response = await fetch(proxyUrl(apiUrl), {
       method: "GET", signal, cache: "no-store", redirect: "follow", mode: "cors",
     });
     if (PROXY_BASE_URL) exactUrl(response.url, [new URL(PROXY_BASE_URL).hostname]);
@@ -93,7 +104,7 @@ export class ReleaseClient {
   }
   async download(release, signal, progress) {
     exactUrl(release.url, FILE_HOSTS);
-    const response = await fetch(proxyUrl(release.url, "file"), { method: "GET", signal, cache: "no-store", redirect: "follow", mode: "cors" });
+    const response = await fetch(proxyUrl(release.url), { method: "GET", signal, cache: "no-store", redirect: "follow", mode: "cors" });
     if (PROXY_BASE_URL) exactUrl(response.url, [new URL(PROXY_BASE_URL).hostname]);
     else exactUrl(response.url, FILE_HOSTS);
     if (!response.ok) fail(`Сервер загрузки вернул HTTP ${response.status}.`);
