@@ -6,7 +6,7 @@ initI18n();
 const $ = (id) => document.getElementById(id);
 let savedDevice = DEFAULT_DEVICE;
 try { if (["x4pro", "x4classic"].includes(localStorage.getItem("licorice-device"))) savedDevice = localStorage.getItem("licorice-device"); } catch {}
-const state = { release: null, busy: false, controller: null, deviceId: savedDevice };
+const state = { release: null, busy: false, controller: null, deviceId: savedDevice, verifiedUrl: null };
 $("deviceSelect").value = state.deviceId;
 $("deviceName").textContent = DEVICES[state.deviceId].name;
 function updateDeviceTag() {
@@ -25,6 +25,9 @@ function bytes(n) {
 }
 function resetRelease() {
   state.release = null;
+  $("verifiedDownload").classList.add("hidden");
+  if (state.verifiedUrl) URL.revokeObjectURL(state.verifiedUrl);
+  state.verifiedUrl = null;
   $("corsFallback").classList.add("hidden");
   $("xotaFileInput").value = "";
   $("downloadButton").disabled = true;
@@ -63,8 +66,39 @@ async function checkRelease() {
     status(message, error?.name === "AbortError" ? "warn" : "error");
   } finally { state.controller = null; setCancelable(false); setBusy(false); }
 }
+
+async function saveVerifiedImage(image, filename, pickerPromise = null) {
+  $("verifiedDownload").classList.add("hidden");
+  if (pickerPromise) {
+    const handle = await pickerPromise;
+    const writable = await handle.createWritable();
+    await writable.write(image);
+    await writable.close();
+    return "picker";
+  }
+  if (state.verifiedUrl) URL.revokeObjectURL(state.verifiedUrl);
+  state.verifiedUrl = URL.createObjectURL(new Blob([image], { type: "application/octet-stream" }));
+  const link = $("verifiedDownloadLink");
+  link.href = state.verifiedUrl;
+  link.download = filename;
+  $("verifiedDownload").classList.remove("hidden");
+  return "manual";
+}
+
 async function downloadFirmware() {
   if (!state.release || state.busy) return;
+  // Open the native Save File Picker during the original click activation.
+  let pickerPromise = null;
+  if (typeof window.showSaveFilePicker === "function") {
+    try {
+      pickerPromise = window.showSaveFilePicker({
+        suggestedName: `${state.release.stem}.bin`,
+        types: [{ description: "ESP32 firmware image", accept: { "application/octet-stream": [".bin"] } }]
+      });
+    } catch (error) {
+      if (error?.name === "AbortError") return;
+    }
+  }
   setBusy(true);
   state.controller = new AbortController();
   setCancelable(true);
@@ -85,17 +119,9 @@ async function downloadFirmware() {
     stageHint = scheduleStageHint();
     const verified = await extractAndVerify(packageBytes, state.release, controller.signal);
     if (stageHint) { clearTimeout(stageHint); stageHint = null; }
-    const blob = new Blob([verified.image], { type: "application/octet-stream" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `${state.release.stem}.bin`;
-    document.body.append(a);
-    a.click();
-    a.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 30_000);
-    $("fileInfo").textContent = t("Сохранено в загрузки браузера. SHA-256: ") + verified.info.plainSha256;
-    status(t("BIN успешно проверен и передан браузеру для сохранения."));
+    const saveMode = await saveVerifiedImage(verified.image, `${state.release.stem}.bin`, pickerPromise);
+    $("fileInfo").textContent = t("SHA-256 BIN: ") + verified.info.plainSha256;
+    status(saveMode === "picker" ? t("BIN успешно проверен и сохранён.") : t("BIN проверен. Нажмите отдельную ссылку «Сохранить проверенный BIN»."));
   } catch (error) {
     if (downloading && error instanceof TypeError && error?.name !== "AbortError") {
       $("progress").classList.add("hidden");
@@ -125,18 +151,10 @@ async function verifyLocalXota(file) {
     status(t("Проверка выбранного XOTA и локальная расшифровка…"));
     const packageBytes = new Uint8Array(await file.arrayBuffer());
     const verified = await extractAndVerify(packageBytes, state.release, controller.signal);
-    const blob = new Blob([verified.image], { type: "application/octet-stream" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `${state.release.stem}.bin`;
-    document.body.append(a);
-    a.click();
-    a.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 30_000);
-    $("fileInfo").textContent = t("BIN успешно проверен и передан браузеру для сохранения. SHA-256: ") + verified.info.plainSha256;
+    await saveVerifiedImage(verified.image, `${state.release.stem}.bin`);
+    $("fileInfo").textContent = t("BIN проверен. SHA-256: ") + verified.info.plainSha256;
     $("corsFallback").classList.add("hidden");
-    status(t("BIN успешно проверен и передан браузеру для сохранения."));
+    status(t("BIN проверен. Нажмите отдельную ссылку «Сохранить проверенный BIN»."));
   } catch (error) {
     const message = error?.name === "AbortError" ? t("Операция отменена.") : (t(error?.message || "") || t("Не удалось загрузить и проверить прошивку."));
     status(message, error?.name === "AbortError" ? "warn" : "error");
