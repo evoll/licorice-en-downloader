@@ -90,7 +90,7 @@ export class ReleaseClient {
     const path = decodePath(url.pathname);
     if (!path.includes(`/firmware/encrypted/${this.device.model}/`) ||
         !path.includes(`/ota_type_${this.channel.otaType}/`) || !path.endsWith(".xota")) {
-      fail("Ссылка не относится к выбранному устройству Licorice EN.");
+      fail("Ссылка не относится к выбранному устройству и каналу.");
     }
     if (typeof data.version !== "string" || !/^[A-Za-z0-9][A-Za-z0-9._-]{0,47}$/.test(data.version)) fail("Некорректная версия прошивки.");
     if (!Number.isSafeInteger(data.size) || !Number.isSafeInteger(data.plain_size) ||
