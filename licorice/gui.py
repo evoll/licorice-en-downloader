@@ -360,7 +360,7 @@ class Application:
     def _local_time(value):
         # %Z is the localized Windows zone name (e.g. Japanese on Japanese
         # Windows), so the English UI shows a numeric offset instead.
-        pattern = "%Y-%m-%d %H:%M:%S UTC%z" if i18n.language() == "en" else "%Y/%m/%d %H:%M:%S %Z"
+        pattern = "%Y-%m-%d %H:%M:%S UTC%z" if i18n.language() == "en" else "%d.%m.%Y %H:%M:%S %Z" if i18n.language() == "ru" else "%Y/%m/%d %H:%M:%S %Z"
         return datetime.fromisoformat(value).astimezone().strftime(pattern)
 
     def _report_header(self):
