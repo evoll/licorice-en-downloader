@@ -73,18 +73,36 @@ async function checkRelease() {
 
 async function saveVerifiedImage(image, filename, pickerPromise = null) {
   $("verifiedDownload").classList.add("hidden");
+  if (!(image instanceof Uint8Array) || image.byteLength === 0) {
+    throw new Error("Проверенный BIN пуст или имеет неподдерживаемый формат.");
+  }
+  if (state.release && image.byteLength !== state.release.plainSize) {
+    throw new Error("Размер проверенного BIN не совпадает с ожидаемым размером.");
+  }
   if (pickerPromise) {
     const handle = await pickerPromise;
     const writable = await handle.createWritable();
-    await writable.write(image);
+    // Write a standalone ArrayBuffer: some browser implementations mishandle
+    // a typed-array view when it is passed directly as a Blob/FileSystem part.
+    const bytes = image.buffer.slice(image.byteOffset, image.byteOffset + image.byteLength);
+    await writable.write(bytes);
     await writable.close();
     return "picker";
   }
   if (state.verifiedUrl) URL.revokeObjectURL(state.verifiedUrl);
-  state.verifiedUrl = URL.createObjectURL(new Blob([image], { type: "application/octet-stream" }));
+  // Copy the exact view range into an independent ArrayBuffer. This avoids
+  // zero-byte downloads in browsers that incorrectly serialize typed-array
+  // BlobParts, and excludes any bytes outside a subarray's view.
+  const bytes = image.buffer.slice(image.byteOffset, image.byteOffset + image.byteLength);
+  const blob = new Blob([bytes], { type: "application/octet-stream" });
+  if (blob.size !== image.byteLength) {
+    throw new Error("Не удалось подготовить BIN для сохранения: размер Blob не совпадает.");
+  }
+  state.verifiedUrl = URL.createObjectURL(blob);
   const link = $("verifiedDownloadLink");
   link.href = state.verifiedUrl;
   link.download = filename;
+  link.setAttribute("type", "application/octet-stream");
   $("verifiedDownload").classList.remove("hidden");
   return "manual";
 }
