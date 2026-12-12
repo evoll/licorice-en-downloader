@@ -398,9 +398,10 @@ class Application:
             self._persist()
             dialog.destroy()
             if changed:
-                messagebox.showinfo("Language / 表示言語",
-                                    "表示言語の変更は、アプリの再起動後に反映されます。\n"
-                                    "The language change takes effect after you restart the app.", parent=self.root)
+                message = {"ja": "表示言語の変更は、アプリの再起動後に反映されます。",
+                           "en": "The language change takes effect after you restart the app.",
+                           "ru": "Изменение языка вступит в силу после перезапуска приложения."}.get(i18n.language())
+                messagebox.showinfo("🌐 Language / 表示言語 / Язык", message, parent=self.root)
         ttk.Button(frame, text=tr("設定を保存"), command=save).pack(anchor="e")
         dialog.grab_set()
 
