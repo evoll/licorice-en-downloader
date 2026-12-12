@@ -1,0 +1,157 @@
+const API_HOST = "api-prod.xteink.cc";
+const FILE_HOST = "overseas-static-file.oss-ap-southeast-1.aliyuncs.com";
+const MODEL = "ESP32S3_X4_TL_Licorice";
+const IMAGE_DEVICE = "ESP32S3_X4_TL";
+const VARIANT = "Licorice";
+const OTA_TYPE = 1;
+const MAX_IMAGE = 0x7e0000;
+const KEY_TABLES = [
+  "2a28d5e48a2ba85804a5bf786c8c6391",
+  "ea915660e42d5176c2333dea482a53fa"
+];
+
+function fail(message) { throw new Error(message); }
+function hex(bytes) { return [...bytes].map((x) => x.toString(16).padStart(2, "0")).join(""); }
+function fromHex(value) { return Uint8Array.from(value.match(/../g), (x) => parseInt(x, 16)); }
+function asciiCString(bytes, label) {
+  const end = bytes.indexOf(0);
+  if (end < 0) fail(`Не удалось прочитать поле ${label} в XOTA.`);
+  const data = bytes.subarray(0, end);
+  if ([...data].some((x) => x > 0x7f)) fail(`Некорректное поле ${label} в XOTA.`);
+  return new TextDecoder("ascii").decode(data);
+}
+function exactUrl(url, host) {
+  let parsed;
+  try { parsed = new URL(url); } catch { fail("Некорректный URL прошивки."); }
+  if (parsed.protocol !== "https:" || parsed.hostname !== host || (parsed.port && parsed.port !== "443") ||
+      parsed.username || parsed.password || parsed.hash) fail("Источник не соответствует официальному HTTPS-хосту.");
+  return parsed;
+}
+async function digest(data) {
+  return new Uint8Array(await crypto.subtle.digest("SHA-256", data));
+}
+function u32(view, offset) { return view.getUint32(offset, true); }
+function u16(view, offset) { return view.getUint16(offset, true); }
+function cstring(data, label) { return asciiCString(data, label); }
+
+export class ReleaseClient {
+  async check(signal) {
+    const query = new URLSearchParams({
+      device_type: MODEL, current_version: "V0.0.0", device_id: "", ota_type: String(OTA_TYPE), lng: "en"
+    });
+    const response = await fetch(`https://${API_HOST}/api/v1/check-update?${query}`, {
+      method: "GET", signal, cache: "no-store",
+      headers: { "Accept": "application/json" }
+    });
+    if (!response.ok) fail(`Официальный API вернул HTTP ${response.status}.`);
+    const payload = await response.json();
+    if (!payload || payload.code !== 0 || !("data" in payload)) fail("Официальный API вернул некорректный ответ.");
+    if (payload.data === null) {
+      if (["no update available", "no update available."].includes(String(payload.message || "").trim().toLowerCase())) return null;
+      fail("API не вернул данные прошивки; значение ответа неизвестно.");
+    }
+    const data = payload.data;
+    const url = exactUrl(data.download_url, FILE_HOST);
+    const path = decodeURIComponent(url.pathname);
+    if (!path.includes(`/firmware/encrypted/${MODEL}/`) ||
+        !path.includes(`/ota_type_${OTA_TYPE}/`) || !path.endsWith(".xota") ||
+        !path.includes("-EN-PROD-") || !path.includes("-X4PRO-")) fail("Ссылка не относится к X4 Pro Licorice EN.");
+    if (typeof data.version !== "string" || !/^[A-Za-z0-9][A-Za-z0-9._-]{0,47}$/.test(data.version)) fail("Некорректная версия прошивки.");
+    if (!Number.isSafeInteger(data.size) || !Number.isSafeInteger(data.plain_size) ||
+        data.plain_size < 256 || data.plain_size > MAX_IMAGE || data.size !== data.plain_size + 202 ||
+        data.ota_type !== OTA_TYPE || data.ota_format !== "encrypted_v1") fail("Формат и размер XOTA не поддерживаются.");
+    if (typeof data.plain_sha256 !== "string" || !/^[0-9a-f]{64}$/i.test(data.plain_sha256)) fail("Некорректный SHA-256 из API.");
+    const alternate = data.checksum?.sha256;
+    if (alternate && String(alternate).toLowerCase() !== data.plain_sha256.toLowerCase()) fail("SHA-256 из API не совпадают.");
+    return {
+      version: data.version, url: url.href, size: data.size, plainSize: data.plain_size,
+      sha256: data.plain_sha256.toLowerCase(),
+      uploaded: typeof data.upload_time === "string" ? data.upload_time : "",
+      changelog: typeof data.change_log === "string" ? data.change_log : ""
+    };
+  }
+  async download(release, signal, progress) {
+    exactUrl(release.url, FILE_HOST);
+    const response = await fetch(release.url, { method: "GET", signal, cache: "no-store" });
+    if (!response.ok) fail(`Сервер загрузки вернул HTTP ${response.status}.`);
+    const length = response.headers.get("Content-Length");
+    if (length && Number(length) !== release.size) fail("Размер HTTP-ответа не совпадает с API.");
+    if (!response.body) {
+      const buffer = new Uint8Array(await response.arrayBuffer());
+      if (buffer.length !== release.size) fail("Размер загруженного XOTA не совпадает с API.");
+      progress(buffer.length, release.size); return buffer;
+    }
+    const reader = response.body.getReader();
+    const chunks = []; let total = 0;
+    for (;;) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      total += value.length;
+      if (total > release.size) { await reader.cancel(); fail("Загруженный XOTA превышает ожидаемый размер."); }
+      chunks.push(value); progress(total, release.size);
+    }
+    if (total !== release.size) fail("Загруженный XOTA неполный.");
+    const result = new Uint8Array(total); let offset = 0;
+    for (const chunk of chunks) { result.set(chunk, offset); offset += chunk.length; }
+    return result;
+  }
+}
+function deriveKey(channel) {
+  if (!Number.isInteger(channel) || channel < 0 || channel >= KEY_TABLES.length) fail("Неподдерживаемый тип OTA.");
+  const table = fromHex(KEY_TABLES[channel]);
+  return table.map((value, i) => value ^ ((17 * i - 0x5b) & 255));
+}
+async function aesCtrDecrypt(ciphertext, iv, channel) {
+  const key = await crypto.subtle.importKey("raw", deriveKey(channel), { name: "AES-CTR" }, false, ["decrypt"]);
+  return new Uint8Array(await crypto.subtle.decrypt({ name: "AES-CTR", counter: iv, length: 128 }, key, ciphertext));
+}
+function verifyEspImage(image, chip) {
+  if (image.length < 24 || image[0] !== 0xe9 || image[1] < 1 || image[1] > 16) fail("BIN не является поддерживаемым ESP image.");
+  const view = new DataView(image.buffer, image.byteOffset, image.byteLength);
+  if (u16(view, 12) !== chip || image[23] !== 1) fail("ESP chip ID или SHA-256 флаг не поддерживается.");
+  let offset = 24, checksum = 0xef, descriptor = null;
+  for (let i = 0; i < image[1]; i++) {
+    if (offset + 8 > image.length) fail("Заголовок ESP-сегмента обрезан.");
+    const length = u32(view, offset + 4); offset += 8;
+    if (length > image.length - offset) fail("Размер ESP-сегмента некорректен.");
+    const segment = image.subarray(offset, offset + length);
+    if (i === 0) {
+      if (segment.length < 80 || hex(segment.subarray(0, 4)) !== "3254cdab") fail("ESP app descriptor не обнаружен.");
+      descriptor = segment;
+    }
+    for (const byte of segment) checksum ^= byte;
+    offset += length;
+  }
+  const checksumAt = (Math.floor((offset + 16) / 16) * 16) - 1;
+  if (checksumAt + 33 !== image.length) fail("Некорректная длина хвоста ESP image.");
+  for (let i = offset; i < checksumAt; i++) if (image[i] !== 0) fail("Неправильный padding ESP image.");
+  if (image[checksumAt] !== checksum) fail("ESP XOR checksum не совпадает.");
+  const trailerHash = await digest(image.subarray(0, checksumAt + 1));
+  if (hex(trailerHash) !== hex(image.subarray(checksumAt + 1))) fail("SHA-256 хвоста ESP image не совпадает.");
+  const decoder = new TextDecoder("utf-8", { fatal: false });
+  return {
+    chipId: chip, segments: image[1],
+    appVersion: decoder.decode(descriptor.subarray(16, 48)).split("\0")[0],
+    project: decoder.decode(descriptor.subarray(48, 80)).split("\0")[0]
+  };
+}
+export async function extractAndVerify(packageBytes, release) {
+  if (!(packageBytes instanceof Uint8Array) || packageBytes.length !== release.size ||
+      new TextDecoder().decode(packageBytes.subarray(0, 4)) !== "XOTA") fail("Размер или заголовок XOTA некорректен.");
+  const decoded = await aesCtrDecrypt(packageBytes.subarray(20), packageBytes.subarray(4, 20), OTA_TYPE);
+  const meta = decoded.subarray(0, 182), image = decoded.subarray(182);
+  const view = new DataView(meta.buffer, meta.byteOffset, meta.byteLength);
+  if (u32(view, 0) !== release.plainSize || meta[36] !== OTA_TYPE || meta[37] !== 0 ||
+      hex(meta.subarray(4, 36)) !== release.sha256) fail("Внутренние метаданные XOTA не совпадают с API.");
+  if (cstring(meta.subarray(70, 94), "device") !== IMAGE_DEVICE ||
+      cstring(meta.subarray(94, 118), "variant") !== VARIANT) fail("XOTA предназначен не для X4 Pro Licorice.");
+  if (image.length !== release.plainSize || hex(await digest(image)) !== release.sha256) fail("Размер или SHA-256 BIN не совпадает с API.");
+  const info = await verifyEspImage(image, 9);
+  return {
+    image,
+    info: {
+      ...info, metadataVersion: cstring(meta.subarray(38, 70), "metadata version"),
+      plainSha256: release.sha256, xotaSha256: hex(await digest(packageBytes))
+    }
+  };
+}
