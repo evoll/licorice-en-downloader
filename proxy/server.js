@@ -93,7 +93,7 @@ function targetKind(target) {
 }
 function validateRedirect(target, kind) {
   if (target.protocol !== "https:") return false;
-  if (kind === "api") return target.hostname === API_HOST;
+  if (kind === "api") return isApiTarget(target) && isValidApiQuery(target.searchParams);
   return isValidXotaTarget(target);
 }
 function requestUpstream(req, res, target, kind, redirects = 0) {
@@ -167,7 +167,9 @@ const server = http.createServer((req, res) => {
       "access-control-allow-methods": "GET, OPTIONS",
       "access-control-max-age": "600"
     });
-    if (requestedHeaders) headers["access-control-allow-headers"] = requestedHeaders;
+    if (requestedHeaders && requestedHeaders.trim()) {
+      return sendError(req, res, 400, "Custom request headers are not allowed");
+    }
     res.writeHead(204, headers);
     return res.end();
   }
