@@ -20,10 +20,12 @@
 
 | Назначение | X4 Pro | X4 Classic |
 |---|---|---|
-| Query `device_type` | `ESP32S3_X4_TL_SSD1677` | `ESP32S3_X4_CLA_SSD1677` |
+| API query `device_type` — Licorice EN | `ESP32S3_X4_TL_Licorice` | `ESP32S3_X4_CLA_Licorice` |
+| API query `device_type` — XT/XTOS | `ESP32S3_X4_TL_SSD1677` | `ESP32S3_X4_CLA_SSD1677` |
 | XOTA metadata device, bytes [70:94] | `ESP32S3_X4_TL` | `ESP32S3_X4_CLA` |
 | XOTA metadata panel, bytes [94:118] | `SSD1677` | `SSD1677` |
-| OTA type | `1` | `1` |
+| OTA type — Licorice EN | `1` | `1` |
+| OTA type — XT/XTOS | `0` | `0` |
 
 Формат XOTA: 4 байта magic `XOTA`, 16-байтовый IV, 182 байта зашифрованных метаданных и зашифрованный ESP image. Метаданные и тело расшифровываются одним непрерывным AES-128-CTR потоком. После расшифровки проверяются target device, panel, размер и SHA-256 BIN, сегменты ESP image, XOR и конечный SHA-256.
 
@@ -42,7 +44,8 @@
 | Поле | Значение |
 |---|---|
 | Device id | `x4classic` |
-| API model | `ESP32S3_X4_CLA_SSD1677` |
+| API model (Licorice EN) | `ESP32S3_X4_CLA_Licorice` |
+| API model (XT/XTOS) | `ESP32S3_X4_CLA_SSD1677` |
 | XOTA metadata device | `ESP32S3_X4_CLA` |
 | XOTA metadata panel | `SSD1677` |
 | ESP chip ID | `9` |

@@ -102,7 +102,8 @@ class Client:
 
     def check(self, cancel, device: Device = X4_PRO,
               channel: Channel = CHANNELS[DEFAULT_CHANNEL]) -> Release | None:
-        query = urlencode({"device_type": device.model, "current_version": "V0.0.0",
+        api_model = device.licorice_model if channel.id == "licorice" else device.model
+        query = urlencode({"device_type": api_model, "current_version": "V0.0.0",
                            "device_id": "", "ota_type": channel.ota_type, "lng": "en"})
         data = self._read(f"https://{device.api_host}/api/v1/check-update?{query}",
                           device.api_host, 256 * 1024, cancel)

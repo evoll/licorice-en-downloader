@@ -42,7 +42,7 @@ def sample():
     digest = hashlib.sha256(image).hexdigest()
     payload = {"code": 0, "data": {
         "version": "26111201", "download_url": "https://" + X4_PRO.file_host +
-        "/firmware/encrypted/ESP32S3_X4_TL_SSD1677/test/ota_type_1/xteink_app_update_x4pro_26111201.xota",
+        "/firmware/encrypted/ESP32S3_X4_TL_Licorice/test/ota_type_1/xteink_app_update_x4pro_26111201.xota",
         "size": len(image) + 202, "plain_size": len(image), "plain_sha256": digest,
         "checksum": {"sha256": digest}, "ota_format": "encrypted_v1", "ota_type": 1,
         "change_log": "Test", "upload_time": "2026-11-12T06:14:23"}}
@@ -84,13 +84,14 @@ class ManifestTests(unittest.TestCase):
 
     def test_x4_classic_profile_matches_firmware_identifiers(self):
         self.assertEqual(X4_CLASSIC.model, "ESP32S3_X4_CLA_SSD1677")
+        self.assertEqual(X4_CLASSIC.licorice_model, "ESP32S3_X4_CLA_Licorice")
         self.assertEqual(X4_CLASSIC.image_device, "ESP32S3_X4_CLA")
         self.assertEqual(X4_CLASSIC.package_variant, "SSD1677")
         self.assertEqual(X4_CLASSIC.esp_chip, 9)
         self.assertEqual(X4_CLASSIC.ota_type, 1)
         payload, _, _, _ = sample()
         payload["data"]["download_url"] = payload["data"]["download_url"].replace(
-            "ESP32S3_X4_TL_SSD1677", X4_CLASSIC.model).replace("x4pro", "x4classic")
+            "ESP32S3_X4_TL_Licorice", X4_CLASSIC.licorice_model).replace("x4pro", "x4classic")
         release = Release.parse(payload, X4_CLASSIC)
         self.assertEqual(release.device, X4_CLASSIC)
         self.assertEqual(release.stem, "XT_Licorice_26111201_X4Classic_EN")
@@ -98,7 +99,7 @@ class ManifestTests(unittest.TestCase):
     def test_xtos_global_channel_uses_ota_type_zero_and_its_own_key(self):
         payload, _, image, _ = sample()
         data = payload["data"]
-        data["download_url"] = data["download_url"].replace("ota_type_1", "ota_type_0")
+        data["download_url"] = data["download_url"].replace("ESP32S3_X4_TL_Licorice", "ESP32S3_X4_TL_SSD1677").replace("ota_type_1", "ota_type_0")
         data["ota_type"] = 0
         release = Release.parse(payload, X4_PRO, CHANNELS["xtos"])
         self.assertEqual(release.ota_type, 0)
@@ -123,14 +124,14 @@ class ManifestTests(unittest.TestCase):
         payload, _, _, _ = sample()
         with self.assertRaises(AppError):
             Release.parse(payload, X4_PRO, CHANNELS["xtos"])
-        payload["data"]["download_url"] = payload["data"]["download_url"].replace("ota_type_1", "ota_type_0")
+        payload["data"]["download_url"] = payload["data"]["download_url"].replace("ESP32S3_X4_TL_Licorice", "ESP32S3_X4_TL_SSD1677").replace("ota_type_1", "ota_type_0")
         payload["data"]["ota_type"] = 0
         release = Release.parse(payload, X4_PRO, CHANNELS["xtos"])
         self.assertEqual(release.channel, CHANNELS["xtos"])
 
     def test_rejects_wrong_distribution_and_model(self):
         for original, replacement in [("ota_type_1", "ota_type_0"),
-                                      ("ESP32S3_X4_TL_SSD1677", "ESP32S3_X4_CLA_SSD1677")]:
+                                      ("ESP32S3_X4_TL_Licorice", "ESP32S3_X4_CLA_Licorice")]:
             with self.subTest(original=original):
                 payload, _, _, _ = sample()
                 payload["data"]["download_url"] = payload["data"]["download_url"].replace(original, replacement)
@@ -364,14 +365,14 @@ class NetworkTests(unittest.TestCase):
         with self.assertRaises(AppError):
             Client().download(forged, threading.Event(), lambda *_: None)
 
-    def test_x4_classic_query_includes_panel_suffix(self):
+    def test_x4_classic_licorice_query_uses_legacy_licorice_model(self):
         payload, _, _, _ = sample()
         payload["data"]["download_url"] = payload["data"]["download_url"].replace(
-            "ESP32S3_X4_TL_SSD1677", X4_CLASSIC.model).replace("x4pro", "x4classic")
+            "ESP32S3_X4_TL_Licorice", X4_CLASSIC.licorice_model).replace("x4pro", "x4classic")
         client = Client()
         with patch.object(client, "open", return_value=Response(json.dumps(payload).encode())) as opened:
             client.check(threading.Event(), X4_CLASSIC)
-        self.assertIn("device_type=ESP32S3_X4_CLA_SSD1677", opened.call_args.args[0])
+        self.assertIn("device_type=ESP32S3_X4_CLA_Licorice", opened.call_args.args[0])
 
     def test_xota_metadata_checks_bare_device_type_and_panel(self):
         _, release, _, package = sample()
@@ -385,7 +386,7 @@ class NetworkTests(unittest.TestCase):
         payload = {"code": 0, "data": {
             "version": release.version,
             "download_url": "https://" + X4_CLASSIC.file_host +
-                "/firmware/encrypted/ESP32S3_X4_CLA_SSD1677/test/ota_type_1/classic.xota",
+                "/firmware/encrypted/ESP32S3_X4_CLA_Licorice/test/ota_type_1/classic.xota",
             "size": len(image) + 202, "plain_size": len(image),
             "plain_sha256": hashlib.sha256(image).hexdigest(),
             "ota_type": 1, "ota_format": "encrypted_v1"}}
@@ -413,17 +414,18 @@ class NetworkTests(unittest.TestCase):
         query_url = opened.call_args.args[0]
         self.assertIn("device_id=&", query_url)
         self.assertIn("current_version=V0.0.0", query_url)
-        self.assertIn("device_type=ESP32S3_X4_TL_SSD1677", query_url)
+        self.assertIn("device_type=ESP32S3_X4_TL_Licorice", query_url)
         self.assertEqual(result.version, release.version)
 
     def test_xtos_channel_requests_ota_type_zero(self):
         payload, _, _, _ = sample()
-        payload["data"]["download_url"] = payload["data"]["download_url"].replace("ota_type_1", "ota_type_0")
+        payload["data"]["download_url"] = payload["data"]["download_url"].replace("ESP32S3_X4_TL_Licorice", "ESP32S3_X4_TL_SSD1677").replace("ota_type_1", "ota_type_0")
         payload["data"]["ota_type"] = 0
         client = Client()
         with patch.object(client, "open", return_value=Response(json.dumps(payload).encode())) as opened:
             release = client.check(threading.Event(), X4_PRO, CHANNELS["xtos"])
         self.assertIn("ota_type=0", opened.call_args.args[0])
+        self.assertIn("device_type=ESP32S3_X4_TL_SSD1677", opened.call_args.args[0])
         self.assertEqual(release.channel.id, "xtos")
 
     def test_receive_limit_and_short_read(self):
