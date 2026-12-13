@@ -1,4 +1,4 @@
-"""Reproducible local Windows development packaging; never publishes anything."""
+"""Reproducible Windows portable packaging; publication is handled by CI."""
 from __future__ import annotations
 
 import hashlib
