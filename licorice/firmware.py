@@ -84,7 +84,8 @@ def extract_xota(package: bytes, release: Release) -> tuple[bytes, dict]:
             or meta[4:36].hex() != release.sha256):
         raise AppError("metadata", tr("XOTA内部情報と配布情報が一致しません。"))
     device, variant = _cstring(meta[70:94]), _cstring(meta[94:118])
-    if device != release.device.image_device or variant != release.device.package_variant:
+    expected_variant = "Licorice" if release.channel.id == "licorice" else release.device.package_variant
+    if device != release.device.image_device or variant != expected_variant:
         raise AppError("device", tr("XOTA内部の対象機種が一致しません。"))
     if len(image) != release.plain_size or hashlib.sha256(image).hexdigest() != release.sha256:
         raise AppError("hash", tr("抽出したBINのサイズまたはSHA-256が一致しません。保存を中止しました。"))
