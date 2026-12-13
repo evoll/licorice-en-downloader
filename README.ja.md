@@ -13,15 +13,15 @@ XTEINK製電子書籍リーダー X4 ProまたはX4 Classic用ファームウェ
 
 ## ダウンロード
 
-- **Windowsポータブル版：** このリポジトリでは現在、独自の配布ZIPを公開していません。上流のv0.2.1バイナリには本フォークのチャンネル選択機能が含まれないため、代用しないでください。下記の手順で現在のソースからビルドしてください。
+- **Windowsポータブル版：** v0.3.0 の Windows x64 ポータブル ZIP と SHA-256 を Releases ページからダウンロードできます（ビルド完了後）。
 - [配布ページ・リリース情報](https://github.com/evoll/xteink-os-downloader/releases)
 - [日本語の操作マニュアル](https://evoll.github.io/xteink-os-downloader/manual/)
 
-このフォークには現在ポータブルZIPのリリースがありません。GitHubの「Code → Download ZIP」はソースコードです。
+GitHubの「Code → Download ZIP」はソースコードです。実行ファイルは Releases の ZIP に含まれています。
 
 ## 使い方
 
-このフォークのポータブルZIPはまだ公開していません。現在のソースを使う場合は、下記の開発・ビルド手順に従ってください。専用ZIPの公開後は、展開して `XteinkOSDownloader.exe` を起動します。
+Releases のポータブルZIPを展開し、`XteinkOSDownloader.exe` を起動してください。ソースからビルドする場合は下記の開発・ビルド手順を参照してください。
 導入方法と確認事項は[操作マニュアル](https://evoll.github.io/xteink-os-downloader/manual/)を確認してください。
 
 ![開発版v0.1.1の画面](docs/images/main.jpg)
