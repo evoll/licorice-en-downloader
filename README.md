@@ -8,21 +8,21 @@ An unofficial Windows tool that fetches firmware for the XTEINK X4 Pro and X4 Cl
 
 ## Web Edition
 
-- [Browser firmware downloader](https://evoll.github.io/licorice-en-downloader/)
-- [Russian manual](https://evoll.github.io/licorice-en-downloader/manual/ru/)
+- [Browser firmware downloader](https://evoll.github.io/xteink-os-downloader/)
+- [Russian manual](https://evoll.github.io/xteink-os-downloader/manual/ru/)
 
 ## Download
 
 - **Windows portable release:** this repository does not currently publish its own signed or downloadable release ZIP. Do not use the upstream v0.2.1 binary as a substitute: it does not include this fork's channel-selection changes. Build the current source with the instructions below.
-- [Releases](https://github.com/evoll/licorice-en-downloader/releases)
-- [Manual (English)](https://evoll.github.io/licorice-en-downloader/manual/en/)
+- [Releases](https://github.com/evoll/xteink-os-downloader/releases)
+- [Manual (English)](https://evoll.github.io/xteink-os-downloader/manual/en/)
 
 There is currently no portable ZIP release for this fork. GitHub's “Code → Download ZIP” contains source code only.
 
 ## Usage
 
 A portable ZIP for this fork is not published yet. To use the current code, follow the Development and Building instructions below; after a fork-specific ZIP is published, extract it and run `XteinkOSDownloader.exe`.
-See the [manual](https://evoll.github.io/licorice-en-downloader/manual/en/) for installation notes and what to check.
+See the [manual](https://evoll.github.io/xteink-os-downloader/manual/en/) for installation notes and what to check.
 
 ![Main window with English UI](docs/images/main-en.jpg)
 
@@ -45,8 +45,8 @@ The portable app UI is available in Japanese, English and Russian, following the
 Uses Python 3.10+, Tkinter and cryptography. Developed and tested on Windows x64 / Python 3.10.11 / Tcl/Tk 8.6.12. The officially supported range of Windows versions is still being checked.
 
 ```powershell
-git clone https://github.com/evoll/licorice-en-downloader.git
-cd licorice-en-downloader
+git clone https://github.com/evoll/xteink-os-downloader.git
+cd xteink-os-downloader
 python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements-build.txt
 .\.venv\Scripts\python.exe main.py
@@ -97,7 +97,7 @@ Detailed design documents are in Japanese.
 - [Bug audit and fixes (Japanese)](BUG_AUDIT.md)
 - [Third-party notices](THIRD_PARTY_NOTICES.md)
 - [MIT License](LICENSE)
-- [Bugs, features and device requests](https://github.com/evoll/licorice-en-downloader/issues)
+- [Bugs, features and device requests](https://github.com/evoll/xteink-os-downloader/issues)
 
 When reporting a bug, please use **Details & report info** in the app. Don't post device backups or credentials. The MIT License of this app does not apply to XTEINK's firmware.
 
@@ -106,7 +106,7 @@ When reporting a bug, please use **Details & report info** in the app. Don't pos
 
 A browser edition is available from the GitHub Pages site after the Pages workflow is enabled:
 
-- **Web firmware downloader:** https://evoll.github.io/licorice-en-downloader/
+- **Web firmware downloader:** https://evoll.github.io/xteink-os-downloader/
 - The browser requests the official Global update API, downloads the XOTA directly, decrypts it locally, verifies the selected X4 Pro or X4 Classic image for the chosen Global channel and offers the verified BIN as a browser download.
 - No firmware is stored in this repository or uploaded to GitHub Pages.
 - This is a downloader, not a device flasher: it does not connect to USB/serial and does not write to device flash.
