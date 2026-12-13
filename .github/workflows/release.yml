@@ -31,13 +31,13 @@ jobs:
         shell: bash
         run: |
           cd dist
-          sha256sum --check LicoriceENDownloader-*-windows-x64-dev.zip.sha256
+          sha256sum --check XteinkOSDownloader-*-windows-x64-dev.zip.sha256
       - name: Publish prerelease
         env:
           GH_TOKEN: ${{ github.token }}
         shell: bash
         run: |
-          gh release create "${GITHUB_REF_NAME}" dist/LicoriceENDownloader-*-windows-x64-dev.zip dist/LicoriceENDownloader-*-windows-x64-dev.zip.sha256 \
-            --title "Licorice EN Downloader ${GITHUB_REF_NAME}" \
+          gh release create "${GITHUB_REF_NAME}" dist/XteinkOSDownloader-*-windows-x64-dev.zip dist/XteinkOSDownloader-*-windows-x64-dev.zip.sha256 \
+            --title "Xteink OS Downloader ${GITHUB_REF_NAME}" \
             --notes "Windows x64 development build. Includes X4 Pro and X4 Classic profiles, selectable Licorice EN (Global) and XT/XTOS (Global) channels, local XOTA decryption and BIN validation. Real-device installation has not been verified." \
             --prerelease
