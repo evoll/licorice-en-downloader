@@ -1,4 +1,4 @@
-"""Licorice EN Downloader."""
+"""Xteink OS Downloader."""
 
-__version__ = "0.2.2"
-APP_NAME = "Licorice EN Downloader"
+__version__ = "0.3.0"
+APP_NAME = "Xteink OS Downloader"
