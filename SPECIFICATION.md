@@ -1,4 +1,4 @@
-# Licorice EN Downloader 仕様書
+# Xteink OS Downloader 仕様書
 
 | 項目 | 内容 |
 |---|---|
@@ -20,7 +20,7 @@ X4 Pro用のLicorice EN版ファームウェアを公式更新APIから取得し
 
 | ID | 合意事項 |
 |---|---|
-| A01 | アプリ名は **Licorice EN Downloader** とする。 |
+| A01 | アプリ名は **Xteink OS Downloader** とする。 |
 | A02 | 現在配布中のLicorice EN版を取得し、Rescue OSから導入できるBINとして保存する。 |
 | A03 | 初版は **X4 Pro専用** とする。 |
 | A04 | 今後の要望による対応機種追加を考慮してコードを設計する。 |
@@ -160,8 +160,8 @@ X4 Pro用のLicorice EN版ファームウェアを公式更新APIから取得し
 ### 8.1 フォルダ構成例
 
 ```text
-LicoriceENDownloader/
-  LicoriceENDownloader.exe
+XteinkOSDownloader/
+  XteinkOSDownloader.exe
   はじめに.txt
   LICENSE
   THIRD_PARTY_NOTICES.md
@@ -283,9 +283,9 @@ Rescue OSの準備章に新規導入のどこまでを含めるかは未確定�
 | 用途 | 名称・構成案 |
 |---|---|
 | リポジトリ名 | `licorice-en-downloader` |
-| EXE名 | `LicoriceENDownloader.exe` |
-| 配布ZIP名 | `LicoriceENDownloader-v1.0.0-windows-x64.zip` |
-| マニュアル名 | Licorice EN Downloader 操作マニュアル |
+| EXE名 | `XteinkOSDownloader.exe` |
+| 配布ZIP名 | `XteinkOSDownloader-v1.0.0-windows-x64.zip` |
+| マニュアル名 | Xteink OS Downloader 操作マニュアル |
 | README | 概要、対応機種・OS、配布物、マニュアル、問い合わせへの入口。 |
 | Releases | ポータブルZIP、変更履歴、配布ZIPのSHA-256。 |
 | Pages | 日本語マニュアル。 |
