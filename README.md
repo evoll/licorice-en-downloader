@@ -1,4 +1,4 @@
-# Licorice EN Downloader
+# Xteink OS Downloader
 
 [日本語](README.ja.md) | English | [Русский](docs/ru/index.html)
 
@@ -21,7 +21,7 @@ There is currently no portable ZIP release for this fork. GitHub's “Code → D
 
 ## Usage
 
-A portable ZIP for this fork is not published yet. To use the current code, follow the Development and Building instructions below; after a fork-specific ZIP is published, extract it and run `LicoriceENDownloader.exe`.
+A portable ZIP for this fork is not published yet. To use the current code, follow the Development and Building instructions below; after a fork-specific ZIP is published, extract it and run `XteinkOSDownloader.exe`.
 See the [manual](https://evoll.github.io/licorice-en-downloader/manual/en/) for installation notes and what to check.
 
 ![Main window with English UI](docs/images/main-en.jpg)
