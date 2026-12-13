@@ -227,7 +227,7 @@ EN = {
     "処理の中止を要求して、終了を待ってから閉じますか？":
         "Cancel the current task and close once it has stopped?",
     # cli
-    "Licorice EN Downloader 開発用CLI": "Licorice EN Downloader development CLI",
+    "Xteink OS Downloader 開発用CLI": "Xteink OS Downloader development CLI",
     "検証済みBINの保存先。省略時は配布情報の照会のみ":
         "Folder to save the verified BIN to. Without it, only the release info is checked",
     "同名ファイルを上書きする": "Overwrite existing files with the same name",
@@ -348,7 +348,7 @@ RU = {
 ,"保存先を開けません":"Не удалось открыть папку сохранения"
 ,"保存先フォルダが存在するか確認してください。":"Убедитесь, что папка сохранения существует."
 ,"配布ZIPの {path} を確認してください。":"См. файл {path} в ZIP-архиве релиза."
-,"Licorice EN Downloader 開発用CLI":"Licorice EN Downloader — CLI для разработки"
+,"Xteink OS Downloader 開発用CLI":"Xteink OS Downloader — CLI для разработки"
 ,"同名ファイルを上書きする":"Перезаписывать файлы с совпадающими именами"
 ,"XOTA・取得情報も保存":"Сохранять также XOTA и метаданные"
 ,"現在取得できる配布物がありません。":"Сейчас прошивка недоступна. Повторите проверку позже."
