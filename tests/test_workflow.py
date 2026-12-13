@@ -53,7 +53,7 @@ def sample():
     meta[36] = 1
     meta[38:46] = b"26111202"  # Public and internal versions legitimately differ.
     meta[70:83] = b"ESP32S3_X4_TL"
-    meta[94:101] = b"SSD1677"
+    meta[94:102] = b"Licorice"
     iv = bytes(range(16))
     enc = Cipher(algorithms.AES(derive_key(1)), modes.CTR(iv)).encryptor()
     package = b"XOTA" + iv + enc.update(bytes(meta) + image) + enc.finalize()
@@ -223,6 +223,17 @@ class FirmwareTests(unittest.TestCase):
             extract_xota(package, replace(release, device=device))
         self.assertEqual(caught.exception.code, "device")
 
+    def test_rejects_wrong_channel_variant(self):
+        _, release, _, package = sample()
+        broken = bytearray(package)
+        old = b"Licorice"
+        new = b"SSD1677\x00"
+        for i, (a, b) in enumerate(zip(old, new)):
+            broken[20 + 94 + i] ^= a ^ b
+        with self.assertRaises(AppError) as caught:
+            extract_xota(bytes(broken), release)
+        self.assertEqual(caught.exception.code, "device")
+
     def test_checks_esp_integrity_independently_of_manifest_hash(self):
         image = bytearray(sample_image())
         image[-1] ^= 1
@@ -378,7 +389,7 @@ class NetworkTests(unittest.TestCase):
         _, release, _, package = sample()
         extracted, info = extract_xota(package, release)
         self.assertEqual(info["device_type"], "ESP32S3_X4_TL")
-        self.assertEqual(info["package_variant"], "SSD1677")
+        self.assertEqual(info["package_variant"], "Licorice")
         self.assertTrue(extracted)
 
     def test_x4_classic_xota_metadata_matches_selected_device(self):
@@ -397,14 +408,14 @@ class NetworkTests(unittest.TestCase):
         meta[36] = 1
         meta[38:46] = b"26111202"
         meta[70:84] = b"ESP32S3_X4_CLA"
-        meta[94:101] = b"SSD1677"
+        meta[94:102] = b"Licorice"
         iv = bytes(range(16))
         enc = Cipher(algorithms.AES(derive_key(1)), modes.CTR(iv)).encryptor()
         package = b"XOTA" + iv + enc.update(bytes(meta) + image) + enc.finalize()
         extracted, info = extract_xota(package, classic_release)
         self.assertEqual(extracted, image)
         self.assertEqual(info["device_type"], "ESP32S3_X4_CLA")
-        self.assertEqual(info["package_variant"], "SSD1677")
+        self.assertEqual(info["package_variant"], "Licorice")
 
     def test_query_contains_empty_id_and_no_real_device_identity(self):
         payload, release, _, _ = sample()
