@@ -58,3 +58,90 @@ npm test
 - `502 Upstream request failed`: проверьте доступность официального API/CDN с VPS и журналы службы.
 - Ошибка сети/CORS в браузере: проверьте HTTPS, DNS, сертификат reverse proxy и доступность upstream CDN.
 
+
+## VPS: Ubuntu / Debian, systemd и Nginx
+
+Пример для выделенного HTTPS virtual host. Замените proxy.example.org своим доменом. При существующем SNI stream на порту 443 используйте отдельный внутренний TLS listener вместо второго listener на 443.
+
+1. Установите Node.js 24+ из доверенного источника, nginx и certbot. Проверьте `node --version` и `command -v node`.
+2. Создайте DNS A/AAAA для домена, проверьте доступность портов 80/443 и получите сертификат Let's Encrypt (например, certbot --nginx -d proxy.example.org после настройки HTTP virtual host).
+3. Из корня клонированного репозитория выполните:
+
+```sh
+sudo useradd --system --no-create-home --shell /usr/sbin/nologin xteink-proxy
+sudo install -d -m 755 /opt/xteink-proxy
+sudo cp proxy/{server.js,server.test.js,package.json,.env.example} /opt/xteink-proxy/
+cd /opt/xteink-proxy
+sudo npm install --omit=dev
+sudo cp .env.example .env
+sudo chmod 640 .env
+sudo chown root:xteink-proxy .env
+sudoedit .env
+```
+
+Укажите HOST=127.0.0.1, PORT=8787 и PAGE_ORIGINS с разрешёнными origin. Не открывайте порт 8787 наружу. Запустите npm test перед вводом в эксплуатацию.
+
+Создайте /etc/systemd/system/xteink-proxy.service (путь ExecStart уточните по command -v node):
+
+```ini
+[Unit]
+Description=Xteink restricted CORS bridge
+After=network-online.target
+Wants=network-online.target
+[Service]
+Type=simple
+User=xteink-proxy
+Group=xteink-proxy
+WorkingDirectory=/opt/xteink-proxy
+EnvironmentFile=/opt/xteink-proxy/.env
+ExecStart=/usr/bin/node /opt/xteink-proxy/server.js
+Restart=on-failure
+RestartSec=3
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+[Install]
+WantedBy=multi-user.target
+```
+
+```sh
+sudo systemctl daemon-reload
+sudo systemctl enable --now xteink-proxy
+sudo systemctl status xteink-proxy --no-pager
+sudo journalctl -u xteink-proxy -n 50 --no-pager
+```
+
+В HTTPS server block Nginx с действующим сертификатом добавьте:
+
+```nginx
+location / {
+    proxy_pass http://127.0.0.1:8787;
+    proxy_http_version 1.1;
+    proxy_set_header Host $host;
+    proxy_set_header Origin $http_origin;
+    proxy_set_header Connection "";
+    proxy_buffering off;
+    proxy_read_timeout 60s;
+    access_log off;
+}
+```
+
+Не добавляйте rewrite и URI к proxy_pass: исходный путь /https://... и query должны сохраняться. Не добавляйте wildcard CORS в Nginx. Выполните sudo nginx -t && sudo systemctl reload nginx.
+
+Проверка (замените домен и origin):
+
+```sh
+curl -i -H 'Origin: https://evoll.github.io' 'https://proxy.example.org/https://api-prod.xteink.cc/api/v1/check-update?device_type=ESP32S3_X4_TL_Licorice&current_version=V0.0.0&device_id=&ota_type=1&lng=en'
+curl -i -H 'Origin: https://invalid.example' 'https://proxy.example.org/'
+```
+
+Первый запрос должен вернуть ответ API с точным Access-Control-Allow-Origin, второй — 403. Повторите для всех четырёх моделей из списка выше с соответствующим ota_type. Проверьте скачивание XOTA и SHA-256 извлечённого BIN через браузер.
+
+### Эксплуатация
+
+Origin не является аутентификацией: небраузерный клиент может подставить его. За Nginx встроенный лимит по socket.remoteAddress является общим для локального reverse proxy; для индивидуальных лимитов используйте Nginx limit_req с ключом $binary_remote_addr в http context. Не доверяйте произвольному X-Forwarded-For. Отключите или минимизируйте журналы URL на всех промежуточных прокси. При обновлении сохраните .env, проверьте npm test, замените код, перезапустите службу и повторите smoke test. Не публикуйте .env.
+
+Docker: соберите docker build -t xteink-proxy proxy и запустите docker run --restart unless-stopped --env-file /path/to/.env -e HOST=0.0.0.0 -p 127.0.0.1:8787:8787 xteink-proxy. HTTPS настраивается отдельно.
+
+Адрес bridge необходим браузеру и виден в клиентском коде и сетевых запросах. Удаление его из уведомления о приватности не делает endpoint секретным.
