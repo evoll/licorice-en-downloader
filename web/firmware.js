@@ -199,8 +199,10 @@ export async function extractAndVerify(packageBytes, release, signal) {
   if (metadataDevice !== expectedMetadataDevice) {
     fail(`XOTA target device mismatch: контейнер ${metadataDevice}, ожидается ${expectedMetadataDevice} для канала ${release.channel?.id || "unknown"}.`);
   }
-  if (metadataVariant !== device.variant) {
-    fail(`XOTA panel/variant mismatch: контейнер ${metadataVariant}, выбранный профиль ${device.variant}.`);
+  // XOTA variant denotes the package variant: Licorice or the XTOS panel variant.
+  const expectedMetadataVariant = release.channel?.id === "licorice" ? "Licorice" : device.variant;
+  if (metadataVariant !== expectedMetadataVariant) {
+    fail(`XOTA package variant mismatch: контейнер ${metadataVariant}, ожидается ${expectedMetadataVariant}.`);
   }
   if (image.length !== release.plainSize || hex(await digest(image, signal)) !== release.sha256) fail("Размер или SHA-256 BIN не совпадает с API.");
   checkAbort(signal);
