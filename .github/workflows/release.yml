@@ -2,8 +2,8 @@ name: Windows portable release
 
 on:
   push:
-    tags:
-      - "v0.3.0"
+    branches:
+      - "release-v0.3.0"
 
 permissions:
   contents: write
@@ -37,7 +37,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         shell: bash
         run: |
-          gh release create "${GITHUB_REF_NAME}" dist/XteinkOSDownloader-v0.3.0-windows-x64.zip dist/XteinkOSDownloader-v0.3.0-windows-x64.zip.sha256 \
-            --title "Xteink OS Downloader ${GITHUB_REF_NAME}" \
+          gh release create "v0.3.0" --target "${GITHUB_SHA}" dist/XteinkOSDownloader-v0.3.0-windows-x64.zip dist/XteinkOSDownloader-v0.3.0-windows-x64.zip.sha256 \
+            --title "Xteink OS Downloader v0.3.0" \
             --notes "Windows x64 portable release v0.3.0. Includes X4 Pro and X4 Classic profiles, selectable Licorice EN (Global) and XT/XTOS (Global) channels, local XOTA decryption and BIN validation. Real-device installation has not been verified." \
             --latest
