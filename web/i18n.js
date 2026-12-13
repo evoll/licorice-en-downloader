@@ -1,6 +1,6 @@
 const dictionaries = {
   ru: {
-    "Licorice EN Downloader — Web Firmware Downloader":"Licorice EN Downloader — загрузчик прошивки",
+    "Xteink OS Downloader — Web Firmware Downloader":"Xteink OS Downloader — загрузчик прошивки",
     "Неофициальный проект · XTEINK X4 Pro · Licorice EN (Global)":"Неофициальный проект · XTEINK X4 Pro · Licorice EN (Global)",
     "Получение официальной прошивки, проверка и сохранение BIN прямо в браузере.":"Загрузка официальной прошивки, проверка и сохранение BIN прямо в браузере.",
     "Web Edition · GitHub Pages · Без установки приложения":"Веб-версия · GitHub Pages · Без установки",
@@ -60,7 +60,7 @@ const dictionaries = {
     "Ссылка не относится к выбранному устройству и каналу.":"The URL does not match the selected device and firmware channel.",
     "Официальная HTTPS-ссылка и идентификаторы выбранного устройства и выбранного канала.":"Official HTTPS URL and identifiers for the selected device and firmware channel.",
 
-    "Licorice EN Downloader — Web Firmware Downloader":"Licorice EN Downloader — Web Firmware Downloader",
+    "Xteink OS Downloader — Web Firmware Downloader":"Xteink OS Downloader — Web Firmware Downloader",
     "Unofficial · XTEINK X4 Pro · Licorice EN":"Unofficial · XTEINK X4 Pro · Licorice EN",
     "Получение официальной прошивки, проверка и сохранение BIN прямо в браузере.":"Fetch, verify and save the official firmware BIN directly in your browser.",
     "Web Edition · GitHub Pages · Без установки приложения":"Web Edition · GitHub Pages · No installation required",
@@ -125,7 +125,7 @@ const dictionaries = {
     "Ссылка не относится к выбранному устройству и каналу.":"URLが選択したデバイスとファームウェアチャンネルに一致しません。",
     "Официальная HTTPS-ссылка и идентификаторы выбранного устройства и выбранного канала.":"公式HTTPS URLと選択したデバイスおよびファームウェアチャンネルの識別子。",
 
-    "Licorice EN Downloader — Web Firmware Downloader":"Licorice EN Downloader — Web Firmware Downloader",
+    "Xteink OS Downloader — Web Firmware Downloader":"Xteink OS Downloader — Web Firmware Downloader",
     "Unofficial · XTEINK X4 Pro · Licorice EN":"非公式 · XTEINK X4 Pro · Licorice EN",
     "Получение официальной прошивки, проверка и сохранение BIN прямо в браузере.":"公式ファームウェアを取得・検証し、BINをブラウザーに保存します。",
     "Web Edition · GitHub Pages · Без установки приложения":"Web版 · GitHub Pages · インストール不要",
@@ -227,7 +227,7 @@ export function t(value) {
 }
 function apply() {
   document.documentElement.lang = current;
-  document.title = t("Licorice EN Downloader — Web Firmware Downloader");
+  document.title = t("Xteink OS Downloader — Web Firmware Downloader");
   const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
   const nodes = [];
   while (walker.nextNode()) nodes.push(walker.currentNode);
