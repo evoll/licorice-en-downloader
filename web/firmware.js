@@ -192,7 +192,14 @@ export async function extractAndVerify(packageBytes, release, signal) {
   const view = new DataView(meta.buffer, meta.byteOffset, meta.byteLength);
   if (u32(view, 0) !== release.plainSize || meta[36] !== (release.channel?.otaType ?? device.otaType) || meta[37] !== 0 ||
       hex(meta.subarray(4, 36)) !== release.sha256) fail("Внутренние метаданные XOTA не совпадают с API.");
-  if (cstring(meta.subarray(70, 94), "device") !== device.imageDevice || cstring(meta.subarray(94, 118), "variant") !== device.variant) fail("XOTA предназначен не для выбранного устройства и канала.");
+  const metadataDevice = cstring(meta.subarray(70, 94), "device");
+  const metadataVariant = cstring(meta.subarray(94, 118), "variant");
+  if (metadataDevice !== device.imageDevice) {
+    fail(`XOTA target device mismatch: контейнер ${metadataDevice}, выбранное устройство ${device.imageDevice}.`);
+  }
+  if (metadataVariant !== device.variant) {
+    fail(`XOTA panel/variant mismatch: контейнер ${metadataVariant}, выбранный профиль ${device.variant}.`);
+  }
   if (image.length !== release.plainSize || hex(await digest(image, signal)) !== release.sha256) fail("Размер или SHA-256 BIN не совпадает с API.");
   checkAbort(signal);
   const info = await verifyEspImage(image, device.chip, signal);
