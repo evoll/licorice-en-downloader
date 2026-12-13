@@ -1,10 +1,10 @@
-Licorice EN Downloader v0.2.2 (development build)
+Xteink OS Downloader v0.3.0 (development build)
 
 This fork supports XTEINK X4 Pro and X4 Classic and two Global firmware channels:
 - Licorice EN (Global) — default
 - XT/XTOS (Global)
 
-The Windows portable ZIP is built from this repository's current source. Extract the whole ZIP to a writable folder, then run LicoriceENDownloader.exe.
+The Windows portable ZIP is built from this repository's current source. Extract the whole ZIP to a writable folder, then run XteinkOSDownloader.exe.
 You don't need to install Python. Settings are saved next to the EXE.
 The UI is available in Japanese, English and Russian. It follows the Windows display language by default.
 To change it: Settings > 表示言語 / Language, then restart the app.
