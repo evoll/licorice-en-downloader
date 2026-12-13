@@ -1,6 +1,6 @@
 {
-  "name": "Licorice EN Downloader",
-  "short_name": "Licorice Downloader",
+  "name": "Xteink OS Downloader",
+  "short_name": "Xteink OS Downloader",
   "start_url": "./",
   "display": "standalone",
   "background_color": "#f3f6f2",
