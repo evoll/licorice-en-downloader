@@ -1,4 +1,4 @@
-# Licorice EN Downloader
+# Xteink OS Downloader
 
 日本語 | [English](README.md) | [Русский](docs/ru/index.html)
 
@@ -21,7 +21,7 @@ XTEINK製電子書籍リーダー X4 ProまたはX4 Classic用ファームウェ
 
 ## 使い方
 
-このフォークのポータブルZIPはまだ公開していません。現在のソースを使う場合は、下記の開発・ビルド手順に従ってください。専用ZIPの公開後は、展開して `LicoriceENDownloader.exe` を起動します。
+このフォークのポータブルZIPはまだ公開していません。現在のソースを使う場合は、下記の開発・ビルド手順に従ってください。専用ZIPの公開後は、展開して `XteinkOSDownloader.exe` を起動します。
 導入方法と確認事項は[操作マニュアル](https://evoll.github.io/licorice-en-downloader/manual/)を確認してください。
 
 ![開発版v0.1.1の画面](docs/images/main.jpg)
