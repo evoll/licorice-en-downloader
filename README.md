@@ -13,15 +13,15 @@ An unofficial Windows tool that fetches firmware for the XTEINK X4 Pro and X4 Cl
 
 ## Download
 
-- **Windows portable release:** this repository does not currently publish its own signed or downloadable release ZIP. Do not use the upstream v0.2.1 binary as a substitute: it does not include this fork's channel-selection changes. Build the current source with the instructions below.
+- **Windows portable release:** download the Windows x64 ZIP and SHA-256 checksum from [Releases](https://github.com/evoll/xteink-os-downloader/releases) after the v0.3.0 build completes.
 - [Releases](https://github.com/evoll/xteink-os-downloader/releases)
 - [Manual (English)](https://evoll.github.io/xteink-os-downloader/manual/en/)
 
-There is currently no portable ZIP release for this fork. GitHub's “Code → Download ZIP” contains source code only.
+GitHub’s “Code → Download ZIP” contains source code only; the compiled Windows application is a separate release asset.
 
 ## Usage
 
-A portable ZIP for this fork is not published yet. To use the current code, follow the Development and Building instructions below; after a fork-specific ZIP is published, extract it and run `XteinkOSDownloader.exe`.
+Download the Windows portable ZIP from Releases, extract it, and run `XteinkOSDownloader.exe`. To build from source, follow the Development and Building instructions below.
 See the [manual](https://evoll.github.io/xteink-os-downloader/manual/en/) for installation notes and what to check.
 
 ![Main window with English UI](docs/images/main-en.jpg)
