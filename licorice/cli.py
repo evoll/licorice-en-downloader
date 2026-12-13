@@ -14,7 +14,7 @@ from .service import SaveOptions, acquire
 def main():
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")
-    parser = argparse.ArgumentParser(description=tr("Licorice EN Downloader 開発用CLI"))
+    parser = argparse.ArgumentParser(description=tr("Xteink OS Downloader 開発用CLI"))
     parser.add_argument("--download", type=Path, help=tr("検証済みBINの保存先。省略時は配布情報の照会のみ"))
     parser.add_argument("--overwrite", action="store_true", help=tr("同名ファイルを上書きする"))
     parser.add_argument("--extras", action="store_true", help=tr("XOTA・取得情報も保存"))
