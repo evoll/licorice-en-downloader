@@ -3,6 +3,7 @@ import https from "node:https";
 import { URL } from "node:url";
 import "dotenv/config";
 
+const HOST = process.env.HOST || "127.0.0.1";
 const PORT = Number(process.env.PORT || 8787);
 const PAGE_ORIGINS = (process.env.PAGE_ORIGINS || "").split(",").map((x) => x.trim()).filter(Boolean);
 const API_HOST = "api-prod.xteink.cc";
@@ -86,13 +87,13 @@ function isValidXotaTarget(target) {
   return Boolean(match && MODEL_OTA_TYPES.get(match[1]) === match[2]);
 }
 function targetKind(target) {
-  if (target?.protocol !== "https:") return null;
+  if (target?.protocol !== "https:" || target.username || target.password || target.port || target.hash) return null;
   if (isApiTarget(target) && isValidApiQuery(target.searchParams)) return "api";
   if (isValidXotaTarget(target)) return "file";
   return null;
 }
 function validateRedirect(target, kind) {
-  if (target.protocol !== "https:") return false;
+  if (target.protocol !== "https:" || target.username || target.password || target.port || target.hash) return false;
   if (kind === "api") return isApiTarget(target) && isValidApiQuery(target.searchParams);
   return isValidXotaTarget(target);
 }
@@ -177,4 +178,4 @@ const server = http.createServer((req, res) => {
   requestUpstream(req, res, target, kind);
 });
 
-server.listen(PORT, () => console.log(`Licorice restricted CORS bridge listening on :${PORT}`));
+server.listen(PORT, HOST, () => console.log(`Licorice restricted CORS bridge listening on :${PORT}`));
