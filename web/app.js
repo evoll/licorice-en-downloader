@@ -1,5 +1,5 @@
-import { ReleaseClient, extractAndVerify, DEVICES, DEFAULT_DEVICE, CHANNELS, DEFAULT_CHANNEL } from "./firmware.js";
-import { initI18n, t } from "./i18n.js";
+import { ReleaseClient, extractAndVerify, DEVICES, DEFAULT_DEVICE, CHANNELS, DEFAULT_CHANNEL } from "./firmware.js?v=0.3.0";
+import { initI18n, t } from "./i18n.js?v=0.3.0";
 
 initI18n();
 
