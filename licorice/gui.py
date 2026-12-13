@@ -282,6 +282,7 @@ class Application:
         self.open_button.configure(state="disabled")
         self.status_var.set(tr("デバイスを変更しました。ファームウェアを再確認してください。"))
         self._persist()
+        self.check()
 
     def _channel_changed(self, event=None):
         if self.busy:
@@ -298,6 +299,7 @@ class Application:
         self.open_button.configure(state="disabled")
         self.status_var.set(tr("配布チャンネルを変更しました。ファームウェアを再確認してください。"))
         self._persist()
+        self.check()
 
     def check(self):
         if self.busy or self.closing:
