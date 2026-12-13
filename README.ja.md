@@ -8,21 +8,21 @@ XTEINK製電子書籍リーダー X4 ProまたはX4 Classic用ファームウェ
 
 ## Web版
 
-- [ブラウザー版ファームウェアダウンローダー](https://evoll.github.io/licorice-en-downloader/)
-- [ロシア語マニュアル](https://evoll.github.io/licorice-en-downloader/manual/ru/)
+- [ブラウザー版ファームウェアダウンローダー](https://evoll.github.io/xteink-os-downloader/)
+- [ロシア語マニュアル](https://evoll.github.io/xteink-os-downloader/manual/ru/)
 
 ## ダウンロード
 
 - **Windowsポータブル版：** このリポジトリでは現在、独自の配布ZIPを公開していません。上流のv0.2.1バイナリには本フォークのチャンネル選択機能が含まれないため、代用しないでください。下記の手順で現在のソースからビルドしてください。
-- [配布ページ・リリース情報](https://github.com/evoll/licorice-en-downloader/releases)
-- [日本語の操作マニュアル](https://evoll.github.io/licorice-en-downloader/manual/)
+- [配布ページ・リリース情報](https://github.com/evoll/xteink-os-downloader/releases)
+- [日本語の操作マニュアル](https://evoll.github.io/xteink-os-downloader/manual/)
 
 このフォークには現在ポータブルZIPのリリースがありません。GitHubの「Code → Download ZIP」はソースコードです。
 
 ## 使い方
 
 このフォークのポータブルZIPはまだ公開していません。現在のソースを使う場合は、下記の開発・ビルド手順に従ってください。専用ZIPの公開後は、展開して `XteinkOSDownloader.exe` を起動します。
-導入方法と確認事項は[操作マニュアル](https://evoll.github.io/licorice-en-downloader/manual/)を確認してください。
+導入方法と確認事項は[操作マニュアル](https://evoll.github.io/xteink-os-downloader/manual/)を確認してください。
 
 ![開発版v0.1.1の画面](docs/images/main.jpg)
 
@@ -45,8 +45,8 @@ Rescue OSの入手先：[Rescue OS for X4 Pro — 作者Eさんの配布記事](
 Python 3.10以降、Tkinter、cryptographyを使用します。Windows x64 / Python 3.10.11 / Tcl/Tk 8.6.12で開発・確認しています。正式な対応Windows範囲は確認中です。
 
 ```powershell
-git clone https://github.com/evoll/licorice-en-downloader.git
-cd licorice-en-downloader
+git clone https://github.com/evoll/xteink-os-downloader.git
+cd xteink-os-downloader
 python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements-build.txt
 .\.venv\Scripts\python.exe main.py
@@ -85,7 +85,7 @@ python tools/build.py
 - [バグ調査・修正記録](BUG_AUDIT.md)
 - [第三者表記](THIRD_PARTY_NOTICES.md)
 - [MITライセンス](LICENSE)
-- [不具合・機能・対応機種の要望](https://github.com/evoll/licorice-en-downloader/issues)
+- [不具合・機能・対応機種の要望](https://github.com/evoll/xteink-os-downloader/issues)
 
 不具合報告にはアプリの「詳細・報告用情報」を利用してください。個体バックアップや認証情報の投稿は不要です。XTEINKのFWには本アプリのMITライセンスを適用しません。
 
@@ -94,7 +94,7 @@ python tools/build.py
 
 GitHub Pages向けのWeb版を追加しました（Pages公開設定後に利用可能）。
 
-- **Web版ファームウェア取得ページ：** https://evoll.github.io/licorice-en-downloader/
+- **Web版ファームウェア取得ページ：** https://evoll.github.io/xteink-os-downloader/
 - ブラウザーから公式Global更新APIを照会し、XOTAを直接取得、ローカルで復号・検証した後、検証済みBINを保存します。
 - ファームウェアをリポジトリやGitHub Pagesへ保存・アップロードしません。
 - Web版はダウンローダーであり、USB/シリアル経由の端末書き込みには対応しません。
