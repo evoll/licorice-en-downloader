@@ -194,7 +194,8 @@ export async function extractAndVerify(packageBytes, release, signal) {
       hex(meta.subarray(4, 36)) !== release.sha256) fail("Внутренние метаданные XOTA не совпадают с API.");
   const metadataDevice = cstring(meta.subarray(70, 94), "device");
   const metadataVariant = cstring(meta.subarray(94, 118), "variant");
-  const expectedMetadataDevice = release.channel?.id === "licorice" ? device.licoriceModel : device.model;
+  // XOTA metadata identifies the hardware family, not the API channel model.
+  const expectedMetadataDevice = device.imageDevice;
   if (metadataDevice !== expectedMetadataDevice) {
     fail(`XOTA target device mismatch: контейнер ${metadataDevice}, ожидается ${expectedMetadataDevice} для канала ${release.channel?.id || "unknown"}.`);
   }
