@@ -28,6 +28,7 @@ function bytes(n) {
 }
 function resetRelease() {
   state.release = null;
+  $("fileInfo").textContent = "";
   $("verifiedDownload").classList.add("hidden");
   if (state.verifiedUrl) URL.revokeObjectURL(state.verifiedUrl);
   state.verifiedUrl = null;
@@ -191,7 +192,7 @@ $("channelSelect").addEventListener("change", () => {
   try { localStorage.setItem("licorice-channel", state.channelId); } catch {}
   resetRelease();
   updateDeviceTag();
-  status(t("Канал изменён. Проверьте обновления заново."));
+  void checkRelease();
 });
 $("deviceSelect").addEventListener("change", () => {
   if (state.busy) return;
@@ -201,7 +202,7 @@ $("deviceSelect").addEventListener("change", () => {
   $("deviceName").textContent = DEVICES[state.deviceId].name;
   updateDeviceTag();
   $("targetChip").textContent = "ESP32-S3";
-  status(t("Устройство изменено. Проверьте обновления заново."));
+  void checkRelease();
 });
 $("checkButton").addEventListener("click", checkRelease);
 $("cancelButton").addEventListener("click", () => { if (state.controller) { state.controller.abort(); status(t("Отмена запрошена…"), "warn"); } });
