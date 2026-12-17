@@ -85,7 +85,9 @@ export class ReleaseClient {
       if (["no update available", "no update available."].includes(String(payload.message || "").trim().toLowerCase())) return null;
       fail("API не вернул данные прошивки; значение ответа неизвестно.");
     }
-    const data = payload.data;
+    return this.parse(payload.data);
+  }
+  parse(data) {
     const url = exactUrl(data.download_url, FILE_HOSTS);
     const path = decodePath(url.pathname);
     const apiModel = this.channel.id === "licorice" ? this.device.licoriceModel : this.device.model;
