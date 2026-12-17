@@ -30,6 +30,8 @@ export const CHANNELS = Object.freeze({
 export const DEFAULT_CHANNEL = "licorice";
 const HISTORY_STORAGE_KEY = "xteink-os-downloader:release-history:v1";
 const HISTORY_LIMIT = 24;
+const HISTORY_MAX_BYTES = 1_000_000;
+const HISTORY_MAX_ENTRIES = HISTORY_LIMIT * Object.keys(DEVICES).length * Object.keys(CHANNELS).length;
 const KEY_TABLES = [
   "2a28d5e48a2ba85804a5bf786c8c6391",
   "ea915660e42d5176c2333dea482a53fa"
@@ -177,8 +179,10 @@ export class FirmwareHistoryStore {
   read() {
     if (!this.storage) return [];
     try {
-      const saved = JSON.parse(this.storage.getItem(HISTORY_STORAGE_KEY) || "null");
-      return saved?.schema === 1 && Array.isArray(saved.releases) ? saved.releases : [];
+      const raw = this.storage.getItem(HISTORY_STORAGE_KEY) || "null";
+      if (raw.length > HISTORY_MAX_BYTES) return [];
+      const saved = JSON.parse(raw);
+      return saved?.schema === 1 && Array.isArray(saved.releases) ? saved.releases.slice(0, HISTORY_MAX_ENTRIES) : [];
     } catch { return []; }
   }
   list(client) {
@@ -197,6 +201,9 @@ export class FirmwareHistoryStore {
   }
   remember(release) {
     if (!this.storage || !release?.manifest || !release.device?.id || !release.channel?.id) return false;
+    if (!Object.hasOwn(DEVICES, release.device.id) || !Object.hasOwn(CHANNELS, release.channel.id)) return false;
+    try { release = new ReleaseClient(release.device.id, release.channel.id).parse(release.manifest); }
+    catch { return false; }
     const groups = new Map();
     for (const entry of this.read()) {
       if (!Object.hasOwn(DEVICES, entry?.deviceId) || !Object.hasOwn(CHANNELS, entry?.channelId) || !entry?.manifest) continue;
@@ -218,7 +225,7 @@ export class FirmwareHistoryStore {
       for (const item of releases) entries.push({ deviceId, channelId, manifest: item.manifest });
     }
     try {
-      this.storage.setItem(HISTORY_STORAGE_KEY, JSON.stringify({ schema: 1, releases: entries.slice(0, HISTORY_LIMIT * Object.keys(DEVICES).length * Object.keys(CHANNELS).length) }));
+      this.storage.setItem(HISTORY_STORAGE_KEY, JSON.stringify({ schema: 1, releases: entries.slice(0, HISTORY_MAX_ENTRIES) }));
       return true;
     } catch { return false; }
   }

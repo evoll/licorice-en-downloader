@@ -61,6 +61,7 @@ test("rejects corrupted or cross-channel manifests from browser storage", () => 
   local.setItem("xteink-os-downloader:release-history:v1", JSON.stringify(raw));
 
   assert.deepEqual(history.list(client).map((release) => release.version), ["26121707"]);
+  assert.equal(history.remember({ ...valid, manifest: { ...valid.manifest, download_url: "https://attacker.example/file.xota" } }), false);
   assert.equal(history.remember(valid), true);
   const cleaned = JSON.parse(local.getItem("xteink-os-downloader:release-history:v1"));
   assert.equal(cleaned.releases.length, 2);
@@ -90,4 +91,7 @@ test("handles unavailable and malformed browser storage without breaking the dow
   const malformed = new FirmwareHistoryStore({ getItem: () => "{", setItem() { throw new Error("quota"); } });
   assert.deepEqual(malformed.list(client), []);
   assert.equal(malformed.remember(release), false);
+
+  const oversized = new FirmwareHistoryStore({ getItem: () => " ".repeat(1_000_001), setItem() {} });
+  assert.deepEqual(oversized.list(client), []);
 });
