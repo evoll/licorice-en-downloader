@@ -4,7 +4,7 @@
 
 An unofficial Windows tool that fetches firmware for the XTEINK X4 Pro and X4 Classic e-readers from the official Global update API and saves it as an app BIN for installation with Rescue OS. Choose either Licorice EN (Global, default) or XT/XTOS (Global). The source code is released under the MIT License.
 
-**The desktop application is based on upstream development build v0.2.1; this repository adds X4 Classic and selectable Global firmware channels.** Fetching, extracting, verifying and saving the official release have been tested. Installing the produced BIN on a real device, booting it and choosing a language have not been tested yet.
+**This development branch builds desktop/Web Edition v0.4.0-dev on the v0.3.0 release baseline.** It adds selectable firmware versions backed by manifests previously received by that app or browser. Fetching, extracting, verifying and saving the official release have been tested. Installing the produced BIN on a real device, booting it and choosing a language have not been tested yet.
 
 ## Web Edition
 
@@ -13,7 +13,7 @@ An unofficial Windows tool that fetches firmware for the XTEINK X4 Pro and X4 Cl
 
 ## Download
 
-- **Windows portable release:** download the Windows x64 ZIP and SHA-256 checksum from [Releases](https://github.com/evoll/xteink-os-downloader/releases) after the v0.3.0 build completes.
+- **Latest stable Windows release:** download the v0.3.0 Windows x64 ZIP and SHA-256 checksum from [Releases](https://github.com/evoll/xteink-os-downloader/releases). This development branch targets v0.4.0-dev and is not a published release.
 - [Releases](https://github.com/evoll/xteink-os-downloader/releases)
 - [Manual (English)](https://evoll.github.io/xteink-os-downloader/manual/en/)
 
@@ -36,6 +36,7 @@ The portable app UI is available in Japanese, English and Russian, following the
 - Decrypts and extracts the XOTA, and verifies size, SHA-256, target identifiers and the ESP image.
 - Saves the BIN only after verification succeeds, asks before overwriting files with the same name, and supports cancelling.
 - Optionally also saves the original XOTA and an info JSON.
+- Remembers up to 24 previously received firmware manifests per device/channel in the browser or `release-history.json` beside the desktop app. The official API does not provide a complete downloadable history, so releases this app/browser has never received are not available in the selector.
 - Stores settings next to the EXE. A destination inside the app folder is stored as a relative path.
 - Shows and copies details for bug reports.
 - Japanese, English and Russian UI (Auto, 日本語, English, Русский).

@@ -4,7 +4,7 @@
 
 XTEINK製電子書籍リーダー X4 ProまたはX4 Classic用ファームウェアを公式Global更新APIから取得し、Rescue OSで導入するアプリBINとして保存する、Windows用の非公式ツールです。Licorice EN (Global、初期設定) と XT/XTOS (Global) を選択できます。ソースコードはMITライセンスで公開します。
 
-**デスクトップアプリは上流の開発版 v0.2.1をベースに、このリポジトリでX4 ClassicとGlobalチャンネル選択機能を追加しています。** 公式配布物の取得・抽出・検証・保存は確認していますが、出力BINの実機導入・起動・言語選択は未検証です。
+**この開発ブランチは、v0.3.0をベースにデスクトップ/Web版 v0.4.0-devを開発しています。以前このアプリまたはブラウザーが受信したFWマニフェストから、機種・チャンネルごとに過去のバージョンを選択できます。公式配布物の取得・抽出・検証・保存は確認しています。出力BINの実機導入・起動・言語選択は未検証です。**
 
 ## Web版
 
@@ -13,7 +13,7 @@ XTEINK製電子書籍リーダー X4 ProまたはX4 Classic用ファームウェ
 
 ## ダウンロード
 
-- **Windowsポータブル版：** v0.3.0 の Windows x64 ポータブル ZIP と SHA-256 を Releases ページからダウンロードできます（ビルド完了後）。
+- **最新の安定版：** v0.3.0のWindows x64ポータブルZIPとSHA-256をReleasesからダウンロードできます。この開発ブランチはv0.4.0-devで、まだリリースされていません。
 - [配布ページ・リリース情報](https://github.com/evoll/xteink-os-downloader/releases)
 - [日本語の操作マニュアル](https://evoll.github.io/xteink-os-downloader/manual/)
 
@@ -33,6 +33,7 @@ Rescue OSの入手先：[Rescue OS for X4 Pro — 作者Eさんの配布記事](
 ## 機能
 
 - X4 ProまたはX4 Classicと、Globalファームウェアチャンネル（Licorice EN / XT/XTOS）を選択して配布情報を確認。Licorice ENが初期選択です。
+- 機種・チャンネルごとに、以前受信したマニフェストを最大24件保存してFWバージョンを選択できます。公式APIは完全な過去版ダウンロード履歴を提供しません。
 - XOTAの復号・抽出、サイズ・SHA-256・対象識別情報・ESPイメージの検証。
 - 検証成功後のBIN保存、同名ファイルの上書き確認、キャンセル。
 - 任意で元のXOTAと取得情報JSONを追加保存。
@@ -58,7 +59,7 @@ python -m venv .venv
 python -m unittest discover -s tests -v
 ```
 
-回帰テスト64件を収録しています。ネットワークに接続せず、公式FWをフィクスチャとして同梱することもありません。GUIテストはWindowsの画面環境を使用します。GitHub ActionsでもWindows上で実行します。
+84件のPython回帰テストと、FW履歴を検証する4件のNodeテストを収録しています。ネットワークに接続せず、公式FWをフィクスチャとして同梱することもありません。GUIテストはWindowsの画面環境を使用します。GitHub ActionsでもWindows上で実行します。
 
 ### 開発用CLI
 
