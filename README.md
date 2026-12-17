@@ -108,6 +108,7 @@ A browser edition is available from the GitHub Pages site after the Pages workfl
 
 - **Web firmware downloader:** https://evoll.github.io/xteink-os-downloader/
 - The browser requests the official Global update API, downloads the XOTA directly, decrypts it locally, verifies the selected X4 Pro or X4 Classic image for the chosen Global channel and offers the verified BIN as a browser download.
+- Web Edition `0.4.0-dev` adds a firmware-version selector. It can return to up to 24 previously received manifests per device/channel stored in that browser. XTEINK's update API returns the release currently offered, not a complete downloadable archive, so this does not populate earlier versions the browser has never seen; cached links are still subject to vendor availability and undergo the same verification.
 - No firmware is stored in this repository or uploaded to GitHub Pages.
 - This is a downloader, not a device flasher: it does not connect to USB/serial and does not write to device flash.
 - Direct access is attempted first. If the file CDN blocks JavaScript access through CORS, use the built-in direct-XOTA/manual local-decryption fallback.

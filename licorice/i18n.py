@@ -62,6 +62,13 @@ def font_family() -> str:
 
 EN = {
     "デバイス": "Device",
+    "ファームウェアバージョン": "Firmware version",
+    "先に更新を確認してください": "Check for firmware first",
+    "現在APIが案内する版": "current API version",
+    "以前取得した版": "saved version",
+    "取得済みの版を選択": "Select a saved version",
+    "以前取得したバージョン {version} を選択しました。": "Previously received version {version} selected.",
+    "ファームウェア履歴を保存できません。": "Could not save firmware version history.",
     "ファームウェアチャンネル": "Firmware channel",
     "配布チャンネルを変更しました。ファームウェアを再確認してください。": "Firmware channel changed. Check for firmware again.",
     "対象：{device} ／ {channel}": "Target: {device} / {channel}",
@@ -241,6 +248,13 @@ EN = {
 
 RU = {
 "デバイス":"Устройство",
+"ファームウェアバージョン":"Версия прошивки",
+"先に更新を確認してください":"Сначала проверьте обновления",
+"現在APIが案内する版":"текущая версия API",
+"以前取得した版":"сохранена локально",
+"取得済みの版を選択":"Выберите полученную версию",
+"以前取得したバージョン {version} を選択しました。":"Выбрана ранее полученная версия {version}.",
+"ファームウェア履歴を保存できません。":"Не удалось сохранить историю версий прошивки.",
 "ファームウェアチャンネル":"Канал прошивки",
 "配布チャンネルを変更しました。ファームウェアを再確認してください。":"Канал изменён. Проверьте обновления заново.",
 "対象：{device} ／ {channel}":"Устройство: {device} / {channel}",

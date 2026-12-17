@@ -17,7 +17,7 @@ from licorice.core import AppError, Cancelled, Release, X4_PRO, X4_CLASSIC, CHAN
 from licorice.firmware import derive_key, extract_xota, verify_esp_image
 from licorice.network import Client, ValidatedRedirect
 from licorice.service import SaveOptions, acquire
-from licorice.storage import Settings, atomic_write
+from licorice.storage import Settings, atomic_write, load_release_history, save_release_history
 
 
 def sample_image():
@@ -249,6 +249,15 @@ class FirmwareTests(unittest.TestCase):
 
 
 class StorageAndWorkflowTests(unittest.TestCase):
+    def test_release_history_round_trip_and_rejects_malformed_file(self):
+        with tempfile.TemporaryDirectory() as folder:
+            base = Path(folder)
+            entry = {"device_id": "x4pro", "channel_id": "licorice", "manifest": {"version": "26121707"}}
+            save_release_history(base, [entry])
+            self.assertEqual(load_release_history(base), [entry])
+            (base / "release-history.json").write_text("{", encoding="utf-8")
+            self.assertEqual(load_release_history(base), [])
+
     def test_no_overwrite_without_permission(self):
         with tempfile.TemporaryDirectory() as folder:
             path = Path(folder) / "既存.bin"

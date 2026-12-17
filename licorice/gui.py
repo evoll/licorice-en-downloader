@@ -16,11 +16,11 @@ import webbrowser
 
 from . import APP_NAME, __version__
 from . import i18n
-from .core import AppError, Cancelled, DEVICES, CHANNELS, DEFAULT_CHANNEL
+from .core import AppError, Cancelled, DEVICES, CHANNELS, DEFAULT_CHANNEL, Release
 from .i18n import tr
 from .network import Client
 from .service import SaveOptions, acquire, output_paths
-from .storage import Settings, app_directory
+from .storage import Settings, app_directory, load_release_history, save_release_history
 
 
 class Application:
@@ -33,6 +33,9 @@ class Application:
         i18n.set_language(self.settings.language)
         self.font = i18n.font_family()
         self.release = None
+        self.latest_version = None
+        self.release_history = {}
+        self.release_options = {}
         self.saved_path = None
         self.busy = False
         self.closing = False
@@ -42,6 +45,7 @@ class Application:
         self.worker = None
         self.startup_timers = []
         self._wheel_delta = 0
+        self._load_release_history()
         self.logger = logging.getLogger(f"licorice.{id(self)}")
         self.logger.setLevel(logging.INFO)
         self.logger.propagate = False
@@ -130,8 +134,6 @@ class Application:
         ttk.Label(row, text=tr("公式APIが案内する配布FW"), style="Heading.TLabel").pack(side="left")
         self.check_button = ttk.Button(row, text=tr("再確認"), command=self.check)
         self.check_button.pack(side="right")
-        self.version_var = tk.StringVar(value=tr("配布情報を未確認"))
-        ttk.Label(card, textvariable=self.version_var, style="Version.TLabel").pack(anchor="w", pady=(3, 0))
         self.device_labels = {key: tr(device.name) for key, device in DEVICES.items()}
         device_row = ttk.Frame(card, style="Card.TFrame")
         device_row.pack(fill="x", pady=(8, 2))
@@ -150,6 +152,15 @@ class Application:
             values=list(self.channel_labels.values()), state="readonly", width=24)
         self.channel_box.pack(side="left", padx=(10, 0))
         self.channel_box.bind("<<ComboboxSelected>>", self._channel_changed)
+        version_row = ttk.Frame(card, style="Card.TFrame")
+        version_row.pack(fill="x", pady=(6, 2))
+        ttk.Label(version_row, text=tr("ファームウェアバージョン"), style="Muted.TLabel").pack(side="left")
+        self.version_var = tk.StringVar(value=tr("配布情報を未確認"))
+        self.version_box = ttk.Combobox(version_row, textvariable=self.version_var,
+            values=(), state="readonly", width=32)
+        self.version_box.pack(side="left", padx=(10, 0))
+        self.version_box.bind("<<ComboboxSelected>>", self._version_changed)
+        self._refresh_version_choices()
         self.release_var = tk.StringVar(value=self._target_label())
         ttk.Label(card, textvariable=self.release_var, style="Muted.TLabel").pack(anchor="w")
         self.time_var = tk.StringVar(value=tr("確認日時：—"))
@@ -245,7 +256,7 @@ class Application:
         self.busy = True
         self.cancel.clear()
         self.progress.configure(value=0)
-        for button in (self.check_button, self.download_button, self.choose_button, self.settings_button, self.device_box, self.channel_box):
+        for button in (self.check_button, self.download_button, self.choose_button, self.settings_button, self.device_box, self.channel_box, self.version_box):
             button.configure(state="disabled")
         self.cancel_button.configure(state="normal")
         def run():
@@ -267,13 +278,93 @@ class Application:
         channel = CHANNELS.get(self.settings.channel_id, CHANNELS[DEFAULT_CHANNEL])
         return tr("対象：{device} ／ {channel}", device=device.name, channel=tr(channel.name))
 
+    def _load_release_history(self):
+        for entry in load_release_history(self.base):
+            device = DEVICES.get(entry.get("device_id"))
+            channel = CHANNELS.get(entry.get("channel_id"))
+            manifest = entry.get("manifest")
+            if not device or not channel or not isinstance(manifest, dict):
+                continue
+            try:
+                release = Release.parse({"code": 0, "data": manifest}, device, channel)
+            except AppError:
+                continue
+            key = (device.id, channel.id)
+            bucket = self.release_history.setdefault(key, [])
+            if all(item.version != release.version for item in bucket):
+                bucket.append(release)
+
+    def _current_history(self):
+        return self.release_history.get((self.settings.device_id, self.settings.channel_id), [])
+
+    def _refresh_version_choices(self, selected_version=None):
+        choices = list(self._current_history())
+        if self.release and self.release.device.id == self.settings.device_id and self.release.channel.id == self.settings.channel_id:
+            choices = [self.release] + [item for item in choices if item.version != self.release.version]
+        self.release_options = {}
+        labels = []
+        for release in choices:
+            suffix = tr("現在APIが案内する版") if release.version == self.latest_version else tr("以前取得した版")
+            label = f"{release.version} — {suffix}"
+            self.release_options[label] = release
+            labels.append(label)
+        self.version_box.configure(values=labels)
+        match = next((label for label, item in self.release_options.items()
+                      if item.version == selected_version), None)
+        placeholder = tr("取得済みの版を選択") if labels else tr("先に更新を確認してください")
+        self.version_var.set(match or placeholder)
+
+    def _remember_release(self, release):
+        key = (release.device.id, release.channel.id)
+        bucket = [item for item in self.release_history.get(key, []) if item.version != release.version]
+        bucket.insert(0, release)
+        self.release_history[key] = bucket[:24]
+        entries = []
+        for (device_id, channel_id), releases in self.release_history.items():
+            for item in releases:
+                entries.append({"device_id": device_id, "channel_id": channel_id, "manifest": {
+                    "version": item.version, "download_url": item.url, "size": item.size,
+                    "plain_size": item.plain_size, "ota_type": item.ota_type,
+                    "ota_format": "encrypted_v1", "plain_sha256": item.sha256,
+                    "checksum": {"sha256": item.sha256}, "change_log": item.changelog,
+                    "upload_time": item.uploaded
+                }})
+        try:
+            save_release_history(self.base, entries)
+        except AppError:
+            self.logger.info("could not persist release history")
+
+    def _show_release(self, release):
+        self.release = release
+        self._refresh_version_choices(release.version)
+        self.release_var.set(tr("{device} ／ {channel}　転送サイズ：{size:,} バイト", device=release.device.name,
+                                channel=release.channel.name, size=release.size))
+        self.time_var.set(tr("確認：{checked}　配布日時（配布元表記）：{uploaded}",
+                             checked=self._local_time(release.checked), uploaded=release.uploaded or tr("不明")))
+        self.filename_var.set(tr("保存するファイル：{name}", name=release.stem + ".bin"))
+        self._set_changelog(release.changelog or tr("更新内容の記載はありません。"))
+        self.download_button.configure(state="normal" if not self.busy else "disabled")
+
+    def _version_changed(self, event=None):
+        if self.busy:
+            return
+        release = self.release_options.get(self.version_var.get())
+        if not release:
+            return
+        self._show_release(release)
+        if release.version == self.latest_version:
+            self.status_var.set(tr("配布情報を確認しました。保存先を確認し、ダウンロードしてください。"))
+        else:
+            self.status_var.set(tr("以前取得したバージョン {version} を選択しました。", version=release.version))
+
     def _device_changed(self, event=None):
         if self.busy:
             return
         selected = self.device_var.get()
         self.settings.device_id = next((key for key, label in self.device_labels.items() if label == selected), "x4pro")
         self.release = None
-        self.version_var.set(tr("配布情報を未確認"))
+        self.latest_version = None
+        self._refresh_version_choices()
         self.release_var.set(self._target_label())
         self.time_var.set(tr("確認日時：—"))
         self.filename_var.set(tr("保存するファイル：配布情報の取得後に表示"))
@@ -290,7 +381,8 @@ class Application:
         selected = self.channel_var.get()
         self.settings.channel_id = next((key for key, label in self.channel_labels.items() if label == selected), DEFAULT_CHANNEL)
         self.release = None
-        self.version_var.set(tr("配布情報を未確認"))
+        self.latest_version = None
+        self._refresh_version_choices()
         self.release_var.set(self._target_label())
         self.time_var.set(tr("確認日時：—"))
         self.filename_var.set(tr("保存するファイル：配布情報の取得後に表示"))
@@ -371,17 +463,16 @@ class Application:
                 elif kind == "success":
                     operation, result = value
                     if operation == "check":
-                        self.release = result
                         if result:
-                            self.version_var.set(result.version)
-                            self.release_var.set(tr("{device} ／ {channel}　転送サイズ：{size:,} バイト", device=result.device.name, channel=result.channel.name, size=result.size))
-                            self.time_var.set(tr("確認：{checked}　配布日時（配布元表記）：{uploaded}",
-                               checked=self._local_time(result.checked), uploaded=result.uploaded or tr("不明")))
-                            self.filename_var.set(tr("保存するファイル：{name}", name=result.stem + ".bin"))
-                            self._set_changelog(result.changelog or tr("更新内容の記載はありません。"))
+                            self.latest_version = result.version
+                            self._remember_release(result)
+                            self._show_release(result)
                             self.status_var.set(tr("配布情報を確認しました。保存先を確認し、ダウンロードしてください。"))
                             self.report = self._report_header() + tr("\n配布情報の取得：成功")
                         else:
+                            self.release = None
+                            self.latest_version = None
+                            self._refresh_version_choices()
                             self.version_var.set(tr("現在の配布物はありません"))
                             self.release_var.set(self._target_label())
                             self.time_var.set(tr("今回の照会では更新なしの応答でした。"))
@@ -403,7 +494,7 @@ class Application:
                 elif kind == "idle":
                     self.busy = False
                     self.cancel_button.configure(state="disabled")
-                    for button in (self.check_button, self.choose_button, self.settings_button, self.device_box, self.channel_box):
+                    for button in (self.check_button, self.choose_button, self.settings_button, self.device_box, self.channel_box, self.version_box):
                         button.configure(state="normal")
                     self.download_button.configure(state="normal" if self.release else "disabled")
         except queue.Empty:

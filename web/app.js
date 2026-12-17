@@ -1,5 +1,5 @@
-import { ReleaseClient, extractAndVerify, DEVICES, DEFAULT_DEVICE, CHANNELS, DEFAULT_CHANNEL } from "./firmware.js?v=0.3.0";
-import { initI18n, t } from "./i18n.js?v=0.3.0";
+import { ReleaseClient, FirmwareHistoryStore, extractAndVerify, DEVICES, DEFAULT_DEVICE, CHANNELS, DEFAULT_CHANNEL } from "./firmware.js?v=0.4.0-dev";
+import { initI18n, t } from "./i18n.js?v=0.4.0-dev";
 
 initI18n();
 
@@ -8,10 +8,12 @@ let savedDevice = DEFAULT_DEVICE;
 try { if (["x4pro", "x4classic"].includes(localStorage.getItem("licorice-device"))) savedDevice = localStorage.getItem("licorice-device"); } catch {}
 let savedChannel = DEFAULT_CHANNEL;
 try { if (Object.hasOwn(CHANNELS, localStorage.getItem("licorice-channel"))) savedChannel = localStorage.getItem("licorice-channel"); } catch {}
-const state = { release: null, busy: false, controller: null, deviceId: savedDevice, channelId: savedChannel, verifiedUrl: null };
+const history = new FirmwareHistoryStore();
+const state = { release: null, latestVersion: null, releasesByVersion: new Map(), busy: false, controller: null, deviceId: savedDevice, channelId: savedChannel, verifiedUrl: null };
 $("deviceSelect").value = state.deviceId;
 $("channelSelect").value = state.channelId;
 $("deviceName").textContent = DEVICES[state.deviceId].name;
+$("versionSelect").setAttribute("aria-label", t("Версия прошивки"));
 function updateDeviceTag() {
   $("deviceTag").textContent = t("Неофициальный проект · {device} · {channel}").replace("{device}", DEVICES[state.deviceId].name).replace("{channel}", CHANNELS[state.channelId].name);
 }
@@ -28,6 +30,7 @@ function bytes(n) {
 }
 function resetRelease() {
   state.release = null;
+  state.latestVersion = null;
   $("fileInfo").textContent = "";
   $("verifiedDownload").classList.add("hidden");
   if (state.verifiedUrl) URL.revokeObjectURL(state.verifiedUrl);
@@ -35,7 +38,7 @@ function resetRelease() {
   $("corsFallback").classList.add("hidden");
   $("xotaFileInput").value = "";
   $("downloadButton").disabled = true;
-  for (const id of ["version", "packageSize", "imageSize", "uploaded", "sha"]) $(id).textContent = "—";
+  for (const id of ["packageSize", "imageSize", "uploaded", "sha"]) $(id).textContent = "—";
   $("changelog").textContent = t("Нет актуальной информации.");
 }
 function setCancelable(value) { $("cancelButton").disabled = !value; }
@@ -44,26 +47,78 @@ function setBusy(value) {
   state.busy = value;
   $("deviceSelect").disabled = value;
   $("channelSelect").disabled = value;
+  $("versionSelect").disabled = value || state.releasesByVersion.size === 0;
   $("checkButton").disabled = value;
   $("downloadButton").disabled = value || !state.release;
+}
+function clientForSelection() { return new ReleaseClient(state.deviceId, state.channelId); }
+function refreshVersionChoices(client, current = null, selected = "") {
+  const cached = history.list(client);
+  const choices = [];
+  if (current) choices.push(current);
+  for (const release of cached) {
+    if (!choices.some((item) => item.version === release.version)) choices.push(release);
+  }
+  state.releasesByVersion = new Map(choices.map((release) => [release.version, release]));
+  const select = $("versionSelect");
+  select.replaceChildren();
+  if (!choices.length) {
+    const option = document.createElement("option");
+    option.value = "";
+    option.textContent = t("Сначала проверьте обновления");
+    select.append(option);
+    select.value = "";
+    select.disabled = true;
+    return;
+  }
+  for (const release of choices) {
+    const option = document.createElement("option");
+    option.value = release.version;
+    option.textContent = release.version + (release.version === state.latestVersion ? ` — ${t("текущая версия API")}` : ` — ${t("сохранена в этом браузере")}`);
+    select.append(option);
+  }
+  select.value = state.releasesByVersion.has(selected) ? selected : "";
+  select.disabled = state.busy;
+}
+function showRelease(release) {
+  state.release = release;
+  $("xotaFallbackLink").href = release.url;
+  $("packageSize").textContent = bytes(release.size);
+  $("imageSize").textContent = bytes(release.plainSize);
+  $("uploaded").textContent = release.uploaded || t("Не указана API");
+  $("sha").textContent = release.sha256;
+  $("changelog").textContent = release.changelog || t("Описание обновления отсутствует.");
+  $("downloadButton").disabled = state.busy;
+}
+function selectRelease() {
+  if (state.busy) return;
+  const release = state.releasesByVersion.get($("versionSelect").value);
+  if (!release) return;
+  showRelease(release);
+  if (release.version === state.latestVersion) {
+    status(t("Получены данные официальной прошивки {device} {channel}. Можно загружать BIN.").replace("{device}", DEVICES[state.deviceId].name).replace("{channel}", CHANNELS[state.channelId].name));
+  } else {
+    status(t("Выбрана ранее полученная версия {version}.").replace("{version}", release.version), "warn");
+  }
 }
 async function checkRelease() {
   if (state.busy) return;
   setBusy(true); state.controller = new AbortController(); setCancelable(true);
-  resetRelease(); $("progress").classList.add("hidden"); status(t("Запрос к официальному Global API…"));
+  resetRelease();
+  const client = clientForSelection();
+  refreshVersionChoices(client);
+  $("progress").classList.add("hidden"); status(t("Запрос к официальному Global API…"));
   try {
-    const client = new ReleaseClient(state.deviceId, state.channelId);
     const release = await client.check(state.controller.signal);
-    if (!release) { status(t("Официальный API не сообщил о доступной прошивке."), "warn"); return; }
-    state.release = release;
-    $("xotaFallbackLink").href = release.url;
-    $("version").textContent = release.version;
-    $("packageSize").textContent = bytes(release.size);
-    $("imageSize").textContent = bytes(release.plainSize);
-    $("uploaded").textContent = release.uploaded || t("Не указана API");
-    $("sha").textContent = release.sha256;
-    $("changelog").textContent = release.changelog || t("Описание обновления отсутствует.");
-    $("downloadButton").disabled = false;
+    if (!release) {
+      refreshVersionChoices(client);
+      status(t("Официальный API не сообщил о доступной прошивке."), "warn");
+      return;
+    }
+    state.latestVersion = release.version;
+    history.remember(release);
+    refreshVersionChoices(client, release, release.version);
+    showRelease(release);
     $("corsFallback").classList.add("hidden");
     status(t("Получены данные официальной прошивки {device} {channel}. Можно загружать BIN.").replace("{device}", DEVICES[state.deviceId].name).replace("{channel}", CHANNELS[state.channelId].name));
   } catch (error) {
@@ -191,6 +246,7 @@ $("channelSelect").addEventListener("change", () => {
   state.channelId = $("channelSelect").value;
   try { localStorage.setItem("licorice-channel", state.channelId); } catch {}
   resetRelease();
+  refreshVersionChoices(clientForSelection());
   updateDeviceTag();
   void checkRelease();
 });
@@ -199,10 +255,17 @@ $("deviceSelect").addEventListener("change", () => {
   state.deviceId = $("deviceSelect").value;
   try { localStorage.setItem("licorice-device", state.deviceId); } catch {}
   resetRelease();
+  refreshVersionChoices(clientForSelection());
   $("deviceName").textContent = DEVICES[state.deviceId].name;
   updateDeviceTag();
   $("targetChip").textContent = "ESP32-S3";
   void checkRelease();
+});
+$("versionSelect").addEventListener("change", selectRelease);
+window.addEventListener("licorice-language-change", () => {
+  $("versionSelect").setAttribute("aria-label", t("Версия прошивки"));
+  const selected = $("versionSelect").value;
+  refreshVersionChoices(clientForSelection(), state.releasesByVersion.get(state.latestVersion) || null, selected);
 });
 $("checkButton").addEventListener("click", checkRelease);
 $("cancelButton").addEventListener("click", () => { if (state.controller) { state.controller.abort(); status(t("Отмена запрошена…"), "warn"); } });

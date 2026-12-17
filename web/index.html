@@ -18,6 +18,7 @@
     main{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(270px,.65fr);gap:18px;margin-top:18px}.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:22px;box-shadow:0 8px 24px #172a1c0b}
     h2{font-size:1.15rem;margin:0 0 14px}h3{font-size:1rem;margin:20px 0 6px}.row{display:flex;justify-content:space-between;gap:14px;padding:10px 0;border-bottom:1px solid var(--line)}.row:last-child{border:0}.label{color:var(--muted)}.value{text-align:right;font-weight:600;overflow-wrap:anywhere}
     select{font:inherit;font-weight:650;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:5px 8px;background:#fff;max-width:100%}.changelog{white-space:pre-wrap;overflow-wrap:anywhere;background:#f7f9f7;border:1px solid var(--line);border-radius:10px;padding:12px;max-height:180px;overflow:auto;color:#34493b}
+    .version-row .value{min-width:0;max-width:68%}.version-row select{width:100%}
     button{border:0;border-radius:10px;padding:12px 16px;font:inherit;font-weight:650;cursor:pointer;background:var(--green);color:white}button.secondary{background:var(--soft);color:var(--green);border:1px solid #c5d8ca}button:disabled{opacity:.48;cursor:not-allowed}.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
     .status{padding:12px 14px;border-radius:10px;background:var(--soft);margin-top:14px;min-height:48px;overflow-wrap:anywhere}.status.error{background:#ffeded;color:var(--danger)}.status.warn{background:var(--warn);color:#674d15}
     progress{width:100%;height:12px;margin:12px 0;accent-color:var(--accent)}.small{font-size:.88rem;color:var(--muted)}.notice{background:var(--warn);border-left:4px solid #bf8621;padding:12px 14px;border-radius:7px;margin-top:16px}
@@ -47,8 +48,9 @@
     <h2>Информация о прошивке</h2>
     <div class="row"><label class="label" for="deviceSelect">Устройство</label><span class="value"><select id="deviceSelect" aria-label="Устройство"><option value="x4pro">XTEINK X4 Pro</option><option value="x4classic">XTEINK X4 Classic</option></select></span></div>
     <div class="row"><label class="label" for="channelSelect">Канал</label><span class="value"><select id="channelSelect" aria-label="Канал"><option value="licorice">Licorice EN (Global)</option><option value="xtos">XT/XTOS (Global)</option></select></span></div>
-    <div class="row"><span class="label">Версия приложения</span><span class="value">Web Edition 0.3.0</span></div>
-    <div class="row"><span class="label">Доступная версия FW</span><span class="value" id="version">—</span></div>
+    <div class="row"><span class="label">Версия приложения</span><span class="value">Web Edition 0.4.0-dev</span></div>
+    <div class="row version-row"><label class="label" for="versionSelect">Версия прошивки</label><span class="value"><select id="versionSelect" aria-label="Версия прошивки" disabled><option value="">Сначала проверьте обновления</option></select></span></div>
+    <p class="small" data-i18n="Список содержит текущую версию и релизы, которые этот браузер ранее получил от официального API. Полного архива для скачивания API не предоставляет.">Список содержит текущую версию и релизы, которые этот браузер ранее получил от официального API. Полного архива для скачивания API не предоставляет.</p>
     <div class="row"><span class="label">Размер XOTA</span><span class="value" id="packageSize">—</span></div>
     <div class="row"><span class="label">Размер BIN</span><span class="value" id="imageSize">—</span></div>
     <div class="row"><span class="label">Дата публикации</span><span class="value" id="uploaded">—</span></div>
@@ -98,6 +100,6 @@
   // Production CORS bridge; keep this before app.js so firmware.js can read it.
   globalThis.LICORICE_PROXY_BASE_URL = "https://crs-proxy.awg-home.ru";
 </script>
-<script type="module" src="./app.js?v=0.3.0"></script>
+<script type="module" src="./app.js?v=0.4.0-dev"></script>
 </body>
 </html>

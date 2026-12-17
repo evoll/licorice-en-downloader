@@ -28,6 +28,8 @@ export const CHANNELS = Object.freeze({
   xtos: Object.freeze({ id: "xtos", name: "XT/XTOS (Global)", otaType: 0, filename: "XTOS", suffix: "Global" })
 });
 export const DEFAULT_CHANNEL = "licorice";
+const HISTORY_STORAGE_KEY = "xteink-os-downloader:release-history:v1";
+const HISTORY_LIMIT = 24;
 const KEY_TABLES = [
   "2a28d5e48a2ba85804a5bf786c8c6391",
   "ea915660e42d5176c2333dea482a53fa"
@@ -88,6 +90,8 @@ export class ReleaseClient {
     return this.parse(payload.data);
   }
   parse(data) {
+    if (!data || typeof data !== "object" || Array.isArray(data)) fail("API не вернул данные прошивки; значение ответа неизвестно.");
+    if (typeof data.download_url !== "string" || data.download_url.length > 4096) fail("API вернул некорректный URL прошивки (ожидался HTTPS-адрес официального сервера).");
     const url = exactUrl(data.download_url, FILE_HOSTS);
     const path = decodePath(url.pathname);
     const apiModel = this.channel.id === "licorice" ? this.device.licoriceModel : this.device.model;
@@ -102,13 +106,26 @@ export class ReleaseClient {
     if (typeof data.plain_sha256 !== "string" || !/^[0-9a-f]{64}$/i.test(data.plain_sha256)) fail("Некорректный SHA-256 из API.");
     const alternate = data.checksum?.sha256;
     if (alternate && (typeof alternate !== "string" || !/^[0-9a-f]{64}$/i.test(alternate) || alternate.toLowerCase() !== data.plain_sha256.toLowerCase())) fail("SHA-256 из API не совпадают.");
+    const manifest = {
+      version: data.version,
+      download_url: url.href,
+      size: data.size,
+      plain_size: data.plain_size,
+      ota_type: data.ota_type,
+      ota_format: data.ota_format,
+      plain_sha256: data.plain_sha256.toLowerCase(),
+      checksum: data.checksum?.sha256 ? { sha256: data.checksum.sha256.toLowerCase() } : undefined,
+      upload_time: typeof data.upload_time === "string" ? data.upload_time.slice(0, 128) : "",
+      change_log: typeof data.change_log === "string" ? data.change_log.slice(0, 10_000) : ""
+    };
     return {
       device: this.device, version: data.version, url: url.href, size: data.size, plainSize: data.plain_size,
       stem: `XT_${this.channel.filename}_${data.version}_${this.device.filename}_${this.channel.suffix}`,
       channel: this.channel,
       sha256: data.plain_sha256.toLowerCase(),
       uploaded: typeof data.upload_time === "string" ? data.upload_time : "",
-      changelog: typeof data.change_log === "string" ? data.change_log : ""
+      changelog: typeof data.change_log === "string" ? data.change_log : "",
+      manifest
     };
   }
   async download(release, signal, progress) {
@@ -142,6 +159,71 @@ export class ReleaseClient {
     return result;
   }
 }
+
+/**
+ * XTEINK's update endpoint only returns the release currently offered by the
+ * API. Keep manifests previously observed by this browser so users can return
+ * to them later; every stored record is revalidated against the selected
+ * device and channel before it is offered for download.
+ */
+export class FirmwareHistoryStore {
+  constructor(storage) {
+    if (storage !== undefined) this.storage = storage;
+    else {
+      try { this.storage = globalThis.localStorage; }
+      catch { this.storage = null; }
+    }
+  }
+  read() {
+    if (!this.storage) return [];
+    try {
+      const saved = JSON.parse(this.storage.getItem(HISTORY_STORAGE_KEY) || "null");
+      return saved?.schema === 1 && Array.isArray(saved.releases) ? saved.releases : [];
+    } catch { return []; }
+  }
+  list(client) {
+    const seen = new Set();
+    const releases = [];
+    for (const entry of this.read()) {
+      if (entry?.deviceId !== client.device.id || entry?.channelId !== client.channel.id || !entry.manifest) continue;
+      try {
+        const release = client.parse(entry.manifest);
+        if (seen.has(release.version)) continue;
+        seen.add(release.version);
+        releases.push(release);
+      } catch { /* Treat browser storage as untrusted input. */ }
+    }
+    return releases;
+  }
+  remember(release) {
+    if (!this.storage || !release?.manifest || !release.device?.id || !release.channel?.id) return false;
+    const groups = new Map();
+    for (const entry of this.read()) {
+      if (!Object.hasOwn(DEVICES, entry?.deviceId) || !Object.hasOwn(CHANNELS, entry?.channelId) || !entry?.manifest) continue;
+      const client = new ReleaseClient(entry.deviceId, entry.channelId);
+      try {
+        const checked = client.parse(entry.manifest);
+        const key = `${entry.deviceId}:${entry.channelId}`;
+        const bucket = groups.get(key) || [];
+        if (!bucket.some((item) => item.version === checked.version) && bucket.length < HISTORY_LIMIT) bucket.push(checked);
+        groups.set(key, bucket);
+      } catch { /* Do not preserve corrupt or mismatched cached manifests. */ }
+    }
+    const currentKey = `${release.device.id}:${release.channel.id}`;
+    const bucket = (groups.get(currentKey) || []).filter((item) => item.version !== release.version);
+    groups.set(currentKey, [release, ...bucket].slice(0, HISTORY_LIMIT));
+    const entries = [];
+    for (const [key, releases] of groups) {
+      const [deviceId, channelId] = key.split(":");
+      for (const item of releases) entries.push({ deviceId, channelId, manifest: item.manifest });
+    }
+    try {
+      this.storage.setItem(HISTORY_STORAGE_KEY, JSON.stringify({ schema: 1, releases: entries.slice(0, HISTORY_LIMIT * Object.keys(DEVICES).length * Object.keys(CHANNELS).length) }));
+      return true;
+    } catch { return false; }
+  }
+}
+
 function deriveKey(channel) {
   if (!Number.isInteger(channel) || channel < 0 || channel >= KEY_TABLES.length) fail("Неподдерживаемый тип OTA.");
   const table = fromHex(KEY_TABLES[channel]);
