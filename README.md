@@ -64,7 +64,7 @@ UI text lives in [`licorice/i18n.py`](licorice/i18n.py). The Japanese strings in
 python -m unittest discover -s tests -v
 ```
 
-64 regression tests. They make no network connections and don't bundle official firmware as fixtures. GUI tests need a Windows desktop session and run in both Japanese and English. They also run on Windows in GitHub Actions.
+84 Python regression tests and four Node tests for browser firmware history. They make no network connections and don't bundle official firmware as fixtures. GUI tests need a Windows desktop session and run in both Japanese and English; GitHub Actions provides that Windows environment.
 
 ### Development CLI
 
