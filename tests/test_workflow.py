@@ -15,7 +15,7 @@ from cryptography.hazmat.primitives.ciphers import Cipher, algorithms, modes
 
 from licorice.core import AppError, Cancelled, Release, X4_PRO, X4_CLASSIC, CHANNELS, DEFAULT_CHANNEL, validate_url
 from licorice.archive import ArchivedPackage
-from licorice.firmware import derive_key, extract_xota, verify_esp_image
+from licorice.firmware import derive_key, extract_archived_app, extract_xota, verify_esp_image
 from licorice.network import Client, ValidatedRedirect
 from licorice.service import SaveOptions, acquire
 from licorice.storage import Settings, atomic_write, load_release_history, save_release_history
@@ -36,6 +36,20 @@ def sample_image():
         xor ^= byte
     image += b"\0" * ((15 - len(image) % 16) % 16) + bytes([xor])
     return image + hashlib.sha256(image).digest()
+
+
+def sample_full_flash_image(app=None):
+    app = app or sample_image()
+    prefix = bytearray(0x10000)
+    boot = sample_image()
+    prefix[:len(boot)] = boot
+    entry = bytearray(32)
+    entry[:4] = b"\xaa\x50\x00\x10"
+    struct.pack_into("<II", entry, 4, 0x10000, 0x7e0000)
+    entry[12:16] = b"app0"
+    prefix[0x8000:0x8020] = entry
+    prefix[0x8020:0x8040] = b"\xff" * 32
+    return bytes(prefix) + app
 
 
 def sample():
@@ -245,6 +259,19 @@ class FirmwareTests(unittest.TestCase):
         with self.assertRaises(AppError):
             verify_esp_image(bytes(image), 9)
 
+    def test_extracts_app0_from_validated_full_flash_package(self):
+        app = sample_image()
+        extracted, details = extract_archived_app(sample_full_flash_image(app), 9, 0x7e0000)
+        self.assertEqual(extracted, app)
+        self.assertEqual(details["archive_format"], "full-flash")
+        self.assertEqual(details["app_offset"], 0x10000)
+
+    def test_rejects_full_flash_with_wrong_app0_partition(self):
+        image = bytearray(sample_full_flash_image())
+        struct.pack_into("<I", image, 0x8000 + 4, 0x20000)
+        with self.assertRaises(AppError):
+            extract_archived_app(bytes(image), 9, 0x7e0000)
+
     def test_rejects_wrong_chip_missing_descriptor_and_extra_padding(self):
         image = sample_image()
         for content, chip in [(image, 5), (image + b"\xff" * 16, 9),
@@ -254,15 +281,16 @@ class FirmwareTests(unittest.TestCase):
 
 
 class StorageAndWorkflowTests(unittest.TestCase):
-    def test_acquires_and_verifies_raw_official_archive_bin_without_xota_output(self):
+    def test_extracts_app_image_from_official_full_flash_archive_without_xota_output(self):
         image = sample_image()
+        full_image = sample_full_flash_image(image)
         archive = ArchivedPackage(
             X4_PRO, "26102901", "xtos_licorice", "XT Licorice",
             "https://overseas-cdn-file.xteink.com/admin_uploads/firmware/full/202611/05/release/X4PRO_full-ABC.bin",
-            len(image), "public", 1_790_165_567)
+            len(full_image), "public", 1_790_165_567)
         with tempfile.TemporaryDirectory() as folder:
             result = acquire(archive, Path(folder), SaveOptions(xota=True, metadata=True),
-                             threading.Event(), client=FakeClient(image))
+                             threading.Event(), client=FakeClient(full_image))
             self.assertEqual(result.path.read_bytes(), image)
             self.assertTrue(result.verification["plain_sha256"])
             self.assertFalse(result.verification["source_checksum_published"])
@@ -270,7 +298,7 @@ class StorageAndWorkflowTests(unittest.TestCase):
             self.assertTrue(list(Path(folder).glob("*.json")))
 
     def test_archive_vendor_checksum_mismatch_prevents_saving(self):
-        image = sample_image()
+        image = sample_full_flash_image()
         archive = ArchivedPackage(
             X4_PRO, "26102901", "xtos_licorice", "XT Licorice",
             "https://overseas-cdn-file.xteink.com/admin_uploads/firmware/full/202611/05/release/X4PRO_full-ABC.bin",

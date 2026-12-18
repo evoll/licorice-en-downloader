@@ -13,7 +13,7 @@ from urllib.parse import urlsplit, urlunsplit
 from . import APP_NAME, __version__
 from .core import AppError, Release
 from .archive import ArchivedPackage
-from .firmware import extract_xota, verify_esp_image
+from .firmware import extract_archived_app, extract_xota
 from .network import Client, check_cancel
 from .storage import atomic_write
 from .i18n import tr
@@ -68,15 +68,17 @@ def acquire(release: Release, directory: Path, options: SaveOptions,
                    lambda current, total: emit("progress", (current, total))))
     check_cancel(cancel)
     if isinstance(release, ArchivedPackage):
-        emit("stage", tr("公式アーカイブのBINを検証しています…"))
-        image = package
-        digest = hashlib.sha256(image).hexdigest()
-        if release.checksum_sha256 and digest != release.checksum_sha256:
+        emit("stage", tr("公式アーカイブの全体イメージを検証しています…"))
+        source_digest = hashlib.sha256(package).hexdigest()
+        if release.checksum_sha256 and source_digest != release.checksum_sha256:
             raise AppError("hash", tr("公式アーカイブのSHA-256とダウンロード内容が一致しません。"))
-        verification = verify_esp_image(image, release.device.esp_chip)
+        image, verification = extract_archived_app(package, release.device.esp_chip,
+                                                   release.device.max_image)
+        digest = hashlib.sha256(image).hexdigest()
         verification.update({"plain_sha256": digest, "source_sha256": release.checksum_sha256,
                              "source_checksum_published": bool(release.checksum_sha256),
-                             "verification_scope": "ESP image structure, chip ID, XOR checksum and SHA-256 trailer"})
+                             "archive_sha256": source_digest,
+                             "verification_scope": tr("全体イメージの構成、ブートローダー、app0パーティション、チップID、XOR、アプリ末尾SHA-256")})
     else:
         emit("stage", tr("XOTAを復号・抽出し、BINを検証しています…"))
         image, verification = extract_xota(package, release)

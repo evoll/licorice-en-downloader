@@ -19,6 +19,7 @@ function proxyUrl(url) {
 const API_HOST = "api-prod.xteink.cc";
 const FILE_HOSTS = Object.freeze(["overseas-static-file.oss-ap-southeast-1.aliyuncs.com", "overseas-cdn-file.xteink.com"]);
 const ARCHIVE_HOST = "overseas-cdn-file.xteink.com";
+const ARCHIVE_APP_OFFSET = 0x10000;
 const ARCHIVE_MODELS = Object.freeze({ x4pro: "ESP32S3_X4_TL", x4classic: "ESP32S3_X4_CLA" });
 export const DEVICES = Object.freeze({
   x4pro: Object.freeze({ id: "x4pro", name: "XTEINK X4 Pro", model: "ESP32S3_X4_TL_SSD1677", licoriceModel: "ESP32S3_X4_TL_Licorice", imageDevice: "ESP32S3_X4_TL", variant: "SSD1677", chip: 9, maxImage: 0x7e0000, otaType: 1, filename: "X4Pro" }),
@@ -110,7 +111,7 @@ export class ReleaseClient {
     return payload.data.items.map((item) => {
       if (!item || typeof item.version !== "string" || !/^[A-Za-z0-9][A-Za-z0-9 ._-]{0,47}$/.test(item.version) ||
           !["xtos", "xtos_licorice"].includes(item.firmware_type) || typeof item.firmware_type_name !== "string" ||
-          item.release_channel !== "public" || !Number.isSafeInteger(item.file_size) || item.file_size < 256 || item.file_size > this.device.maxImage ||
+          item.release_channel !== "public" || !Number.isSafeInteger(item.file_size) || item.file_size <= ARCHIVE_APP_OFFSET + 256 || item.file_size > this.device.maxImage ||
           !Number.isSafeInteger(item.released_at_ts ?? 0) || (item.released_at_ts ?? 0) < 0 || (item.released_at_ts ?? 0) > 4_102_444_800) fail("Архив содержит некорректную запись прошивки.");
       const url = exactUrl(item.download_url, ARCHIVE_HOST);
       const tag = this.device.id === "x4pro" ? "X4PRO" : "X4CLA";
@@ -124,7 +125,7 @@ export class ReleaseClient {
       seen.add(key);
       const channel = CHANNELS[item.firmware_type === "xtos" ? "xtos" : "licorice"];
       return { kind: "archive", device: this.device, channel, version: item.version, url: url.href,
-        size: item.file_size, plainSize: item.file_size, sha256: checksum.toLowerCase(),
+        size: item.file_size, plainSize: item.file_size - ARCHIVE_APP_OFFSET, sha256: checksum.toLowerCase(),
         uploaded: item.released_at_ts ? new Date(item.released_at_ts * 1000).toISOString() : "",
         changelog: typeof item.change_log === "string" ? item.change_log.slice(0, 10_000) : "",
         firmwareTypeName: item.firmware_type_name, stem: `XT_ARCHIVE_${item.version}_${this.device.filename}_${channel.suffix}` };
@@ -203,10 +204,64 @@ export class ReleaseClient {
 
 export async function verifyArchivedImage(image, release, signal) {
   if (!(image instanceof Uint8Array) || image.length !== release.size) fail("Размер архивного BIN не совпадает с официальным каталогом.");
-  const info = await verifyEspImage(image, release.device.chip, signal);
-  const sha256 = hex(await digest(image, signal));
-  if (release.sha256 && sha256 !== release.sha256) fail("SHA-256 архивного BIN не совпадает с контрольной суммой источника.");
-  return { image, info: { ...info, plainSha256: sha256, sourceSha256: release.sha256 || "", sourceChecksumPublished: Boolean(release.sha256), verificationScope: "ESP image structure, chip ID, XOR checksum and SHA-256 trailer" } };
+  const sourceSha256 = hex(await digest(image, signal));
+  if (release.sha256 && sourceSha256 !== release.sha256) fail("SHA-256 архивного BIN не совпадает с контрольной суммой источника.");
+  const extracted = await extractArchivedApp(image, release.device, signal);
+  const plainSha256 = hex(await digest(extracted.image, signal));
+  return { image: extracted.image, info: { ...extracted.info, plainSha256,
+    archiveSha256: sourceSha256, sourceSha256: release.sha256 || "",
+    sourceChecksumPublished: Boolean(release.sha256),
+    verificationScope: "Full-image layout, bootloader, app0 partition, chip ID, XOR checksum and app SHA-256 trailer" } };
+}
+
+async function extractArchivedApp(fullImage, device, signal) {
+  const appOffset = ARCHIVE_APP_OFFSET;
+  const tableOffset = 0x8000;
+  const imageSizeAt = (start, requireChip = true) => {
+    checkAbort(signal);
+    if (start + 24 > fullImage.length || fullImage[start] !== 0xe9 ||
+        fullImage[start + 1] < 1 || fullImage[start + 1] > 16 || fullImage[start + 23] !== 1) {
+      fail("Архив не содержит поддерживаемый ESP image в ожидаемой позиции.");
+    }
+    const view = new DataView(fullImage.buffer, fullImage.byteOffset, fullImage.byteLength);
+    if (requireChip && u16(view, start + 12) !== device.chip) fail("ESP chip ID полного архива не совпадает с выбранным устройством.");
+    let offset = start + 24;
+    for (let i = 0; i < fullImage[start + 1]; i++) {
+      checkAbort(signal);
+      if (offset + 8 > fullImage.length) fail("Заголовок ESP-сегмента обрезан.");
+      const length = u32(view, offset + 4);
+      offset += 8;
+      if (length > fullImage.length - offset) fail("Размер ESP-сегмента некорректен.");
+      offset += length;
+    }
+    const checksumAt = Math.floor((offset + 16) / 16) * 16 - 1;
+    const end = checksumAt + 33;
+    if (end > fullImage.length) fail("Хвост ESP image обрезан.");
+    return end - start;
+  };
+
+  if (fullImage.length <= appOffset + 24 || fullImage.length > device.maxImage + appOffset) fail("Размер архивной полной прошивки не поддерживается.");
+  const bootSize = imageSizeAt(0);
+  if (bootSize > appOffset) fail("Загрузчик занимает недопустимый размер.");
+  await verifyEspImage(fullImage.subarray(0, bootSize), device.chip, signal, false);
+
+  if (fullImage.length < tableOffset + 32) fail("Таблица разделов ESP отсутствует.");
+  const view = new DataView(fullImage.buffer, fullImage.byteOffset, fullImage.byteLength);
+  let appPartition = null;
+  for (let pos = tableOffset; pos + 32 <= Math.min(tableOffset + 0xc00, fullImage.length); pos += 32) {
+    checkAbort(signal);
+    const entry = fullImage.subarray(pos, pos + 32);
+    if ((entry[0] === 0xeb && entry[1] === 0xeb) || (entry[0] === 0xff && entry[1] === 0xff)) break;
+    if (entry[0] !== 0xaa || entry[1] !== 0x50) fail("Таблица разделов ESP повреждена.");
+    const kind = entry[2], subtype = entry[3], address = u32(view, pos + 4), size = u32(view, pos + 8);
+    const label = new TextDecoder().decode(entry.subarray(12, 28)).split("\0")[0];
+    if (kind === 0 && subtype === 0x10 && label === "app0") appPartition = [address, size];
+  }
+  if (!appPartition || appPartition[0] !== appOffset || appPartition[1] !== device.maxImage) fail("Раздел app0 не совпадает с поддерживаемой разметкой X4.");
+  const app = fullImage.subarray(appOffset);
+  const info = await verifyEspImage(app, device.chip, signal);
+  return { image: app, info: { ...info, archiveFormat: "full-flash", appOffset,
+    fullImageSize: fullImage.length, partitionSize: device.maxImage } };
 }
 
 /**
@@ -287,7 +342,7 @@ async function aesCtrDecrypt(ciphertext, iv, channel) {
   const key = await crypto.subtle.importKey("raw", deriveKey(channel), { name: "AES-CTR" }, false, ["decrypt"]);
   return new Uint8Array(await crypto.subtle.decrypt({ name: "AES-CTR", counter: iv, length: 128 }, key, ciphertext));
 }
-async function verifyEspImage(image, chip, signal) {
+async function verifyEspImage(image, chip, signal, requireAppDescriptor = true) {
   checkAbort(signal);
   if (image.length < 24 || image[0] !== 0xe9 || image[1] < 1 || image[1] > 16) fail("BIN не является поддерживаемым ESP image.");
   const view = new DataView(image.buffer, image.byteOffset, image.byteLength);
@@ -300,8 +355,8 @@ async function verifyEspImage(image, chip, signal) {
     if (length > image.length - offset) fail("Размер ESP-сегмента некорректен.");
     const segment = image.subarray(offset, offset + length);
     if (i === 0) {
-      if (segment.length < 80 || hex(segment.subarray(0, 4)) !== "3254cdab") fail("ESP app descriptor не обнаружен.");
-      descriptor = segment;
+      if (segment.length >= 80 && hex(segment.subarray(0, 4)) === "3254cdab") descriptor = segment;
+      else if (requireAppDescriptor) fail("ESP app descriptor не обнаружен.");
     }
     for (let j = 0; j < segment.length; j++) { if ((j & 0x3fff) === 0) checkAbort(signal); checksum ^= segment[j]; }
     offset += length;
@@ -315,8 +370,8 @@ async function verifyEspImage(image, chip, signal) {
   const decoder = new TextDecoder("utf-8", { fatal: false });
   return {
     chipId: chip, segments: image[1],
-    appVersion: decoder.decode(descriptor.subarray(16, 48)).split("\0")[0],
-    project: decoder.decode(descriptor.subarray(48, 80)).split("\0")[0]
+    appVersion: descriptor ? decoder.decode(descriptor.subarray(16, 48)).split("\0")[0] : "",
+    project: descriptor ? decoder.decode(descriptor.subarray(48, 80)).split("\0")[0] : ""
   };
 }
 export async function extractAndVerify(packageBytes, release, signal) {

@@ -22,6 +22,7 @@ ARCHIVE_FILE_HOST = "overseas-cdn-file.xteink.com"
 MODEL_CODES = {X4_PRO.id: "ESP32S3_X4_TL", X4_CLASSIC.id: "ESP32S3_X4_CLA"}
 FILENAME_TAGS = {X4_PRO.id: "X4PRO", X4_CLASSIC.id: "X4CLA"}
 MAX_ARCHIVE_ITEMS = 50
+ARCHIVE_APP_OFFSET = 0x10000
 
 
 @dataclass(frozen=True)
@@ -45,7 +46,7 @@ class ArchivedPackage:
 
     @property
     def plain_size(self):
-        return self.size
+        return self.size - ARCHIVE_APP_OFFSET
 
     @property
     def sha256(self):
@@ -89,7 +90,7 @@ class ArchivedPackage:
                 if (not isinstance(version, str) or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9 ._-]{0,47}", version)
                         or not isinstance(firmware_type, str) or firmware_type not in {"xtos", "xtos_licorice"}
                         or not isinstance(label, str) or not isinstance(channel, str) or channel != "public"
-                        or type(size) is not int or not 256 <= size <= device.max_image
+                        or type(size) is not int or not ARCHIVE_APP_OFFSET + 256 <= size <= device.max_image
                         or type(released_at_ts) is not int
                         or not 0 <= released_at_ts <= 4_102_444_800):
                     raise ValueError("fields")

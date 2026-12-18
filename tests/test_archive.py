@@ -57,6 +57,7 @@ class ArchiveTests(unittest.TestCase):
         self.assertEqual((package.version, package.firmware_type, package.size),
                          ("26102901", "xtos_licorice", 6_512_448))
         self.assertEqual(package.checksum_sha256, "")
+        self.assertEqual(package.plain_size, package.size - 0x10000)
         self.assertTrue(package.filename.endswith(".bin"))
 
     def test_accepts_classic_archive_identity(self):

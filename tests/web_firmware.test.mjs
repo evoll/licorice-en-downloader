@@ -104,7 +104,7 @@ test("lists only model-matched official raw packages from the archive", async ()
     success: true,
     data: { model: { model_code: "ESP32S3_X4_TL" }, items: [{
       firmware_type: "xtos_licorice", firmware_type_name: "XT Licorice", version: "26102901",
-      release_channel: "public", file_size: 512, released_at_ts: 1_790_165_567,
+      release_channel: "public", file_size: 0x10000 + 512, released_at_ts: 1_790_165_567,
       download_url: "https://overseas-cdn-file.xteink.com/admin_uploads/firmware/full/202611/05/release/X4PRO_full-ABC.bin",
       checksum_sha256: null
     }] }
@@ -118,11 +118,12 @@ test("lists only model-matched official raw packages from the archive", async ()
     assert.equal(item.kind, "archive");
     assert.equal(item.sha256, "");
     assert.equal(item.channel.id, "licorice");
+    assert.equal(item.plainSize, 512);
     await assert.rejects(() => new ReleaseClient("x4classic").checkArchive(new AbortController().signal));
   } finally { globalThis.fetch = originalFetch; }
 });
 
-test("verifies archived raw BIN structure and computes its local SHA-256", async () => {
+test("extracts and verifies app0 from a full archive image", async () => {
   const header = new Uint8Array(24); header[0] = 0xe9; header[1] = 1;
   new DataView(header.buffer).setUint16(12, 9, true); header[23] = 1;
   const segment = new Uint8Array(192); segment.set([0x32, 0x54, 0xcd, 0xab]);
@@ -131,10 +132,17 @@ test("verifies archived raw BIN structure and computes its local SHA-256", async
   const prefix = new Uint8Array(header.length + segmentHeader.length + segment.length);
   prefix.set(header); prefix.set(segmentHeader, header.length); prefix.set(segment, header.length + segmentHeader.length);
   const checksumAt = Math.floor((prefix.length + 16) / 16) * 16 - 1;
-  const body = new Uint8Array(checksumAt + 33); body.set(prefix); body[checksumAt] = checksum;
-  body.set(new Uint8Array(await crypto.subtle.digest("SHA-256", body.subarray(0, checksumAt + 1))), checksumAt + 1);
-  const release = { kind: "archive", device: DEVICES.x4pro, size: body.length, sha256: "" };
-  const verified = await verifyArchivedImage(body, release, new AbortController().signal);
+  const app = new Uint8Array(checksumAt + 33); app.set(prefix); app[checksumAt] = checksum;
+  app.set(new Uint8Array(await crypto.subtle.digest("SHA-256", app.subarray(0, checksumAt + 1))), checksumAt + 1);
+  const full = new Uint8Array(0x10000 + app.length);
+  full.set(app);
+  full.set(app, 0x10000);
+  full.set([0xaa, 0x50, 0, 0x10, 0, 0, 1, 0, 0, 0, 0x7e, 0, ...new TextEncoder().encode("app0")], 0x8000);
+  full.fill(0xff, 0x8020, 0x8040);
+  const release = { kind: "archive", device: DEVICES.x4pro, size: full.length, sha256: "" };
+  const verified = await verifyArchivedImage(full, release, new AbortController().signal);
+  assert.equal(verified.image.length, app.length);
+  assert.equal(verified.info.appOffset, 0x10000);
   assert.equal(verified.info.chipId, 9);
   assert.equal(verified.info.sourceChecksumPublished, false);
   assert.equal(verified.info.plainSha256.length, 64);
