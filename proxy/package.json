@@ -6,6 +6,7 @@
   "engines": { "node": ">=24" },
   "scripts": {
     "start": "node server.js",
+    "collect-history": "node collect-history.js",
     "test": "node --test"
   },
   "dependencies": {}

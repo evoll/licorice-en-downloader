@@ -36,7 +36,9 @@ class Application:
         self.release = None
         self.latest_version = None
         self.release_history = {}
+        self.shared_history = {}
         self.archive_history = {}
+        self.shared_release_keys = set()
         self.release_options = {}
         self.download_mode = "app"
         self.saved_path = None
@@ -331,10 +333,15 @@ class Application:
         archived = self.archive_history.get(key, [])
         if self.download_mode == "full":
             return archived
-        return self.release_history.get(key, []) + archived
+        return self.release_history.get(key, []) + self.shared_history.get(key, []) + archived
 
     def _refresh_version_choices(self, selected_version=None):
-        choices = list(self._current_history())
+        choices = []
+        seen = set()
+        for item in self._current_history():
+            if item.version not in seen:
+                seen.add(item.version)
+                choices.append(item)
         if self.release and self.release.device.id == self.settings.device_id and self.release.channel.id == self.settings.channel_id:
             choices = [self.release] + [item for item in choices if item.version != self.release.version]
         self.release_options = {}
@@ -342,6 +349,8 @@ class Application:
         for release in choices:
             if isinstance(release, ArchivedPackage):
                 suffix = tr("公式アーカイブ · {type}", type=release.firmware_type_name)
+            elif (release.device.id, release.channel.id, release.version) in self.shared_release_keys:
+                suffix = tr("サーバー履歴")
             else:
                 suffix = tr("現在APIが案内する版") if release.version == self.latest_version else tr("以前取得した版")
             label = f"{release.version} — {suffix}"
@@ -463,9 +472,17 @@ class Application:
                 archive_error = True
             else:
                 archive_error = False
-            if current_error and archive_error:
+            try:
+                collected = client.check_collected_history(self.cancel, device, channel)
+                history_error = False
+            except AppError as exc:
+                if isinstance(exc, Cancelled):
+                    raise
+                collected = []
+                history_error = True
+            if current_error and archive_error and history_error:
                 raise current_error
-            return release, archived, current_error, archive_error
+            return release, archived, collected, current_error, archive_error, history_error
         self._start("check", check_sources)
 
     def choose_destination(self):
@@ -531,9 +548,12 @@ class Application:
                 elif kind == "success":
                     operation, result = value
                     if operation == "check":
-                        current, archived, current_error, archive_error = result
+                        current, archived, collected, current_error, archive_error, history_error = result
                         key = (self.settings.device_id, self.settings.channel_id)
                         self.archive_history[key] = archived
+                        self.shared_history[key] = collected
+                        self.shared_release_keys = {(item.device.id, item.channel.id, item.version)
+                                                    for releases in self.shared_history.values() for item in releases}
                         if self.download_mode == "full":
                             self.latest_version = None
                             self._refresh_version_choices()
@@ -556,6 +576,13 @@ class Application:
                             self._refresh_version_choices(current.version)
                             self.status_var.set(tr("配布情報を確認しました。保存先を確認し、ダウンロードしてください。") if not current_error else tr("現行版のAPI照会に失敗しました。取得済みの情報から版を選択してください。"))
                             self.report = self._report_header() + tr("\n配布情報の取得：成功")
+                        elif collected:
+                            self.release = None
+                            self.latest_version = None
+                            self._refresh_version_choices(collected[0].version)
+                            self._show_release(collected[0])
+                            self.status_var.set(tr("Общий архив ссылок содержит {count} версий для выбранного канала.", count=len(collected)))
+                            self.report = self._report_header() + tr("\nВерсий из общего архива: {count}", count=len(collected))
                         else:
                             self.release = None
                             self.latest_version = None

@@ -4,7 +4,7 @@
 
 ## English
 
-These notes describe the upstream v0.2.1 desktop baseline before this fork added X4 Classic and selectable Global channels. They are retained as historical release notes, not as instructions to download a current fork build. The fork-specific v0.3.0 Windows portable ZIP is available from this repository's Releases page; the current development branch targets v0.4.1-dev.
+These notes describe the upstream v0.2.1 desktop baseline before this fork added X4 Classic and selectable Global channels. They are retained as historical release notes, not as instructions to download a current fork build. The fork-specific v0.3.0 Windows portable ZIP is available from this repository's Releases page; the current development branch targets v0.4.2-dev.
 
 ### What's fixed
 
@@ -16,7 +16,7 @@ The English UI from v0.2.0 is unchanged.
 
 ### Current fork distribution
 
-The upstream v0.2.1 ZIP is not a substitute for this fork: it does not contain X4 Classic support or the channel-specific API selection. The stable fork release v0.3.0 is available from this repository's [Releases](https://github.com/evoll/xteink-os-downloader/releases). The development branch targets v0.4.1-dev and adds firmware versions from the limited XT-Cloud full-package history, alongside manifests previously received by the app or browser. Build this branch from the [repository README](README.md).
+The upstream v0.2.1 ZIP is not a substitute for this fork: it does not contain X4 Classic support or the channel-specific API selection. The stable fork release v0.3.0 is available from this repository's [Releases](https://github.com/evoll/xteink-os-downloader/releases). The development branch targets v0.4.2-dev and adds firmware versions from the limited XT-Cloud full-package history, alongside manifests previously received by the app or browser. Build this branch from the [repository README](README.md).
 
 - [Manual (English)](https://evoll.github.io/xteink-os-downloader/manual/en/)
 - [Rescue OS (release article, in Japanese)](https://note.com/ample_zephyr2723/n/necd67d1bccb3)
@@ -32,7 +32,7 @@ No firmware, device backups or personal settings are included in source or relea
 
 ## 日本語
 
-この記録は、X4 ClassicとGlobalチャンネル選択を追加する前の上流v0.2.1デスクトップ版の履歴です。現在のフォーク用配布手順ではありません。フォーク版v0.3.0のWindowsポータブルZIPは本リポジトリのReleasesから入手できます。現在の開発ブランチはv0.4.1-devです。
+この記録は、X4 ClassicとGlobalチャンネル選択を追加する前の上流v0.2.1デスクトップ版の履歴です。現在のフォーク用配布手順ではありません。フォーク版v0.3.0のWindowsポータブルZIPは本リポジトリのReleasesから入手できます。現在の開発ブランチはv0.4.2-devです。
 
 ### 修正点
 
@@ -44,7 +44,7 @@ v0.2.0の英語表示はそのままです。
 
 ### 現在のフォークの配布
 
-上流v0.2.1のZIPには、本フォークのX4 Classic対応とチャンネル別API選択が含まれないため代用しないでください。フォーク版の安定リリースv0.3.0は、本リポジトリの[Releases](https://github.com/evoll/xteink-os-downloader/releases)から入手できます。現在の開発ブランチはv0.4.1-devで、XT-Cloudの限定されたfull-package履歴と、以前取得したFWマニフェストからバージョンを選べます。ビルド手順は[README](README.ja.md)を確認してください。
+上流v0.2.1のZIPには、本フォークのX4 Classic対応とチャンネル別API選択が含まれないため代用しないでください。フォーク版の安定リリースv0.3.0は、本リポジトリの[Releases](https://github.com/evoll/xteink-os-downloader/releases)から入手できます。現在の開発ブランチはv0.4.2-devで、XT-Cloudの限定されたfull-package履歴と、以前取得したFWマニフェストからバージョンを選べます。ビルド手順は[README](README.ja.md)を確認してください。
 
 - [操作マニュアル](https://evoll.github.io/xteink-os-downloader/manual/)
 - [Rescue OSの入手先](https://note.com/ample_zephyr2723/n/necd67d1bccb3)

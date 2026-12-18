@@ -454,6 +454,30 @@ class StorageAndWorkflowTests(unittest.TestCase):
 
 
 class NetworkTests(unittest.TestCase):
+    def test_reads_shared_history_json_and_revalidates_its_official_firmware_link(self):
+        from licorice import network
+        manifest, release, _, _ = sample()
+        payload = {"schema": 1, "updated_at": "2026-12-18T00:00:00Z", "releases": [
+            {"device_id": "x4pro", "channel_id": "licorice", "version": release.version, "manifest": manifest["data"]},
+            {"device_id": "x4pro", "channel_id": "licorice", "version": "bad", "manifest": {**manifest["data"], "download_url": "https://attacker.example/file.xota"}}
+        ]}
+        requested = {}
+        class HistoryResponse(Response):
+            def geturl(self):
+                return f"https://{network.HISTORY_API_HOST}/history/releases?device=x4pro&channel=licorice"
+        class Opener:
+            def open(self, request, timeout):
+                requested["request"] = request
+                requested["timeout"] = timeout
+                return HistoryResponse(json.dumps(payload).encode("utf-8"))
+        with patch("licorice.network.build_opener", return_value=Opener()):
+            records = Client().check_collected_history(threading.Event(), X4_PRO, CHANNELS["licorice"])
+        self.assertEqual(len(records), 1)
+        self.assertEqual(records[0].version, release.version)
+        self.assertEqual(records[0].url, release.url)
+        self.assertEqual(requested["request"].get_header("Origin"), network.HISTORY_PAGE_ORIGIN)
+        self.assertIn("/history/releases?device=x4pro&channel=licorice", requested["request"].full_url)
+
     def test_download_rejects_host_outside_device_allowlist_before_io(self):
         _, release, _, _ = sample()
         forged = replace(release, url="https://attacker.example/firmware/fake.xota")

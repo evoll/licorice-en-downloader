@@ -1,5 +1,5 @@
-import { ReleaseClient, FirmwareHistoryStore, extractAndVerify, verifyArchivedImage, DEVICES, DEFAULT_DEVICE, CHANNELS, DEFAULT_CHANNEL } from "./firmware.js?v=0.4.1-dev";
-import { initI18n, t } from "./i18n.js?v=0.4.1-dev";
+import { ReleaseClient, FirmwareHistoryStore, extractAndVerify, verifyArchivedImage, DEVICES, DEFAULT_DEVICE, CHANNELS, DEFAULT_CHANNEL } from "./firmware.js?v=0.4.2-dev";
+import { initI18n, t } from "./i18n.js?v=0.4.2-dev";
 
 initI18n();
 
@@ -9,7 +9,7 @@ try { if (["x4pro", "x4classic"].includes(localStorage.getItem("licorice-device"
 let savedChannel = DEFAULT_CHANNEL;
 try { if (Object.hasOwn(CHANNELS, localStorage.getItem("licorice-channel"))) savedChannel = localStorage.getItem("licorice-channel"); } catch {}
 const history = new FirmwareHistoryStore();
-const state = { release: null, latestVersion: null, releasesByVersion: new Map(), archived: [], busy: false, controller: null, deviceId: savedDevice, channelId: savedChannel, verifiedUrl: null, downloadMode: "app" };
+const state = { release: null, latestVersion: null, releasesByVersion: new Map(), archived: [], collected: [], busy: false, controller: null, deviceId: savedDevice, channelId: savedChannel, verifiedUrl: null, downloadMode: "app" };
 $("deviceSelect").value = state.deviceId;
 $("channelSelect").value = state.channelId;
 $("deviceName").textContent = DEVICES[state.deviceId].name;
@@ -69,7 +69,10 @@ function setDownloadMode(mode) {
 function refreshVersionChoices(client, current = null, selected = "") {
   const cached = history.list(client);
   const choices = current ? [current] : [];
-  for (const release of [...state.archived.filter((item) => item.channel.id === client.channel.id), ...cached]) {
+  const known = state.downloadMode === "full"
+    ? state.archived.filter((item) => item.channel.id === client.channel.id)
+    : [...state.collected.filter((item) => item.device.id === client.device.id && item.channel.id === client.channel.id), ...state.archived.filter((item) => item.channel.id === client.channel.id), ...cached];
+  for (const release of known) {
     if (!choices.some((item) => item.version === release.version)) choices.push(release);
   }
   const releaseKey = (release) => `${release.kind || "ota"}:${release.version}:${release.firmwareTypeName || ""}`;
@@ -88,7 +91,7 @@ function refreshVersionChoices(client, current = null, selected = "") {
   for (const release of choices) {
     const option = document.createElement("option");
     option.value = releaseKey(release);
-    option.textContent = release.version + (release.kind === "archive" ? ` — ${t("официальный архив")}: ${release.firmwareTypeName}` : release.version === state.latestVersion ? ` — ${t("текущая версия API")}` : ` — ${t("сохранена в этом браузере")}`);
+    option.textContent = release.version + (release.kind === "archive" ? ` — ${t("официальный архив")}: ${release.firmwareTypeName}` : release.kind === "collected" ? ` — ${t("зафиксировано сервером")}` : release.version === state.latestVersion ? ` — ${t("текущая версия API")}` : ` — ${t("сохранена в этом браузере")}`);
     select.append(option);
   }
   const selectedRelease = [...state.releasesByVersion.entries()].find(([key, release]) => key === selected || release.version === selected);
@@ -112,6 +115,8 @@ function selectRelease() {
   showRelease(release);
   if (release.kind === "archive") {
     status(t("Выбрана версия из официального архива. Проверяются структура ESP-образа и встроенные контрольные поля; источник не опубликовал SHA-256."), "warn");
+  } else if (release.kind === "collected") {
+    status(t("Выбрана версия из общего архива проекта. Ссылка ведёт на официальный сервер производителя."), "warn");
   } else if (release.version === state.latestVersion) {
     status(t("Получены данные официальной прошивки {device} {channel}. Можно загружать BIN.").replace("{device}", DEVICES[state.deviceId].name).replace("{channel}", CHANNELS[state.channelId].name));
   } else {
@@ -145,15 +150,18 @@ async function checkRelease() {
     let archiveError = false;
     try { state.archived = await client.checkArchive(state.controller.signal); }
     catch (error) { if (error?.name === "AbortError") throw error; state.archived = []; archiveError = true; }
+    let historyError = false;
+    try { state.collected = await client.checkCollectedHistory(state.controller.signal); }
+    catch (error) { if (error?.name === "AbortError") throw error; state.collected = []; historyError = true; }
     if (!release) {
       refreshVersionChoices(client);
-      const firstArchive = [...state.archived].find((item) => item.channel.id === client.channel.id);
+      const firstArchive = state.archived.find((item) => item.channel.id === client.channel.id) || state.collected[0];
       if (firstArchive) {
         refreshVersionChoices(client, null, firstArchive.version);
         showRelease(firstArchive);
-        status(currentError ? t("Не удалось получить текущую версию API, но архивные пакеты доступны.") : t("Официальный API не сообщил о новой прошивке. Доступны версии из официального архива."), "warn");
+        status(currentError ? t("Не удалось получить текущую версию API, но архивные версии доступны.") : t("Официальный API не сообщил о новой прошивке. Доступны версии из архива проекта."), "warn");
       } else if (currentError) throw currentError;
-      else status(archiveError ? t("Официальный API не сообщил об обновлении, а официальный архив недоступен.") : t("Официальный API не сообщил о доступной прошивке."), "warn");
+      else status(archiveError && historyError ? t("Официальный API и архив версий недоступны.") : t("Официальный API не сообщил о доступной прошивке."), "warn");
       return;
     }
     state.latestVersion = release.version;
@@ -162,7 +170,9 @@ async function checkRelease() {
     showRelease(release);
     $("corsFallback").classList.add("hidden");
     status(t("Получены данные официальной прошивки {device} {channel}. Можно загружать BIN.").replace("{device}", DEVICES[state.deviceId].name).replace("{channel}", CHANNELS[state.channelId].name));
-    if (state.archived.some((item) => item.channel.id === client.channel.id)) status(t("Получена текущая прошивка и версии из официального архива."));
+    if (historyError) status(t("Текущая версия получена; общий архив ссылок сейчас недоступен."), "warn");
+    else if (state.collected.length) status(t("Получена текущая версия и архив версий проекта ({count}).").replace("{count}", String(state.collected.length)));
+    else if (state.archived.some((item) => item.channel.id === client.channel.id)) status(t("Получена текущая прошивка и версии из официального архива."));
   } catch (error) {
     const message = error?.name === "AbortError" ? t("Проверка отменена.") : (error instanceof TypeError ? t("Браузер не получил ответ. Проверьте соединение и CORS-разрешения серверов XTEINK.") : (t(error?.message || "") || t("Не удалось получить информацию о прошивке.")));
     status(message, error?.name === "AbortError" ? "warn" : "error");

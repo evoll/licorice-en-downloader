@@ -123,6 +123,38 @@ test("lists only model-matched official raw packages from the archive", async ()
   } finally { globalThis.fetch = originalFetch; }
 });
 
+test("reads collected manifests from the configured history endpoint and revalidates official URLs", async () => {
+  globalThis.LICORICE_PROXY_BASE_URL = "https://bridge.example";
+  const withHistory = await import(`data:text/javascript;base64,${Buffer.from(source + "\n// isolated history endpoint test").toString("base64")}`);
+  const originalFetch = globalThis.fetch;
+  let requested;
+  globalThis.fetch = async (url) => {
+    requested = new URL(url);
+    const response = Response.json({ schema: 1, updated_at: "2026-12-18T00:00:00Z", releases: [{
+      device_id: "x4pro", channel_id: "licorice", version: "26121707", first_seen: "2026-12-17T00:00:00Z",
+      last_seen: "2026-12-18T00:00:00Z", changelog: "Collected release notes",
+      manifest: manifest(DEVICES.x4pro, CHANNELS.licorice, "26121707")
+    }] });
+    Object.defineProperty(response, "url", { value: url });
+    return response;
+  };
+  try {
+    const client = new withHistory.ReleaseClient("x4pro", "licorice");
+    const [release] = await client.checkCollectedHistory(new AbortController().signal);
+    assert.equal(requested.origin, "https://bridge.example");
+    assert.equal(requested.pathname, "/history/releases");
+    assert.equal(requested.searchParams.get("device"), "x4pro");
+    assert.equal(requested.searchParams.get("channel"), "licorice");
+    assert.equal(release.kind, "collected");
+    assert.equal(release.version, "26121707");
+    assert.equal(release.changelog, "Collected release notes");
+    assert.equal(release.url, manifest().download_url);
+  } finally {
+    globalThis.fetch = originalFetch;
+    delete globalThis.LICORICE_PROXY_BASE_URL;
+  }
+});
+
 test("enriches archived releases from matching official announcement notes", async () => {
   const client = new ReleaseClient("x4classic", "xtos");
   const originalFetch = globalThis.fetch;

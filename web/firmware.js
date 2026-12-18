@@ -186,6 +186,29 @@ export class ReleaseClient {
       return packages;
     }
   }
+  async checkCollectedHistory(signal) {
+    if (!PROXY_BASE_URL) return [];
+    const query = new URLSearchParams({ device: this.device.id, channel: this.channel.id });
+    const endpoint = `${PROXY_BASE_URL}/history/releases?${query}`;
+    const response = await fetch(endpoint, { method: "GET", signal, cache: "no-store", redirect: "follow", mode: "cors" });
+    exactUrl(response.url, [new URL(PROXY_BASE_URL).hostname]);
+    if (!response.ok) fail(`Сервер истории вернул HTTP ${response.status}.`);
+    const payload = await response.json();
+    if (payload?.schema !== 1 || !Array.isArray(payload.releases) || payload.releases.length > 50) {
+      fail("Сервер истории вернул неподдерживаемые данные.");
+    }
+    return payload.releases.map((item) => {
+      if (item?.device_id !== this.device.id || item?.channel_id !== this.channel.id ||
+          typeof item.version !== "string" || !item.manifest || item.manifest.version !== item.version) return null;
+      const release = this.parse(item.manifest);
+      if (release.version !== item.version) return null;
+      release.kind = "collected";
+      release.changelog = typeof item.changelog === "string" ? item.changelog.slice(0, 10_000) : release.changelog;
+      release.firstSeen = typeof item.first_seen === "string" ? item.first_seen : "";
+      release.lastSeen = typeof item.last_seen === "string" ? item.last_seen : "";
+      return release;
+    }).filter(Boolean);
+  }
   parse(data) {
     if (!data || typeof data !== "object" || Array.isArray(data)) fail("API не вернул данные прошивки; значение ответа неизвестно.");
     if (typeof data.download_url !== "string" || data.download_url.length > 4096) fail("API вернул некорректный URL прошивки (ожидался HTTPS-адрес официального сервера).");

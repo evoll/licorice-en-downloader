@@ -2,6 +2,7 @@ import http from "node:http";
 import https from "node:https";
 import { readFileSync } from "node:fs";
 import { URL } from "node:url";
+import { readHistory } from "./history.js";
 
 try {
   for (const line of readFileSync(new URL("./.env", import.meta.url), "utf8").split(/\r?\n/)) {
@@ -32,6 +33,7 @@ const RATE_WINDOW_MS = 60_000;
 const RATE_MAX = 60;
 const MAX_REDIRECTS = 3;
 const UPSTREAM_TIMEOUT_MS = 30_000;
+const HISTORY_FILE = process.env.HISTORY_FILE || "/var/lib/xteink-proxy/history.json";
 const requests = new Map();
 
 if (!Number.isInteger(PORT) || PORT < 1 || PORT > 65535) throw new Error("PORT must be a valid TCP port");
@@ -80,6 +82,40 @@ function parseTarget(req) {
   try { return new URL(requestUrl.pathname.slice(1) + requestUrl.search); }
   catch { return null; }
 }
+function parseHistoryRequest(req) {
+  let url;
+  try { url = new URL(req.url || "/", "http://bridge.invalid"); }
+  catch { return { matched: true, error: "Invalid history request" }; }
+  if (url.pathname !== "/history/releases") return { matched: false };
+  const keys = [...url.searchParams.keys()];
+  const deviceId = url.searchParams.get("device");
+  const channelId = url.searchParams.get("channel");
+  if (keys.length !== 2 || new Set(keys).size !== 2 || !keys.includes("device") || !keys.includes("channel") ||
+      !["x4pro", "x4classic"].includes(deviceId) || !["licorice", "xtos"].includes(channelId)) {
+    return { matched: true, error: "Invalid history filter" };
+  }
+  return { matched: true, deviceId, channelId };
+}
+async function serveHistory(req, res, selection) {
+  if (selection.error) return sendError(req, res, 400, selection.error);
+  if (req.method === "OPTIONS") {
+    const requestedMethod = (req.headers["access-control-request-method"] || "GET").toUpperCase();
+    if (requestedMethod !== "GET") return sendError(req, res, 405, "Preflight method not allowed", { allow: "GET" });
+    if (req.headers["access-control-request-headers"]?.trim()) return sendError(req, res, 400, "Custom request headers are not allowed");
+    res.writeHead(204, corsHeaders(req, { "access-control-allow-methods": "GET, OPTIONS", "access-control-max-age": "600" }));
+    return res.end();
+  }
+  if (req.method !== "GET") return sendError(req, res, 405, "Method not allowed", { allow: "GET, OPTIONS" });
+  try {
+    const result = await readHistory(HISTORY_FILE, selection);
+    const body = JSON.stringify(result);
+    res.writeHead(200, corsHeaders(req, { "content-type": "application/json; charset=utf-8", "content-length": Buffer.byteLength(body) }));
+    res.end(body);
+  } catch (error) {
+    console.error("Firmware history read failed:", error.message);
+    sendError(req, res, 503, "Firmware history is temporarily unavailable");
+  }
+}
 function isApiTarget(target) {
   return target.hostname === API_HOST &&
     target.pathname === "/api/v1/check-update";
@@ -95,7 +131,8 @@ function isArchiveApiTarget(target) {
       keys.every((key) => ["model_code", "lang", "limit"].includes(key));
   }
   if (target.pathname === "/api/v2/public/firmware-announcements/timeline") {
-    return keys.length === 4 && query.get("lang") === "en" && query.get("page") === "1" &&
+    const page = Number(query.get("page"));
+    return keys.length === 4 && query.get("lang") === "en" && Number.isInteger(page) && page >= 1 && page <= 3 &&
       query.get("page_size") === "20" && keys.every((key) => ["model_code", "lang", "page", "page_size"].includes(key));
   }
   return false;
@@ -197,6 +234,9 @@ const server = http.createServer((req, res) => {
   const origin = req.headers.origin || "";
   if (!PAGE_ORIGINS.includes(origin)) return sendError(req, res, 403, "Origin not allowed");
   if (rateLimited(req)) return sendError(req, res, 429, "Rate limit exceeded");
+
+  const historyRequest = parseHistoryRequest(req);
+  if (historyRequest.matched) return void serveHistory(req, res, historyRequest);
 
   const target = parseTarget(req);
   if (!target) return sendError(req, res, 400, "Invalid proxy URL");
