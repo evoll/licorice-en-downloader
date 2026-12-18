@@ -423,7 +423,9 @@ class Application:
             try:
                 archived = [item for item in get_history(client, self.cancel, device)
                             if item.channel.id == channel.id]
-            except AppError:
+            except AppError as exc:
+                if isinstance(exc, Cancelled):
+                    raise
                 archived = []
                 archive_error = True
             else:
