@@ -58,6 +58,10 @@ function archiveApiTarget(model) {
   const query = new URLSearchParams({ model_code: model, lang: "en", limit: "50" });
   return `/https://api-prod.xteink.cc/api/v2/public/firmware/full-packages/history?${query}`;
 }
+function announcementTarget(model) {
+  const query = new URLSearchParams({ model_code: model, lang: "en", page: "1", page_size: "20" });
+  return `/https://api-prod.xteink.cc/api/v2/public/firmware-announcements/timeline?${query}`;
+}
 function archiveFileTarget(name, host = "overseas-cdn-file.xteink.com") {
   return `/https://${host}/admin_uploads/firmware/full/202611/05/release/${encodeURIComponent(name)}`;
 }
@@ -180,6 +184,25 @@ test("allows only the two exact full-package history queries", async () => {
     archiveApiTarget("ESP32S3_X4_UNKNOWN"),
     archiveApiTarget("ESP32S3_X4_TL").replace("limit=50", "limit=500"),
     archiveApiTarget("ESP32S3_X4_TL") + "&extra=1"
+  ]) {
+    const response = await fetch(`${base}${target}`, {
+      method: "OPTIONS", headers: { Origin: origin, "Access-Control-Request-Method": "GET" }
+    });
+    assert.equal(response.status, 404);
+  }
+});
+
+test("allows only bounded model-scoped firmware announcement queries", async () => {
+  for (const model of ["ESP32S3_X4_TL", "ESP32S3_X4_CLA"]) {
+    const response = await fetch(`${base}${announcementTarget(model)}`, {
+      method: "OPTIONS", headers: { Origin: origin, "Access-Control-Request-Method": "GET" }
+    });
+    assert.equal(response.status, 204, model);
+  }
+  for (const target of [
+    announcementTarget("ESP32S3_X4_UNKNOWN"),
+    announcementTarget("ESP32S3_X4_TL").replace("page_size=20", "page_size=200"),
+    announcementTarget("ESP32S3_X4_TL") + "&extra=1"
   ]) {
     const response = await fetch(`${base}${target}`, {
       method: "OPTIONS", headers: { Origin: origin, "Access-Control-Request-Method": "GET" }

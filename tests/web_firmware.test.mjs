@@ -123,6 +123,35 @@ test("lists only model-matched official raw packages from the archive", async ()
   } finally { globalThis.fetch = originalFetch; }
 });
 
+test("enriches archived releases from matching official announcement notes", async () => {
+  const client = new ReleaseClient("x4classic", "xtos");
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = async (url) => {
+    const isTimeline = String(url).includes("firmware-announcements/timeline");
+    const payload = isTimeline ? {
+      success: true, data: { model: { model_code: "ESP32S3_X4_CLA" }, items: [{ version: "20261124", blocks: [
+        { title: "Display", body: "<div>Refresh&nbsp;mode<br>reduced flicker &amp; ghosting</div>" }
+      ] }] }
+    } : {
+      success: true, data: { model: { model_code: "ESP32S3_X4_CLA" }, items: [{
+        firmware_type: "xtos", firmware_type_name: "XT", version: "Licorice 20261124", release_channel: "public",
+        file_size: 0x10000 + 512, released_at_ts: 1_790_165_567,
+        download_url: "https://overseas-cdn-file.xteink.com/admin_uploads/firmware/full/202611/24/release/X4CLA_full-ABC.bin",
+        checksum_sha256: null
+      }] }
+    };
+    const response = new Response(JSON.stringify(payload), { status: 200 });
+    Object.defineProperty(response, "url", { value: isTimeline ? "https://api-prod.xteink.cc/api/v2/public/firmware-announcements/timeline" : "https://api-prod.xteink.cc/api/v2/public/firmware/full-packages/history" });
+    return response;
+  };
+  try {
+    const [item] = await client.checkArchive(new AbortController().signal);
+    assert.match(item.changelog, /Display:/);
+    assert.match(item.changelog, /Refresh mode/);
+    assert.doesNotMatch(item.changelog, /<div>/);
+  } finally { globalThis.fetch = originalFetch; }
+});
+
 test("extracts and verifies app0 from a full archive image", async () => {
   const header = new Uint8Array(24); header[0] = 0xe9; header[1] = 1;
   new DataView(header.buffer).setUint16(12, 9, true); header[23] = 1;

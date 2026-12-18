@@ -85,14 +85,20 @@ function isApiTarget(target) {
     target.pathname === "/api/v1/check-update";
 }
 function isArchiveApiTarget(target) {
-  if (target.hostname !== API_HOST || target.pathname !== "/api/v2/public/firmware/full-packages/history") return false;
+  if (target.hostname !== API_HOST) return false;
   const query = target.searchParams;
   const model = query.get("model_code");
   const keys = [...query.keys()];
-  return keys.length === 3 && new Set(keys).size === 3 &&
-    ["ESP32S3_X4_TL", "ESP32S3_X4_CLA"].includes(model) &&
-    query.get("lang") === "en" && query.get("limit") === "50" &&
-    keys.every((key) => ["model_code", "lang", "limit"].includes(key));
+  if (!["ESP32S3_X4_TL", "ESP32S3_X4_CLA"].includes(model) || new Set(keys).size !== keys.length) return false;
+  if (target.pathname === "/api/v2/public/firmware/full-packages/history") {
+    return keys.length === 3 && query.get("lang") === "en" && query.get("limit") === "50" &&
+      keys.every((key) => ["model_code", "lang", "limit"].includes(key));
+  }
+  if (target.pathname === "/api/v2/public/firmware-announcements/timeline") {
+    return keys.length === 4 && query.get("lang") === "en" && query.get("page") === "1" &&
+      query.get("page_size") === "20" && keys.every((key) => ["model_code", "lang", "page", "page_size"].includes(key));
+  }
+  return false;
 }
 function isValidApiQuery(query) {
   const keys = [...query.keys()];

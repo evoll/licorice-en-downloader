@@ -2,7 +2,7 @@ import unittest
 import json
 from urllib.parse import urlsplit, parse_qs
 
-from licorice.archive import ArchivedPackage, MODEL_CODES, get_history
+from licorice.archive import ArchivedPackage, MODEL_CODES, _enrich_descriptions, get_history
 from licorice.core import AppError, X4_CLASSIC, X4_PRO
 
 
@@ -23,25 +23,56 @@ class ArchiveTests(unittest.TestCase):
     def test_history_request_is_model_scoped_and_bounded(self):
         class FakeClient:
             def __init__(self):
-                self.request = None
+                self.requests = []
 
             def _read(self, url, host, limit, cancel):
-                self.request = (url, host, limit, cancel)
+                self.requests.append((url, host, limit, cancel))
+                if "firmware-announcements" in url:
+                    return json.dumps({"success": True, "data": {"model": {"model_code": "ESP32S3_X4_TL"}, "items": []}}).encode("utf-8")
                 return json.dumps(archive_payload()).encode("utf-8")
 
         client = FakeClient()
         marker = object()
         items = get_history(client, marker, X4_PRO)
         self.assertEqual(len(items), 1)
-        url, host, limit, cancel = client.request
-        parsed = urlsplit(url)
-        self.assertEqual(host, "api-prod.xteink.cc")
-        self.assertEqual(parsed.path, "/api/v2/public/firmware/full-packages/history")
-        self.assertEqual(parse_qs(parsed.query), {
+        self.assertEqual(len(client.requests), 2)
+        history_url, history_host, history_limit, history_cancel = client.requests[0]
+        history_parsed = urlsplit(history_url)
+        self.assertEqual(history_parsed.path, "/api/v2/public/firmware/full-packages/history")
+        self.assertEqual(parse_qs(history_parsed.query), {
             "model_code": ["ESP32S3_X4_TL"], "lang": ["en"], "limit": ["50"]
         })
-        self.assertEqual(limit, 256 * 1024)
+        self.assertEqual(history_host, "api-prod.xteink.cc")
+        self.assertEqual(history_limit, 256 * 1024)
+        self.assertIs(history_cancel, marker)
+        url, host, limit, cancel = client.requests[1]
+        parsed = urlsplit(url)
+        self.assertEqual(host, "api-prod.xteink.cc")
+        self.assertEqual(parsed.path, "/api/v2/public/firmware-announcements/timeline")
+        self.assertEqual(parse_qs(parsed.query), {
+            "model_code": ["ESP32S3_X4_TL"], "lang": ["en"], "page": ["1"], "page_size": ["20"]
+        })
+        self.assertEqual(limit, 512 * 1024)
         self.assertIs(cancel, marker)
+
+    def test_announcement_notes_match_archive_version_and_strip_html(self):
+        package, = ArchivedPackage.parse_history(
+            archive_payload(X4_CLASSIC, version="Licorice 20261124", firmware_type="xtos",
+                            firmware_type_name="XT", file_size=6_608_864,
+                            download_url="https://overseas-cdn-file.xteink.com/admin_uploads/firmware/full/202611/24/id/Licorice-X4CLA_full-ABC123.bin"),
+            X4_CLASSIC)
+        notes = {"success": True, "data": {"model": {"model_code": "ESP32S3_X4_CLA"}, "items": [{
+            "version": "20261124", "blocks": [{"title": "Display", "body": "<div>Refresh&nbsp;mode<br>reduced flicker &amp; ghosting</div>"}]
+        }]}}
+        enriched, = _enrich_descriptions([package], notes)
+        self.assertIn("Display:", enriched.changelog)
+        self.assertIn("Refresh mode", enriched.changelog)
+        self.assertNotIn("<div>", enriched.changelog)
+
+    def test_announcement_model_mismatch_does_not_add_description(self):
+        package, = ArchivedPackage.parse_history(archive_payload(), X4_PRO)
+        notes = {"success": True, "data": {"model": {"model_code": "ESP32S3_X4_CLA"}, "items": []}}
+        self.assertEqual(_enrich_descriptions([package], notes)[0].changelog, "")
 
     def test_unsupported_device_has_no_archive_request(self):
         class FakeClient:
