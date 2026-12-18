@@ -92,7 +92,7 @@ def main():
             shutil.copy2(source, stage / "licenses" / f"{name}-license.terms")
         info = {"app_version": __version__, "python": sys.version, "platform": platform.platform(),
                 "cryptography": importlib.metadata.version("cryptography"),
-                "pyinstaller": importlib.metadata.version("pyinstaller"), "development_build": False}
+                "pyinstaller": importlib.metadata.version("pyinstaller"), "development_build": __version__.endswith("-dev")}
         (stage / "BUILD_INFO.json").write_text(json.dumps(info, ensure_ascii=False, indent=2), encoding="utf-8")
         zip_path = dist / f"XteinkOSDownloader-v{__version__}-windows-x64.zip"
         with zipfile.ZipFile(zip_path, "w", zipfile.ZIP_DEFLATED) as archive:
