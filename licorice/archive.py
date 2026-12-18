@@ -12,7 +12,7 @@ import re
 from html import unescape
 from html.parser import HTMLParser
 
-from .core import AppError, Device, X4_CLASSIC, X4_PRO, validate_url
+from .core import AppError, Cancelled, Device, X4_CLASSIC, X4_PRO, validate_url
 from .i18n import tr
 from .network import Client
 from .core import CHANNELS
@@ -235,6 +235,8 @@ def get_history(client: Client, cancel, device: Device) -> list[ArchivedPackage]
     try:
         notes_raw = client._read(note_url, ARCHIVE_API_HOST, MAX_ANNOUNCEMENTS_BYTES, cancel)
         notes_payload = json.loads(notes_raw)
+    except Cancelled:
+        raise
     except AppError:
         return packages
     except (ValueError, UnicodeError, RecursionError):
