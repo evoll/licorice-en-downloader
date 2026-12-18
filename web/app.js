@@ -77,7 +77,7 @@ function refreshVersionChoices(client, current = null, selected = "") {
     option.textContent = release.version + (release.kind === "archive" ? ` — ${t("официальный архив")}: ${release.firmwareTypeName}` : release.version === state.latestVersion ? ` — ${t("текущая версия API")}` : ` — ${t("сохранена в этом браузере")}`);
     select.append(option);
   }
-  const selectedRelease = [...state.releasesByVersion.entries()].find(([, release]) => release.version === selected);
+  const selectedRelease = [...state.releasesByVersion.entries()].find(([key, release]) => key === selected || release.version === selected);
   select.value = selectedRelease?.[0] || "";
   select.disabled = state.busy;
 }
@@ -287,7 +287,7 @@ $("versionSelect").addEventListener("change", selectRelease);
 window.addEventListener("licorice-language-change", () => {
   $("versionSelect").setAttribute("aria-label", t("Версия прошивки"));
   const selected = $("versionSelect").value;
-  refreshVersionChoices(clientForSelection(), state.releasesByVersion.get(state.latestVersion) || null, selected);
+  refreshVersionChoices(clientForSelection(), state.release?.kind === "archive" ? null : state.release, selected);
 });
 $("checkButton").addEventListener("click", checkRelease);
 $("cancelButton").addEventListener("click", () => { if (state.controller) { state.controller.abort(); status(t("Отмена запрошена…"), "warn"); } });
