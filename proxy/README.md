@@ -133,10 +133,12 @@ location / {
 
 ```sh
 curl -i -H 'Origin: https://evoll.github.io' 'https://proxy.example.org/https://api-prod.xteink.cc/api/v1/check-update?device_type=ESP32S3_X4_TL_Licorice&current_version=V0.0.0&device_id=&ota_type=1&lng=en'
+curl -i -H 'Origin: https://evoll.github.io' 'https://proxy.example.org/https://api-prod.xteink.cc/api/v2/public/firmware/full-packages/history?model_code=ESP32S3_X4_TL&lang=en&limit=50'
+curl -i -H 'Origin: https://evoll.github.io' 'https://proxy.example.org/https://api-prod.xteink.cc/api/v2/public/firmware/full-packages/history?model_code=ESP32S3_X4_CLA&lang=en&limit=50'
 curl -i -H 'Origin: https://invalid.example' 'https://proxy.example.org/'
 ```
 
-Первый запрос должен вернуть ответ API с точным Access-Control-Allow-Origin, второй — 403. Повторите для всех четырёх моделей из списка выше с соответствующим ota_type. Проверьте скачивание XOTA и SHA-256 извлечённого BIN через браузер.
+Первые три запроса должны вернуть ответ API с точным `Access-Control-Allow-Origin`, последний — 403. Повторите check-update для всех четырёх моделей из списка выше с соответствующим ota_type. Архивные ответы должны содержать поля `success: true` и `data.items`; скачайте BIN через браузер и проверьте его структуру и SHA-256.
 
 ### Эксплуатация
 

@@ -33,7 +33,7 @@ Rescue OSの入手先：[Rescue OS for X4 Pro — 作者Eさんの配布記事](
 ## 機能
 
 - X4 ProまたはX4 Classicと、Globalファームウェアチャンネル（Licorice EN / XT/XTOS）を選択して配布情報を確認。Licorice ENが初期選択です。
-- 機種・チャンネルごとの以前受信したマニフェスト（最大24件）と、XT-Cloudの公式full-package履歴（X4 Pro / X4 Classic向け、全過去版ではありません）からFWバージョンを選択できます。raw BINに製造元のSHA-256がない場合は、その制約を表示し、ESPイメージ構造を検証します。
+- 機種・チャンネルごとの以前受信したマニフェスト（最大24件）と、XT-Cloudの公式full-package履歴（X4 Pro / X4 Classic向け、全過去版ではありません）からFWバージョンを選択できます。raw BINに製造元のSHA-256がない場合は、その制約を表示し、ESPイメージ構造を検証します。別のfirmware-announcements履歴は更新内容のみで、BINのURLは含みません（2026年12月18日時点でX4 Pro 15件、X4 Classic 17件）。
 - XOTAの復号・抽出、サイズ・SHA-256・対象識別情報・ESPイメージの検証。
 - 検証成功後のBIN保存、同名ファイルの上書き確認、キャンセル。
 - 任意で元のXOTAと取得情報JSONを追加保存。
