@@ -6,7 +6,7 @@
 | 作成日 | 2026年11月13日（日本時間） |
 | 状態 | 実装とMITライセンスでの公開方針を反映。合意事項と当初の提案を区別して記載 |
 | 対象 | Windows用ポータブルアプリと、GitHubでの一般公開・マニュアル |
-| 実装状況 | 開発版v0.4.0-dev（デスクトップ/Web）を開発中。安定版v0.3.0を公開済み。FW履歴セレクターとWindows GUI CIを追加。API照会・取得・検証・保存を確認済み。出力BINの実機導入・起動は未検証。詳細はREADME・IMPLEMENTATION.mdを参照 |
+| 実装状況 | 開発版v0.4.1-dev（デスクトップ/Web）を開発中。安定版v0.3.0を公開済み。XT-Cloud限定full-package履歴、raw BIN検証、FW履歴セレクター、Windows GUI CIを追加。API照会・取得・検証・保存を確認済み。出力BINの実機導入・起動は未検証。詳細はREADME・IMPLEMENTATION.mdを参照 |
 
 ## 1. 目的
 

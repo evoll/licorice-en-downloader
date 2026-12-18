@@ -1,0 +1,58 @@
+import unittest
+
+from licorice.archive import ArchivedPackage, MODEL_CODES
+from licorice.core import AppError, X4_CLASSIC, X4_PRO
+
+
+def archive_payload(device=X4_PRO, **overrides):
+    code = MODEL_CODES[device.id]
+    tag = "X4PRO" if device.id == "x4pro" else "X4CLA"
+    item = {
+        "id": "test-id", "firmware_type": "xtos_licorice", "firmware_type_name": "XT Licorice",
+        "version": "26102901", "release_channel": "public", "file_size": 6_512_448,
+        "download_url": f"https://overseas-cdn-file.xteink.com/admin_uploads/firmware/full/202611/05/id/XT-Licorice-{tag}_full-ABC123.bin",
+        "released_at_ts": 1_790_165_567, "checksum_sha256": None, "change_log": None,
+    }
+    item.update(overrides)
+    return {"success": True, "data": {"model": {"model_code": code}, "items": [item], "total": 1}}
+
+
+class ArchiveTests(unittest.TestCase):
+    def test_parses_public_raw_package_without_claiming_vendor_checksum(self):
+        package, = ArchivedPackage.parse_history(archive_payload(), X4_PRO)
+        self.assertEqual((package.version, package.firmware_type, package.size),
+                         ("26102901", "xtos_licorice", 6_512_448))
+        self.assertEqual(package.checksum_sha256, "")
+        self.assertTrue(package.filename.endswith(".bin"))
+
+    def test_accepts_classic_archive_identity(self):
+        package, = ArchivedPackage.parse_history(
+            archive_payload(X4_CLASSIC, version="Licorice 20261124", firmware_type="xtos",
+                            firmware_type_name="XT", file_size=6_608_864,
+                            download_url="https://overseas-cdn-file.xteink.com/admin_uploads/firmware/full/202611/24/id/Licorice-X4CLA_full-ABC123.bin"),
+            X4_CLASSIC)
+        self.assertEqual(package.device, X4_CLASSIC)
+
+    def test_rejects_mismatched_model(self):
+        with self.assertRaises(AppError):
+            ArchivedPackage.parse_history(archive_payload(), X4_CLASSIC)
+
+    def test_rejects_untrusted_host_and_wrong_device_filename(self):
+        for changes in (
+            {"download_url": "https://attacker.example/file.bin"},
+            {"download_url": "https://overseas-cdn-file.xteink.com/admin_uploads/firmware/full/id/X4CLA-full-ABC123.bin"},
+        ):
+            with self.subTest(changes=changes), self.assertRaises(AppError):
+                ArchivedPackage.parse_history(archive_payload(**changes), X4_PRO)
+
+    def test_rejects_oversized_history_and_invalid_size(self):
+        payload = archive_payload()
+        payload["data"]["items"] *= 51
+        with self.assertRaises(AppError):
+            ArchivedPackage.parse_history(payload, X4_PRO)
+        with self.assertRaises(AppError):
+            ArchivedPackage.parse_history(archive_payload(file_size=True), X4_PRO)
+
+
+if __name__ == "__main__":
+    unittest.main()

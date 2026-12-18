@@ -1,5 +1,5 @@
-import { ReleaseClient, FirmwareHistoryStore, extractAndVerify, DEVICES, DEFAULT_DEVICE, CHANNELS, DEFAULT_CHANNEL } from "./firmware.js?v=0.4.0-dev";
-import { initI18n, t } from "./i18n.js?v=0.4.0-dev";
+import { ReleaseClient, FirmwareHistoryStore, extractAndVerify, verifyArchivedImage, DEVICES, DEFAULT_DEVICE, CHANNELS, DEFAULT_CHANNEL } from "./firmware.js?v=0.4.1-dev";
+import { initI18n, t } from "./i18n.js?v=0.4.1-dev";
 
 initI18n();
 
@@ -9,7 +9,7 @@ try { if (["x4pro", "x4classic"].includes(localStorage.getItem("licorice-device"
 let savedChannel = DEFAULT_CHANNEL;
 try { if (Object.hasOwn(CHANNELS, localStorage.getItem("licorice-channel"))) savedChannel = localStorage.getItem("licorice-channel"); } catch {}
 const history = new FirmwareHistoryStore();
-const state = { release: null, latestVersion: null, releasesByVersion: new Map(), busy: false, controller: null, deviceId: savedDevice, channelId: savedChannel, verifiedUrl: null };
+const state = { release: null, latestVersion: null, releasesByVersion: new Map(), archived: [], busy: false, controller: null, deviceId: savedDevice, channelId: savedChannel, verifiedUrl: null };
 $("deviceSelect").value = state.deviceId;
 $("channelSelect").value = state.channelId;
 $("deviceName").textContent = DEVICES[state.deviceId].name;
@@ -54,12 +54,12 @@ function setBusy(value) {
 function clientForSelection() { return new ReleaseClient(state.deviceId, state.channelId); }
 function refreshVersionChoices(client, current = null, selected = "") {
   const cached = history.list(client);
-  const choices = [];
-  if (current) choices.push(current);
-  for (const release of cached) {
+  const choices = current ? [current] : [];
+  for (const release of [...state.archived.filter((item) => item.channel.id === client.channel.id), ...cached]) {
     if (!choices.some((item) => item.version === release.version)) choices.push(release);
   }
-  state.releasesByVersion = new Map(choices.map((release) => [release.version, release]));
+  const releaseKey = (release) => `${release.kind || "ota"}:${release.version}:${release.firmwareTypeName || ""}`;
+  state.releasesByVersion = new Map(choices.map((release) => [releaseKey(release), release]));
   const select = $("versionSelect");
   select.replaceChildren();
   if (!choices.length) {
@@ -73,11 +73,12 @@ function refreshVersionChoices(client, current = null, selected = "") {
   }
   for (const release of choices) {
     const option = document.createElement("option");
-    option.value = release.version;
-    option.textContent = release.version + (release.version === state.latestVersion ? ` — ${t("текущая версия API")}` : ` — ${t("сохранена в этом браузере")}`);
+    option.value = releaseKey(release);
+    option.textContent = release.version + (release.kind === "archive" ? ` — ${t("официальный архив")}: ${release.firmwareTypeName}` : release.version === state.latestVersion ? ` — ${t("текущая версия API")}` : ` — ${t("сохранена в этом браузере")}`);
     select.append(option);
   }
-  select.value = state.releasesByVersion.has(selected) ? selected : "";
+  const selectedRelease = [...state.releasesByVersion.entries()].find(([, release]) => release.version === selected);
+  select.value = selectedRelease?.[0] || "";
   select.disabled = state.busy;
 }
 function showRelease(release) {
@@ -86,7 +87,7 @@ function showRelease(release) {
   $("packageSize").textContent = bytes(release.size);
   $("imageSize").textContent = bytes(release.plainSize);
   $("uploaded").textContent = release.uploaded || t("Не указана API");
-  $("sha").textContent = release.sha256;
+  $("sha").textContent = release.sha256 || t("Источник не опубликовал SHA-256");
   $("changelog").textContent = release.changelog || t("Описание обновления отсутствует.");
   $("downloadButton").disabled = state.busy;
 }
@@ -95,7 +96,9 @@ function selectRelease() {
   const release = state.releasesByVersion.get($("versionSelect").value);
   if (!release) return;
   showRelease(release);
-  if (release.version === state.latestVersion) {
+  if (release.kind === "archive") {
+    status(t("Выбрана версия из официального архива. Проверяются структура ESP-образа и встроенные контрольные поля; источник не опубликовал SHA-256."), "warn");
+  } else if (release.version === state.latestVersion) {
     status(t("Получены данные официальной прошивки {device} {channel}. Можно загружать BIN.").replace("{device}", DEVICES[state.deviceId].name).replace("{channel}", CHANNELS[state.channelId].name));
   } else {
     status(t("Выбрана ранее полученная версия {version}.").replace("{version}", release.version), "warn");
@@ -109,10 +112,22 @@ async function checkRelease() {
   refreshVersionChoices(client);
   $("progress").classList.add("hidden"); status(t("Запрос к официальному Global API…"));
   try {
-    const release = await client.check(state.controller.signal);
+    let release = null;
+    let currentError = null;
+    try { release = await client.check(state.controller.signal); }
+    catch (error) { if (error?.name === "AbortError") throw error; currentError = error; }
+    let archiveError = false;
+    try { state.archived = await client.checkArchive(state.controller.signal); }
+    catch (error) { if (error?.name === "AbortError") throw error; state.archived = []; archiveError = true; }
     if (!release) {
       refreshVersionChoices(client);
-      status(t("Официальный API не сообщил о доступной прошивке."), "warn");
+      const firstArchive = [...state.archived].find((item) => item.channel.id === client.channel.id);
+      if (firstArchive) {
+        refreshVersionChoices(client, null, firstArchive.version);
+        showRelease(firstArchive);
+        status(currentError ? t("Не удалось получить текущую версию API, но архивные пакеты доступны.") : t("Официальный API не сообщил о новой прошивке. Доступны версии из официального архива."), "warn");
+      } else if (currentError) throw currentError;
+      else status(archiveError ? t("Официальный API не сообщил об обновлении, а официальный архив недоступен.") : t("Официальный API не сообщил о доступной прошивке."), "warn");
       return;
     }
     state.latestVersion = release.version;
@@ -121,6 +136,7 @@ async function checkRelease() {
     showRelease(release);
     $("corsFallback").classList.add("hidden");
     status(t("Получены данные официальной прошивки {device} {channel}. Можно загружать BIN.").replace("{device}", DEVICES[state.deviceId].name).replace("{channel}", CHANNELS[state.channelId].name));
+    if (state.archived.some((item) => item.channel.id === client.channel.id)) status(t("Получена текущая прошивка и версии из официального архива."));
   } catch (error) {
     const message = error?.name === "AbortError" ? t("Проверка отменена.") : (error instanceof TypeError ? t("Браузер не получил ответ. Проверьте соединение и CORS-разрешения серверов XTEINK.") : (t(error?.message || "") || t("Не удалось получить информацию о прошивке.")));
     status(message, error?.name === "AbortError" ? "warn" : "error");
@@ -183,15 +199,16 @@ async function downloadFirmware() {
   let stageHint = null;
   let downloading = true;
   try {
-    status(t("Загрузка зашифрованного XOTA…"));
+    status(state.release.kind === "archive" ? t("Загрузка BIN из официального архива…") : t("Загрузка зашифрованного XOTA…"));
     const packageBytes = await new ReleaseClient(state.deviceId, state.channelId).download(state.release, controller.signal, (loaded, total) => {
       $("progress").value = total ? Math.min(100, loaded / total * 100) : 0;
-      status(total ? t("Загрузка XOTA: ") + bytes(loaded) + " / " + bytes(total) : t("Загрузка XOTA: ") + bytes(loaded));
+      const progressLabel = state.release.kind === "archive" ? t("Загрузка BIN: ") : t("Загрузка XOTA: ");
+      status(total ? progressLabel + bytes(loaded) + " / " + bytes(total) : progressLabel + bytes(loaded));
     });
     downloading = false;
-    status(t("Расшифровка, извлечение и проверка ESP32-S3 BIN…"));
+    status(state.release.kind === "archive" ? t("Проверка ESP32-S3 BIN из официального архива…") : t("Расшифровка, извлечение и проверка ESP32-S3 BIN…"));
     stageHint = scheduleStageHint();
-    const verified = await extractAndVerify(packageBytes, state.release, controller.signal);
+    const verified = state.release.kind === "archive" ? await verifyArchivedImage(packageBytes, state.release, controller.signal) : await extractAndVerify(packageBytes, state.release, controller.signal);
     if (stageHint) { clearTimeout(stageHint); stageHint = null; }
     const saved = await saveVerifiedImage(verified.image, `${state.release.stem}.bin`);
     $("fileInfo").textContent = t("SHA-256 BIN: ") + verified.info.plainSha256;
@@ -201,7 +218,11 @@ async function downloadFirmware() {
       $("progress").classList.add("hidden");
       $("progress").value = 0;
       $("corsFallback").classList.remove("hidden");
-      status(t("Браузер не смог прочитать ответ CDN (возможна блокировка CORS или перенаправления). Используйте резервный способ ниже: скачайте XOTA по прямой ссылке и выберите этот файл для локальной проверки."), "warn");
+      $("xotaFallbackLink").href = state.release.url;
+      $("xotaFallbackLink").textContent = t("Скачать исходный файл с официального сервера XTEINK");
+      $("xotaFileInput").accept = state.release.kind === "archive" ? ".bin,application/octet-stream" : ".xota,application/octet-stream";
+      $("fallbackFileLabel").textContent = state.release.kind === "archive" ? t("Выбрать скачанный BIN:") : t("Выбрать скачанный файл XOTA:");
+      status(state.release.kind === "archive" ? t("Браузер не смог прочитать BIN через CDN. Скачайте его напрямую и выберите ниже для локальной проверки.") : t("Браузер не смог прочитать ответ CDN (возможна блокировка CORS или перенаправления). Используйте резервный способ ниже: скачайте XOTA по прямой ссылке и выберите этот файл для локальной проверки."), "warn");
     } else {
       const message = error?.name === "AbortError" ? t("Операция отменена.") : (t(error?.message || "") || t("Не удалось загрузить и проверить прошивку."));
       status(message, error?.name === "AbortError" ? "warn" : "error");
@@ -221,14 +242,14 @@ async function verifyLocalXota(file) {
   state.controller = controller;
   setCancelable(true);
   try {
-    if (file.size !== state.release.size) throw new Error("Размер загруженного XOTA не совпадает с API.");
-    status(t("Проверка выбранного XOTA и локальная расшифровка…"));
+    if (file.size !== state.release.size) throw new Error("Размер выбранного файла не совпадает с каталогом.");
+    status(state.release.kind === "archive" ? t("Проверка выбранного BIN из официального архива…") : t("Проверка выбранного XOTA и локальная расшифровка…"));
     const packageBytes = new Uint8Array(await file.arrayBuffer());
-    const verified = await extractAndVerify(packageBytes, state.release, controller.signal);
+    const verified = state.release.kind === "archive" ? await verifyArchivedImage(packageBytes, state.release, controller.signal) : await extractAndVerify(packageBytes, state.release, controller.signal);
     const saved = await saveVerifiedImage(verified.image, `${state.release.stem}.bin`);
     $("fileInfo").textContent = t("BIN проверен. SHA-256: ") + verified.info.plainSha256;
     $("corsFallback").classList.add("hidden");
-    status(t("BIN проверен и подготовлен к сохранению: ") + bytes(saved.size) + ". Нажмите ссылку ниже.");
+      status(t("BIN проверен и подготовлен к сохранению: ") + bytes(saved.size) + ". Нажмите ссылку ниже.");
   } catch (error) {
     const message = error?.name === "AbortError" ? t("Операция отменена.") : (t(error?.message || "") || t("Не удалось загрузить и проверить прошивку."));
     status(message, error?.name === "AbortError" ? "warn" : "error");
@@ -253,6 +274,7 @@ $("channelSelect").addEventListener("change", () => {
 $("deviceSelect").addEventListener("change", () => {
   if (state.busy) return;
   state.deviceId = $("deviceSelect").value;
+  state.archived = [];
   try { localStorage.setItem("licorice-device", state.deviceId); } catch {}
   resetRelease();
   refreshVersionChoices(clientForSelection());

@@ -4,7 +4,7 @@
 
 An unofficial Windows tool that fetches firmware for the XTEINK X4 Pro and X4 Classic e-readers from the official Global update API and saves it as an app BIN for installation with Rescue OS. Choose either Licorice EN (Global, default) or XT/XTOS (Global). The source code is released under the MIT License.
 
-**This development branch builds desktop/Web Edition v0.4.0-dev on the v0.3.0 release baseline.** It adds selectable firmware versions backed by manifests previously received by that app or browser. Fetching, extracting, verifying and saving the official release have been tested. Installing the produced BIN on a real device, booting it and choosing a language have not been tested yet.
+**This development branch builds desktop/Web Edition v0.4.1-dev on the v0.3.0 release baseline.** It adds selectable firmware versions from the limited XT-Cloud full-package history for X4 Pro and X4 Classic, as well as manifests previously received by that app or browser. Fetching, extracting, verifying and saving official packages have been tested. Installing the produced BIN on a real device, booting it and choosing a language have not been tested yet.
 
 ## Web Edition
 
@@ -13,7 +13,7 @@ An unofficial Windows tool that fetches firmware for the XTEINK X4 Pro and X4 Cl
 
 ## Download
 
-- **Latest stable Windows release:** download the v0.3.0 Windows x64 ZIP and SHA-256 checksum from [Releases](https://github.com/evoll/xteink-os-downloader/releases). This development branch targets v0.4.0-dev and is not a published release.
+- **Latest stable Windows release:** download the v0.3.0 Windows x64 ZIP and SHA-256 checksum from [Releases](https://github.com/evoll/xteink-os-downloader/releases). This development branch targets v0.4.1-dev and is not a published release.
 - [Releases](https://github.com/evoll/xteink-os-downloader/releases)
 - [Manual (English)](https://evoll.github.io/xteink-os-downloader/manual/en/)
 
@@ -109,11 +109,10 @@ A browser edition is available from the GitHub Pages site after the Pages workfl
 
 - **Web firmware downloader:** https://evoll.github.io/xteink-os-downloader/
 - The browser requests the official Global update API, downloads the XOTA directly, decrypts it locally, verifies the selected X4 Pro or X4 Classic image for the chosen Global channel and offers the verified BIN as a browser download.
-- Web Edition `0.4.0-dev` adds a firmware-version selector. It can return to up to 24 previously received manifests per device/channel stored in that browser. XTEINK's update API returns the release currently offered, not a complete downloadable archive, so this does not populate earlier versions the browser has never seen; cached links are still subject to vendor availability and undergo the same verification.
+- Web Edition `0.4.1-dev` lists the current release, up to 24 previously received manifests, and packages returned by XT-Cloud's separate full-package history API for X4 Pro and X4 Classic. The official archive is limited and may expose only a subset of past releases; it is not a complete firmware mirror. Archived raw BINs are checked for ESP image structure, chip ID, embedded XOR checksum and trailer SHA-256. The archive currently omits a vendor SHA-256 for listed packages, so the downloader reports a locally computed SHA-256 but cannot establish vendor-origin authenticity from a published digest.
 - No firmware is stored in this repository or uploaded to GitHub Pages.
 - This is a downloader, not a device flasher: it does not connect to USB/serial and does not write to device flash.
-- Direct access is attempted first. If the file CDN blocks JavaScript access through CORS, use the built-in direct-XOTA/manual local-decryption fallback.
-- The published Web Edition routes API and XOTA requests through the project's restricted CORS bridge; the endpoint is configured in `web/index.html`. The bridge is operated separately from GitHub Pages and must never be exposed as a general public proxy. See [proxy/README.md](proxy/README.md).
+- The published Web Edition routes the approved API and firmware requests through the project's restricted CORS bridge; the endpoint is configured in `web/index.html`. For an archived BIN, the bridge also permits only the official full-package-history API and narrow official CDN BIN paths. The bridge is operated separately from GitHub Pages and must never be exposed as a general public proxy. See [proxy/README.md](proxy/README.md).
 - X4 Classic uses the panel-qualified API model `ESP32S3_X4_CLA_SSD1677`; decrypted XOTA metadata uses bare device type `ESP32S3_X4_CLA` and panel `SSD1677`. See the Russian [profile notes](docs/x4-classic-profile.md).
 
 The Web Edition uses the Web Crypto API (HTTPS/secure context) and a modern browser. See `web/README.md` for implementation details.

@@ -18,6 +18,8 @@ function proxyUrl(url) {
 }
 const API_HOST = "api-prod.xteink.cc";
 const FILE_HOSTS = Object.freeze(["overseas-static-file.oss-ap-southeast-1.aliyuncs.com", "overseas-cdn-file.xteink.com"]);
+const ARCHIVE_HOST = "overseas-cdn-file.xteink.com";
+const ARCHIVE_MODELS = Object.freeze({ x4pro: "ESP32S3_X4_TL", x4classic: "ESP32S3_X4_CLA" });
 export const DEVICES = Object.freeze({
   x4pro: Object.freeze({ id: "x4pro", name: "XTEINK X4 Pro", model: "ESP32S3_X4_TL_SSD1677", licoriceModel: "ESP32S3_X4_TL_Licorice", imageDevice: "ESP32S3_X4_TL", variant: "SSD1677", chip: 9, maxImage: 0x7e0000, otaType: 1, filename: "X4Pro" }),
   x4classic: Object.freeze({ id: "x4classic", name: "XTEINK X4 Classic", model: "ESP32S3_X4_CLA_SSD1677", licoriceModel: "ESP32S3_X4_CLA_Licorice", imageDevice: "ESP32S3_X4_CLA", variant: "SSD1677", chip: 9, maxImage: 0x7e0000, otaType: 1, filename: "X4Classic" })
@@ -89,7 +91,44 @@ export class ReleaseClient {
       if (["no update available", "no update available."].includes(String(payload.message || "").trim().toLowerCase())) return null;
       fail("API не вернул данные прошивки; значение ответа неизвестно.");
     }
-    return this.parse(payload.data);
+    const release = this.parse(payload.data);
+    release.kind = "ota";
+    return release;
+  }
+  async checkArchive(signal) {
+    const query = new URLSearchParams({ model_code: ARCHIVE_MODELS[this.device.id], lang: "en", limit: "50" });
+    const apiUrl = `https://${API_HOST}/api/v2/public/firmware/full-packages/history?${query}`;
+    const response = await fetch(proxyUrl(apiUrl), { method: "GET", signal, cache: "no-store", redirect: "follow", mode: "cors" });
+    if (PROXY_BASE_URL) exactUrl(response.url, [new URL(PROXY_BASE_URL).hostname]);
+    else exactUrl(response.url, API_HOST);
+    if (!response.ok) fail(`Официальный архив вернул HTTP ${response.status}.`);
+    const payload = await response.json();
+    const model = ARCHIVE_MODELS[this.device.id];
+    if (!payload || payload.success !== true || payload.data?.model?.model_code !== model ||
+        !Array.isArray(payload.data.items) || payload.data.items.length > 50) fail("Официальный архив вернул неподдерживаемые данные.");
+    const seen = new Set();
+    return payload.data.items.map((item) => {
+      if (!item || typeof item.version !== "string" || !/^[A-Za-z0-9][A-Za-z0-9 ._-]{0,47}$/.test(item.version) ||
+          !["xtos", "xtos_licorice"].includes(item.firmware_type) || typeof item.firmware_type_name !== "string" ||
+          item.release_channel !== "public" || !Number.isSafeInteger(item.file_size) || item.file_size < 256 || item.file_size > this.device.maxImage ||
+          !Number.isSafeInteger(item.released_at_ts ?? 0) || (item.released_at_ts ?? 0) < 0 || (item.released_at_ts ?? 0) > 4_102_444_800) fail("Архив содержит некорректную запись прошивки.");
+      const url = exactUrl(item.download_url, ARCHIVE_HOST);
+      const tag = this.device.id === "x4pro" ? "X4PRO" : "X4CLA";
+      const filename = decodePath(url.pathname).split("/").at(-1);
+      if (!url.pathname.startsWith("/admin_uploads/firmware/full/") || !filename.endsWith(".bin") ||
+          !filename.toUpperCase().includes(tag) || !filename.includes("_full-") || url.search) fail("Архивная ссылка не совпадает с выбранной моделью.");
+      const checksum = item.checksum_sha256 || "";
+      if (checksum && (typeof checksum !== "string" || !/^[0-9a-f]{64}$/i.test(checksum))) fail("Некорректная контрольная сумма архива.");
+      const key = `${item.firmware_type}:${item.version}:${url.href}`;
+      if (seen.has(key)) return null;
+      seen.add(key);
+      const channel = CHANNELS[item.firmware_type === "xtos" ? "xtos" : "licorice"];
+      return { kind: "archive", device: this.device, channel, version: item.version, url: url.href,
+        size: item.file_size, plainSize: item.file_size, sha256: checksum.toLowerCase(),
+        uploaded: item.released_at_ts ? new Date(item.released_at_ts * 1000).toISOString() : "",
+        changelog: typeof item.change_log === "string" ? item.change_log.slice(0, 10_000) : "",
+        firmwareTypeName: item.firmware_type_name, stem: `XT_ARCHIVE_${item.version}_${this.device.filename}_${channel.suffix}` };
+    }).filter(Boolean);
   }
   parse(data) {
     if (!data || typeof data !== "object" || Array.isArray(data)) fail("API не вернул данные прошивки; значение ответа неизвестно.");
@@ -131,7 +170,7 @@ export class ReleaseClient {
     };
   }
   async download(release, signal, progress) {
-    exactUrl(release.url, FILE_HOSTS);
+    exactUrl(release.url, release.kind === "archive" ? ARCHIVE_HOST : FILE_HOSTS);
     const response = await fetch(proxyUrl(release.url), { method: "GET", signal, cache: "no-store", redirect: "follow", mode: "cors" });
     if (PROXY_BASE_URL) exactUrl(response.url, [new URL(PROXY_BASE_URL).hostname]);
     else exactUrl(response.url, FILE_HOSTS);
@@ -141,7 +180,7 @@ export class ReleaseClient {
     if (!response.body) {
       const buffer = new Uint8Array(await response.arrayBuffer());
       checkAbort(signal);
-      if (buffer.length !== release.size) fail("Размер загруженного XOTA не совпадает с API.");
+      if (buffer.length !== release.size) fail("Размер загруженного файла не совпадает с API.");
       progress(buffer.length, release.size); return buffer;
     }
     const reader = response.body.getReader();
@@ -152,14 +191,22 @@ export class ReleaseClient {
       checkAbort(signal);
       if (done) break;
       total += value.length;
-      if (total > release.size) { await reader.cancel(); fail("Загруженный XOTA превышает ожидаемый размер."); }
+      if (total > release.size) { await reader.cancel(); fail("Загруженный файл превышает ожидаемый размер."); }
       chunks.push(value); progress(total, release.size);
     }
-    if (total !== release.size) fail("Загруженный XOTA неполный.");
+    if (total !== release.size) fail("Загруженный файл неполный.");
     const result = new Uint8Array(total); let offset = 0;
     for (const chunk of chunks) { checkAbort(signal); result.set(chunk, offset); offset += chunk.length; }
     return result;
   }
+}
+
+export async function verifyArchivedImage(image, release, signal) {
+  if (!(image instanceof Uint8Array) || image.length !== release.size) fail("Размер архивного BIN не совпадает с официальным каталогом.");
+  const info = await verifyEspImage(image, release.device.chip, signal);
+  const sha256 = hex(await digest(image, signal));
+  if (release.sha256 && sha256 !== release.sha256) fail("SHA-256 архивного BIN не совпадает с контрольной суммой источника.");
+  return { image, info: { ...info, plainSha256: sha256, sourceSha256: release.sha256 || "", sourceChecksumPublished: Boolean(release.sha256), verificationScope: "ESP image structure, chip ID, XOR checksum and SHA-256 trailer" } };
 }
 
 /**

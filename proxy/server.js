@@ -1,7 +1,19 @@
 import http from "node:http";
 import https from "node:https";
+import { readFileSync } from "node:fs";
 import { URL } from "node:url";
-import "dotenv/config";
+
+try {
+  for (const line of readFileSync(new URL("./.env", import.meta.url), "utf8").split(/\r?\n/)) {
+    const match = line.match(/^\s*([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(.*?)\s*$/);
+    if (!match || process.env[match[1]] !== undefined) continue;
+    let value = match[2];
+    if ((value.startsWith('"') && value.endsWith('"')) || (value.startsWith("'") && value.endsWith("'"))) value = value.slice(1, -1);
+    process.env[match[1]] = value;
+  }
+} catch (error) {
+  if (error.code !== "ENOENT") throw error;
+}
 
 const HOST = process.env.HOST || "127.0.0.1";
 const PORT = Number(process.env.PORT || 8787);
@@ -72,6 +84,16 @@ function isApiTarget(target) {
   return target.hostname === API_HOST &&
     target.pathname === "/api/v1/check-update";
 }
+function isArchiveApiTarget(target) {
+  if (target.hostname !== API_HOST || target.pathname !== "/api/v2/public/firmware/full-packages/history") return false;
+  const query = target.searchParams;
+  const model = query.get("model_code");
+  const keys = [...query.keys()];
+  return keys.length === 3 && new Set(keys).size === 3 &&
+    ["ESP32S3_X4_TL", "ESP32S3_X4_CLA"].includes(model) &&
+    query.get("lang") === "en" && query.get("limit") === "50" &&
+    keys.every((key) => ["model_code", "lang", "limit"].includes(key));
+}
 function isValidApiQuery(query) {
   const keys = [...query.keys()];
   return keys.length === 5 && new Set(keys).size === 5 &&
@@ -86,15 +108,30 @@ function isValidXotaTarget(target) {
   const match = target.pathname.match(/^\/firmware\/encrypted\/(ESP32S3_X4_TL_Licorice|ESP32S3_X4_CLA_Licorice|ESP32S3_X4_TL_SSD1677|ESP32S3_X4_CLA_SSD1677)\/[^/]+\/ota_type_([01])\/[^/]+\.xota$/);
   return Boolean(match && MODEL_OTA_TYPES.get(match[1]) === match[2]);
 }
+function isValidArchivedBinTarget(target) {
+  if (target.hostname !== "overseas-cdn-file.xteink.com" || target.search) return false;
+  let path;
+  try { path = decodeURIComponent(target.pathname); } catch { return false; }
+  if (!path.startsWith("/admin_uploads/firmware/full/") || !path.endsWith(".bin")) return false;
+  if (path.split("/").some((part) => part === "." || part === "..")) return false;
+  const name = path.split("/").at(-1);
+  if (!name.includes("_full-") || name.includes("..")) return false;
+  return (name.toUpperCase().includes("X4PRO") || name.toUpperCase().includes("X4CLA")) &&
+    !/[\\\u0000-\u001f]/.test(name);
+}
 function targetKind(target) {
   if (target?.protocol !== "https:" || target.username || target.password || target.port || target.hash) return null;
   if (isApiTarget(target) && isValidApiQuery(target.searchParams)) return "api";
+  if (isArchiveApiTarget(target)) return "archiveApi";
+  if (isValidArchivedBinTarget(target)) return "archiveFile";
   if (isValidXotaTarget(target)) return "file";
   return null;
 }
 function validateRedirect(target, kind) {
   if (target.protocol !== "https:" || target.username || target.password || target.port || target.hash) return false;
   if (kind === "api") return isApiTarget(target) && isValidApiQuery(target.searchParams);
+  if (kind === "archiveApi") return isArchiveApiTarget(target);
+  if (kind === "archiveFile") return isValidArchivedBinTarget(target);
   return isValidXotaTarget(target);
 }
 function requestUpstream(req, res, target, kind, redirects = 0) {
@@ -117,7 +154,7 @@ function requestUpstream(req, res, target, kind, redirects = 0) {
     }
 
     const lengthHeader = upstreamRes.headers["content-length"];
-    if (kind === "file" && lengthHeader !== undefined) {
+    if (["file", "archiveFile"].includes(kind) && lengthHeader !== undefined) {
       const length = Number(lengthHeader);
       if (!Number.isSafeInteger(length) || length < 0 || length > MAX_FIRMWARE_BYTES) {
         upstreamRes.destroy();
@@ -133,7 +170,7 @@ function requestUpstream(req, res, target, kind, redirects = 0) {
     let received = 0;
     upstreamRes.on("data", (chunk) => {
       received += chunk.length;
-      if (kind === "file" && received > MAX_FIRMWARE_BYTES) {
+      if (["file", "archiveFile"].includes(kind) && received > MAX_FIRMWARE_BYTES) {
         upstreamRes.destroy();
         res.destroy();
       }

@@ -54,6 +54,13 @@ function apiTarget(model, otaType) {
 function fileTarget(host, model, otaType) {
   return `/https://${host}/firmware/encrypted/${model}/release-id/ota_type_${otaType}/firmware.xota?signature=test`;
 }
+function archiveApiTarget(model) {
+  const query = new URLSearchParams({ model_code: model, lang: "en", limit: "50" });
+  return `/https://api-prod.xteink.cc/api/v2/public/firmware/full-packages/history?${query}`;
+}
+function archiveFileTarget(name, host = "overseas-cdn-file.xteink.com") {
+  return `/https://${host}/admin_uploads/firmware/full/202611/05/release/${encodeURIComponent(name)}`;
+}
 
 test("blocks requests without an approved Origin", async () => {
   const response = await fetch(`${base}${apiTarget("ESP32S3_X4_TL_Licorice", 1)}`);
@@ -160,4 +167,43 @@ test("rejects model and OTA channel mismatches", async () => {
     method: "OPTIONS", headers: { Origin: origin, "Access-Control-Request-Method": "GET" }
   });
   assert.equal(wrongFileChannel.status, 404);
+});
+
+test("allows only the two exact full-package history queries", async () => {
+  for (const model of ["ESP32S3_X4_TL", "ESP32S3_X4_CLA"]) {
+    const response = await fetch(`${base}${archiveApiTarget(model)}`, {
+      method: "OPTIONS", headers: { Origin: origin, "Access-Control-Request-Method": "GET" }
+    });
+    assert.equal(response.status, 204, model);
+  }
+  for (const target of [
+    archiveApiTarget("ESP32S3_X4_UNKNOWN"),
+    archiveApiTarget("ESP32S3_X4_TL").replace("limit=50", "limit=500"),
+    archiveApiTarget("ESP32S3_X4_TL") + "&extra=1"
+  ]) {
+    const response = await fetch(`${base}${target}`, {
+      method: "OPTIONS", headers: { Origin: origin, "Access-Control-Request-Method": "GET" }
+    });
+    assert.equal(response.status, 404);
+  }
+});
+
+test("allows archived BINs only from the official full-package CDN path", async () => {
+  for (const name of ["XT-Licorice-X4PRO_full-ABC123.bin", "XT-X4CLA_full-ABC123.bin"]) {
+    const response = await fetch(`${base}${archiveFileTarget(name)}`, {
+      method: "OPTIONS", headers: { Origin: origin, "Access-Control-Request-Method": "GET" }
+    });
+    assert.equal(response.status, 204, name);
+  }
+  for (const target of [
+    archiveFileTarget("X4PRO-full.bin", "evil.example"),
+    archiveFileTarget("unrelated.bin"),
+    archiveFileTarget("X4PRO_full.bin"),
+    archiveFileTarget("X4PRO_full.bin?download=1")
+  ]) {
+    const response = await fetch(`${base}${target}`, {
+      method: "OPTIONS", headers: { Origin: origin, "Access-Control-Request-Method": "GET" }
+    });
+    assert.equal(response.status, 404);
+  }
 });

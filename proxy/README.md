@@ -1,6 +1,6 @@
 # Licorice CORS bridge
 
-Ограниченный CORS bridge для официального XTEINK Global API и CDN пакетов XOTA. GitHub Pages остаётся статическим сайтом: proxy нужно отдельно развернуть на инфраструктуре, которой вы управляете.
+Ограниченный CORS bridge для официального XTEINK Global API, CDN пакетов XOTA и каталога полных пакетов XT-Cloud. GitHub Pages остаётся статическим сайтом: proxy нужно отдельно развернуть на инфраструктуре, которой вы управляете.
 
 ## Ограничения безопасности
 
@@ -8,11 +8,13 @@
 - Запросы без `Origin` и запросы с чужим origin блокируются до preflight и до обращения к upstream.
 - Разрешены только `GET` и CORS preflight для GET.
 - API разрешает только `/api/v1/check-update` и фиксированный набор параметров EN для X4 Pro / X4 Classic и обеих моделей каналов Licorice EN / XTOS.
+- История разрешает только `/api/v2/public/firmware/full-packages/history` с `model_code=ESP32S3_X4_TL` или `ESP32S3_X4_CLA`, `lang=en` и `limit=50`.
 - Файловый маршрут разрешает только `.xota` по путям с одной из четырёх моделей: `ESP32S3_X4_TL_Licorice`, `ESP32S3_X4_CLA_Licorice`, `ESP32S3_X4_TL_SSD1677` или `ESP32S3_X4_CLA_SSD1677`, с каналом `ota_type_0` или `ota_type_1`, на двух известных CDN-хостах.
+- Архивный BIN разрешён только с `overseas-cdn-file.xteink.com` и только из `/admin_uploads/firmware/full/` с именем, содержащим модель X4 Pro/X4 Classic и `_full-`. Запросы с параметрами не допускаются.
 - Подписанные query-параметры ссылки XOTA сохраняются при проксировании.
-- Redirect разрешён максимум на три перехода и только по HTTPS в соответствующее семейство официальных хостов; для XOTA повторно проверяются host и путь.
+- Redirect разрешён максимум на три перехода и только по HTTPS в соответствующее семейство официальных хостов; для каждого типа источника повторно проверяются host и путь.
 - Удалены все входящие пользовательские cookies и авторизационные заголовки: upstream-запрос формируется мостом заново.
-- Лимит частоты — 60 запросов в минуту на IP. Для XOTA проверяется заявленный и фактический размер потока (не более `0x7e0000 + 202` байт).
+- Лимит частоты — 60 запросов в минуту на IP. Для XOTA и BIN проверяется заявленный и фактический размер потока (не более `0x7e0000 + 202` байт).
 - CORS-ответы используют точный разрешённый Origin, а не wildcard. Сетевые ошибки моста также возвращаются с тем же Origin.
 - Мост реализован на встроенных `node:http` и `node:https`; сторонний `cors-proxy` удалён, чтобы исключить его ранние OPTIONS-ответы и wildcard-заголовки в обработчиках ошибок.
 - Не разворачивайте этот сервис как универсальный публичный CORS-прокси.
@@ -23,7 +25,6 @@
 
 ```sh
 cd proxy
-npm install
 PAGE_ORIGINS=https://evoll.github.io PORT=8787 npm start
 ```
 
@@ -72,7 +73,6 @@ sudo useradd --system --no-create-home --shell /usr/sbin/nologin xteink-proxy
 sudo install -d -m 755 /opt/xteink-proxy
 sudo cp proxy/{server.js,server.test.js,package.json,.env.example} /opt/xteink-proxy/
 cd /opt/xteink-proxy
-sudo npm install --omit=dev
 sudo cp .env.example .env
 sudo chmod 640 .env
 sudo chown root:xteink-proxy .env

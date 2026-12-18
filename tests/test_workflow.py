@@ -14,6 +14,7 @@ from urllib.error import URLError
 from cryptography.hazmat.primitives.ciphers import Cipher, algorithms, modes
 
 from licorice.core import AppError, Cancelled, Release, X4_PRO, X4_CLASSIC, CHANNELS, DEFAULT_CHANNEL, validate_url
+from licorice.archive import ArchivedPackage
 from licorice.firmware import derive_key, extract_xota, verify_esp_image
 from licorice.network import Client, ValidatedRedirect
 from licorice.service import SaveOptions, acquire
@@ -73,6 +74,10 @@ class FakeClient:
         self.package = package
 
     def download(self, release, cancel, progress):
+        progress(len(self.package), release.size)
+        return self.package
+
+    def download_archived(self, release, cancel, progress):
         progress(len(self.package), release.size)
         return self.package
 
@@ -249,6 +254,32 @@ class FirmwareTests(unittest.TestCase):
 
 
 class StorageAndWorkflowTests(unittest.TestCase):
+    def test_acquires_and_verifies_raw_official_archive_bin_without_xota_output(self):
+        image = sample_image()
+        archive = ArchivedPackage(
+            X4_PRO, "26102901", "xtos_licorice", "XT Licorice",
+            "https://overseas-cdn-file.xteink.com/admin_uploads/firmware/full/202611/05/release/X4PRO_full-ABC.bin",
+            len(image), "public", 1_790_165_567)
+        with tempfile.TemporaryDirectory() as folder:
+            result = acquire(archive, Path(folder), SaveOptions(xota=True, metadata=True),
+                             threading.Event(), client=FakeClient(image))
+            self.assertEqual(result.path.read_bytes(), image)
+            self.assertTrue(result.verification["plain_sha256"])
+            self.assertFalse(result.verification["source_checksum_published"])
+            self.assertFalse(list(Path(folder).glob("*.xota")))
+            self.assertTrue(list(Path(folder).glob("*.json")))
+
+    def test_archive_vendor_checksum_mismatch_prevents_saving(self):
+        image = sample_image()
+        archive = ArchivedPackage(
+            X4_PRO, "26102901", "xtos_licorice", "XT Licorice",
+            "https://overseas-cdn-file.xteink.com/admin_uploads/firmware/full/202611/05/release/X4PRO_full-ABC.bin",
+            len(image), "public", 1_790_165_567, "0" * 64)
+        with tempfile.TemporaryDirectory() as folder:
+            with self.assertRaises(AppError):
+                acquire(archive, Path(folder), SaveOptions(), threading.Event(), client=FakeClient(image))
+            self.assertFalse(list(Path(folder).glob("*.bin")))
+
     def test_release_history_round_trip_and_rejects_malformed_file(self):
         with tempfile.TemporaryDirectory() as folder:
             base = Path(folder)

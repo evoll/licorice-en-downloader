@@ -4,7 +4,7 @@ import test from "node:test";
 
 const source = await readFile(new URL("../web/firmware.js", import.meta.url), "utf8");
 const firmware = await import(`data:text/javascript;base64,${Buffer.from(source).toString("base64")}`);
-const { FirmwareHistoryStore, ReleaseClient, CHANNELS, DEVICES } = firmware;
+const { FirmwareHistoryStore, ReleaseClient, CHANNELS, DEVICES, verifyArchivedImage } = firmware;
 
 function manifest(device = DEVICES.x4pro, channel = CHANNELS.licorice, version = "26121707") {
   const model = channel.id === "licorice" ? device.licoriceModel : device.model;
@@ -94,4 +94,48 @@ test("handles unavailable and malformed browser storage without breaking the dow
 
   const oversized = new FirmwareHistoryStore({ getItem: () => " ".repeat(1_000_001), setItem() {} });
   assert.deepEqual(oversized.list(client), []);
+});
+
+test("lists only model-matched official raw packages from the archive", async () => {
+  const client = new ReleaseClient("x4pro", "licorice");
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = async (url) => {
+    const response = new Response(JSON.stringify({
+    success: true,
+    data: { model: { model_code: "ESP32S3_X4_TL" }, items: [{
+      firmware_type: "xtos_licorice", firmware_type_name: "XT Licorice", version: "26102901",
+      release_channel: "public", file_size: 512, released_at_ts: 1_790_165_567,
+      download_url: "https://overseas-cdn-file.xteink.com/admin_uploads/firmware/full/202611/05/release/X4PRO_full-ABC.bin",
+      checksum_sha256: null
+    }] }
+    }), { status: 200 });
+    Object.defineProperty(response, "url", { value: "https://api-prod.xteink.cc/api/v2/public/firmware/full-packages/history" });
+    return response;
+  };
+  try {
+    const [item] = await client.checkArchive(new AbortController().signal);
+    assert.equal(item.version, "26102901");
+    assert.equal(item.kind, "archive");
+    assert.equal(item.sha256, "");
+    assert.equal(item.channel.id, "licorice");
+    await assert.rejects(() => new ReleaseClient("x4classic").checkArchive(new AbortController().signal));
+  } finally { globalThis.fetch = originalFetch; }
+});
+
+test("verifies archived raw BIN structure and computes its local SHA-256", async () => {
+  const header = new Uint8Array(24); header[0] = 0xe9; header[1] = 1;
+  new DataView(header.buffer).setUint16(12, 9, true); header[23] = 1;
+  const segment = new Uint8Array(192); segment.set([0x32, 0x54, 0xcd, 0xab]);
+  const segmentHeader = new Uint8Array(8); new DataView(segmentHeader.buffer).setUint32(4, segment.length, true);
+  let checksum = 0xef; for (const byte of segment) checksum ^= byte;
+  const prefix = new Uint8Array(header.length + segmentHeader.length + segment.length);
+  prefix.set(header); prefix.set(segmentHeader, header.length); prefix.set(segment, header.length + segmentHeader.length);
+  const checksumAt = Math.floor((prefix.length + 16) / 16) * 16 - 1;
+  const body = new Uint8Array(checksumAt + 33); body.set(prefix); body[checksumAt] = checksum;
+  body.set(new Uint8Array(await crypto.subtle.digest("SHA-256", body.subarray(0, checksumAt + 1))), checksumAt + 1);
+  const release = { kind: "archive", device: DEVICES.x4pro, size: body.length, sha256: "" };
+  const verified = await verifyArchivedImage(body, release, new AbortController().signal);
+  assert.equal(verified.info.chipId, 9);
+  assert.equal(verified.info.sourceChecksumPublished, false);
+  assert.equal(verified.info.plainSha256.length, 64);
 });

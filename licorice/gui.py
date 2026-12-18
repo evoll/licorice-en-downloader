@@ -17,6 +17,7 @@ import webbrowser
 from . import APP_NAME, __version__
 from . import i18n
 from .core import AppError, Cancelled, DEVICES, CHANNELS, DEFAULT_CHANNEL, Release
+from .archive import ArchivedPackage, get_history
 from .i18n import tr
 from .network import Client
 from .service import SaveOptions, acquire, output_paths
@@ -35,6 +36,7 @@ class Application:
         self.release = None
         self.latest_version = None
         self.release_history = {}
+        self.archive_history = {}
         self.release_options = {}
         self.saved_path = None
         self.busy = False
@@ -295,7 +297,9 @@ class Application:
                 bucket.append(release)
 
     def _current_history(self):
-        return self.release_history.get((self.settings.device_id, self.settings.channel_id), [])
+        key = (self.settings.device_id, self.settings.channel_id)
+        archived = self.archive_history.get(key, [])
+        return self.release_history.get(key, []) + archived
 
     def _refresh_version_choices(self, selected_version=None):
         choices = list(self._current_history())
@@ -304,7 +308,10 @@ class Application:
         self.release_options = {}
         labels = []
         for release in choices:
-            suffix = tr("現在APIが案内する版") if release.version == self.latest_version else tr("以前取得した版")
+            if isinstance(release, ArchivedPackage):
+                suffix = tr("公式アーカイブ · {type}", type=release.firmware_type_name)
+            else:
+                suffix = tr("現在APIが案内する版") if release.version == self.latest_version else tr("以前取得した版")
             label = f"{release.version} — {suffix}"
             self.release_options[label] = release
             labels.append(label)
@@ -315,6 +322,8 @@ class Application:
         self.version_var.set(match or placeholder)
 
     def _remember_release(self, release):
+        if isinstance(release, ArchivedPackage):
+            return
         key = (release.device.id, release.channel.id)
         bucket = [item for item in self.release_history.get(key, []) if item.version != release.version]
         bucket.insert(0, release)
@@ -352,7 +361,9 @@ class Application:
         if not release:
             return
         self._show_release(release)
-        if release.version == self.latest_version:
+        if isinstance(release, ArchivedPackage):
+            self.status_var.set(tr("公式アーカイブの過去版を選択しました。BINはESPイメージ構造を検証して保存します。"))
+        elif release.version == self.latest_version:
             self.status_var.set(tr("配布情報を確認しました。保存先を確認し、ダウンロードしてください。"))
         else:
             self.status_var.set(tr("以前取得したバージョン {version} を選択しました。", version=release.version))
@@ -399,7 +410,28 @@ class Application:
         if self.release:
             self.time_var.set(tr("前回確認時の情報です。再確認中…"))
         self.status_var.set(tr("公式APIで配布情報を確認しています…"))
-        self._start("check", lambda: Client().check(self.cancel, DEVICES[self.settings.device_id], CHANNELS[self.settings.channel_id]))
+        def check_sources():
+            client = Client()
+            device = DEVICES[self.settings.device_id]
+            channel = CHANNELS[self.settings.channel_id]
+            try:
+                release = client.check(self.cancel, device, channel)
+                current_error = None
+            except AppError as exc:
+                release = None
+                current_error = exc
+            try:
+                archived = [item for item in get_history(client, self.cancel, device)
+                            if item.channel.id == channel.id]
+            except AppError:
+                archived = []
+                archive_error = True
+            else:
+                archive_error = False
+            if current_error and archive_error:
+                raise current_error
+            return release, archived, current_error, archive_error
+        self._start("check", check_sources)
 
     def choose_destination(self):
         if self.busy:
@@ -463,29 +495,42 @@ class Application:
                 elif kind == "success":
                     operation, result = value
                     if operation == "check":
-                        if result:
-                            self.latest_version = result.version
-                            self._remember_release(result)
-                            self._show_release(result)
-                            self.status_var.set(tr("配布情報を確認しました。保存先を確認し、ダウンロードしてください。"))
+                        current, archived, current_error, archive_error = result
+                        key = (self.settings.device_id, self.settings.channel_id)
+                        self.archive_history[key] = archived
+                        if current:
+                            self.latest_version = current.version
+                            self._remember_release(current)
+                            self._show_release(current)
+                            self._refresh_version_choices(current.version)
+                            self.status_var.set(tr("配布情報を確認しました。保存先を確認し、ダウンロードしてください。") if not current_error else tr("現行版のAPI照会に失敗しました。取得済みの情報から版を選択してください。"))
                             self.report = self._report_header() + tr("\n配布情報の取得：成功")
                         else:
                             self.release = None
                             self.latest_version = None
                             self._refresh_version_choices()
-                            self.version_var.set(tr("現在の配布物はありません"))
-                            self.release_var.set(self._target_label())
-                            self.time_var.set(tr("今回の照会では更新なしの応答でした。"))
-                            self.filename_var.set(tr("保存するファイル：—"))
-                            self._set_changelog(tr("現在取得できる配布物がありません。時間をおいて再確認してください。"))
-                            self.status_var.set(tr("公式APIから「更新なし」の応答がありました。"))
-                            self.report = self._report_header() + tr("\n配布情報：更新なし")
+                            if archived:
+                                self._show_release(archived[0])
+                                self.status_var.set(tr("公式APIは新しい更新を案内していません。公式アーカイブの版を選択できます。") if not current_error else tr("現行版のAPI照会に失敗しましたが、公式アーカイブの版を選択できます。"))
+                                self.report = self._report_header() + tr("\n最新配布：なし\n公式APIは更新を案内していません。公式アーカイブの過去版：{count}", count=len(archived))
+                            else:
+                                self.version_var.set(tr("現在の配布物はありません"))
+                                self.release_var.set(self._target_label())
+                                self.time_var.set(tr("今回の照会では更新なしの応答でした。"))
+                                self.filename_var.set(tr("保存するファイル：—"))
+                                self._set_changelog(tr("現在取得できる配布物がありません。時間をおいて再確認してください。"))
+                                self.status_var.set(tr("公式APIから「更新なし」の応答がありました。") if not archive_error else tr("公式APIは更新を案内していません。公式アーカイブを取得できませんでした。"))
+                                self.report = self._report_header() + tr("\n配布情報：更新なし")
                     else:
                         self.saved_path = result.path
                         self.progress.configure(value=100)
                         self.open_button.configure(state="normal")
                         self.status_var.set(tr("ダウンロード・検証完了。BINを保存しました。") + (tr("　追加保存に問題があります。詳細をご確認ください。") if result.warnings else ""))
                         self.report = self._report_header() + tr("\nBIN保存：成功\nサイズ・SHA-256・ESPイメージ検証：成功\nSHA-256：") + result.verification["plain_sha256"]
+                        if result.verification.get("verification_scope"):
+                            self.report += tr("\n公式アーカイブ提供のSHA-256：{state}\n検証範囲：{scope}",
+                                              state=tr("あり") if result.verification.get("source_checksum_published") else tr("なし"),
+                                              scope=tr("ESPイメージ構造、チップID、XORチェックサム、末尾SHA-256"))
                         if result.warnings:
                             self.report += "\n" + "\n".join(result.warnings)
                             if not self.closing:
