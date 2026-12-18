@@ -9,7 +9,7 @@ try { if (["x4pro", "x4classic"].includes(localStorage.getItem("licorice-device"
 let savedChannel = DEFAULT_CHANNEL;
 try { if (Object.hasOwn(CHANNELS, localStorage.getItem("licorice-channel"))) savedChannel = localStorage.getItem("licorice-channel"); } catch {}
 const history = new FirmwareHistoryStore();
-const state = { release: null, latestVersion: null, releasesByVersion: new Map(), archived: [], busy: false, controller: null, deviceId: savedDevice, channelId: savedChannel, verifiedUrl: null };
+const state = { release: null, latestVersion: null, releasesByVersion: new Map(), archived: [], busy: false, controller: null, deviceId: savedDevice, channelId: savedChannel, verifiedUrl: null, downloadMode: "app" };
 $("deviceSelect").value = state.deviceId;
 $("channelSelect").value = state.channelId;
 $("deviceName").textContent = DEVICES[state.deviceId].name;
@@ -52,6 +52,20 @@ function setBusy(value) {
   $("downloadButton").disabled = value || !state.release;
 }
 function clientForSelection() { return new ReleaseClient(state.deviceId, state.channelId); }
+function setDownloadMode(mode) {
+  if (state.busy || !["app", "full"].includes(mode)) return;
+  state.downloadMode = mode;
+  $("appTab").setAttribute("aria-selected", String(mode === "app"));
+  $("fullTab").setAttribute("aria-selected", String(mode === "full"));
+  $("firmwarePanel").setAttribute("aria-labelledby", mode === "full" ? "fullTab" : "appTab");
+  $("downloadButton").textContent = t(mode === "full" ? "Скачать полный flash-образ" : "Скачать проверенный BIN");
+  $("imageSize").previousElementSibling.textContent = t(mode === "full" ? "Размер полного образа" : "Размер BIN");
+  $("modeInfo").textContent = t(mode === "full" ? "Полный flash-образ содержит таблицу разделов и загрузочные данные вместе с приложением. Доступны только версии, для которых официальный каталог публикует полный файл." : "BIN приложения: получить файл app0 из OTA или официального архивного образа.");
+  $("formatValue").textContent = t(mode === "full" ? "Полный бинарный образ ESP32-S3" : "XOTA encrypted_v1 или официальный архив");
+  resetRelease();
+  refreshVersionChoices(clientForSelection());
+  void checkRelease();
+}
 function refreshVersionChoices(client, current = null, selected = "") {
   const cached = history.list(client);
   const choices = current ? [current] : [];
@@ -85,7 +99,7 @@ function showRelease(release) {
   state.release = release;
   $("xotaFallbackLink").href = release.url;
   $("packageSize").textContent = bytes(release.size);
-  $("imageSize").textContent = bytes(release.plainSize);
+  $("imageSize").textContent = bytes(state.downloadMode === "full" ? release.size : release.plainSize);
   $("uploaded").textContent = release.uploaded || t("Не указана API");
   $("sha").textContent = release.sha256 || t("Источник не опубликовал SHA-256");
   $("changelog").textContent = release.changelog || t("Описание обновления отсутствует.");
@@ -112,6 +126,18 @@ async function checkRelease() {
   refreshVersionChoices(client);
   $("progress").classList.add("hidden"); status(t("Запрос к официальному Global API…"));
   try {
+    if (state.downloadMode === "full") {
+      state.archived = await client.checkArchive(state.controller.signal);
+      const available = state.archived.filter((item) => item.channel.id === client.channel.id);
+      refreshVersionChoices(client, null, available[0]?.version || "");
+      if (available[0]) {
+        showRelease(available[0]);
+        status(t("Официальный полный flash-образ доступен. После проверки файл будет сохранён целиком."));
+      } else {
+        status(t("В официальном каталоге нет полного образа для выбранного устройства и канала."), "warn");
+      }
+      return;
+    }
     let release = null;
     let currentError = null;
     try { release = await client.check(state.controller.signal); }
@@ -143,12 +169,12 @@ async function checkRelease() {
   } finally { state.controller = null; setCancelable(false); setBusy(false); }
 }
 
-async function saveVerifiedImage(image, filename) {
+async function saveVerifiedImage(image, filename, expectedSize = state.release?.plainSize, fileLabel = "Сохранить проверенный BIN") {
   $("verifiedDownload").classList.add("hidden");
   if (!(image instanceof Uint8Array) || image.byteLength === 0) {
     throw new Error("Проверенный BIN пуст или имеет неподдерживаемый формат.");
   }
-  if (state.release && image.byteLength !== state.release.plainSize) {
+  if (Number.isSafeInteger(expectedSize) && image.byteLength !== expectedSize) {
     throw new Error("Размер проверенного BIN не совпадает с ожидаемым размером.");
   }
 
@@ -182,7 +208,7 @@ async function saveVerifiedImage(image, filename) {
   link.href = state.verifiedUrl;
   link.download = filename;
   link.setAttribute("type", "application/octet-stream");
-  link.textContent = t("Сохранить проверенный BIN") + ` (${bytes(blob.size)})`;
+  link.textContent = t(fileLabel) + ` (${bytes(blob.size)})`;
   $("verifiedDownload").classList.remove("hidden");
   return { mode: "manual", size: blob.size, sha256: toHex(blobHash) };
 }
@@ -210,6 +236,14 @@ async function downloadFirmware() {
     stageHint = scheduleStageHint();
     const verified = state.release.kind === "archive" ? await verifyArchivedImage(packageBytes, state.release, controller.signal) : await extractAndVerify(packageBytes, state.release, controller.signal);
     if (stageHint) { clearTimeout(stageHint); stageHint = null; }
+    if (state.downloadMode === "full") {
+      if (state.release.kind !== "archive") throw new Error("Полный flash-образ отсутствует для выбранной версии.");
+      const fullHash = [...new Uint8Array(await crypto.subtle.digest("SHA-256", packageBytes))].map((byte) => byte.toString(16).padStart(2, "0")).join("");
+      const savedFull = await saveVerifiedImage(packageBytes, `${state.release.stem}_FULL.bin`, state.release.size, "Сохранить полный flash-образ");
+      $("fileInfo").textContent = t("SHA-256 полного образа: ") + fullHash + (verified.info.sourceChecksumPublished ? " · " + t("Контрольная сумма совпала с каталогом") : " · " + t("Источник не опубликовал SHA-256"));
+      status(t("Полный flash-образ проверен и подготовлен к сохранению: ") + bytes(savedFull.size) + ".");
+      return;
+    }
     const saved = await saveVerifiedImage(verified.image, `${state.release.stem}.bin`);
     $("fileInfo").textContent = t("SHA-256 BIN: ") + verified.info.plainSha256;
     status(t("BIN проверен и подготовлен к сохранению: ") + bytes(saved.size) + ". Нажмите ссылку ниже.");
@@ -246,6 +280,15 @@ async function verifyLocalXota(file) {
     status(state.release.kind === "archive" ? t("Проверка выбранного BIN из официального архива…") : t("Проверка выбранного XOTA и локальная расшифровка…"));
     const packageBytes = new Uint8Array(await file.arrayBuffer());
     const verified = state.release.kind === "archive" ? await verifyArchivedImage(packageBytes, state.release, controller.signal) : await extractAndVerify(packageBytes, state.release, controller.signal);
+    if (state.downloadMode === "full") {
+      if (state.release.kind !== "archive") throw new Error("Полный flash-образ отсутствует для выбранной версии.");
+      const fullHash = [...new Uint8Array(await crypto.subtle.digest("SHA-256", packageBytes))].map((byte) => byte.toString(16).padStart(2, "0")).join("");
+      const savedFull = await saveVerifiedImage(packageBytes, `${state.release.stem}_FULL.bin`, state.release.size, "Сохранить полный flash-образ");
+      $("fileInfo").textContent = t("SHA-256 полного образа: ") + fullHash;
+      $("corsFallback").classList.add("hidden");
+      status(t("Полный flash-образ проверен и подготовлен к сохранению: ") + bytes(savedFull.size) + ".");
+      return;
+    }
     const saved = await saveVerifiedImage(verified.image, `${state.release.stem}.bin`);
     $("fileInfo").textContent = t("BIN проверен. SHA-256: ") + verified.info.plainSha256;
     $("corsFallback").classList.add("hidden");
@@ -286,10 +329,16 @@ $("deviceSelect").addEventListener("change", () => {
 $("versionSelect").addEventListener("change", selectRelease);
 window.addEventListener("licorice-language-change", () => {
   $("versionSelect").setAttribute("aria-label", t("Версия прошивки"));
+  $("downloadButton").textContent = t(state.downloadMode === "full" ? "Скачать полный flash-образ" : "Скачать проверенный BIN");
+  $("imageSize").previousElementSibling.textContent = t(state.downloadMode === "full" ? "Размер полного образа" : "Размер BIN");
+  $("modeInfo").textContent = t(state.downloadMode === "full" ? "Полный flash-образ содержит таблицу разделов и загрузочные данные вместе с приложением. Доступны только версии, для которых официальный каталог публикует полный файл." : "BIN приложения: получить файл app0 из OTA или официального архивного образа.");
+  $("formatValue").textContent = t(state.downloadMode === "full" ? "Полный бинарный образ ESP32-S3" : "XOTA encrypted_v1 или официальный архив");
   const selected = $("versionSelect").value;
   refreshVersionChoices(clientForSelection(), state.release?.kind === "archive" ? null : state.release, selected);
 });
 $("checkButton").addEventListener("click", checkRelease);
+$("appTab").addEventListener("click", () => setDownloadMode("app"));
+$("fullTab").addEventListener("click", () => setDownloadMode("full"));
 $("cancelButton").addEventListener("click", () => { if (state.controller) { state.controller.abort(); status(t("Отмена запрошена…"), "warn"); } });
 $("downloadButton").addEventListener("click", downloadFirmware);
 checkRelease();
