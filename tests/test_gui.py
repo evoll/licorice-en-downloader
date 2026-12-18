@@ -55,7 +55,9 @@ class GuiTests(unittest.TestCase):
         _, release, _, _ = sample()
         self.app.release = release
         self.app.busy = True
-        self.app.events.put(("success", ("check", None)))
+        # A successful check now carries the current release and the separate
+        # archive lookup result plus their error states.
+        self.app.events.put(("success", ("check", (None, [], False, False))))
         self.app.events.put(("idle", None))
         self.root.after_cancel(self.app.poll_timer)
         self.app._poll()
