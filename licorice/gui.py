@@ -532,7 +532,7 @@ class Application:
                         if result.verification.get("verification_scope"):
                             self.report += tr("\n公式アーカイブ提供のSHA-256：{state}\n検証範囲：{scope}",
                                               state=tr("あり") if result.verification.get("source_checksum_published") else tr("なし"),
-                                              scope=tr("ESPイメージ構造、チップID、XORチェックサム、末尾SHA-256"))
+                                              scope=result.verification["verification_scope"])
                         if result.warnings:
                             self.report += "\n" + "\n".join(result.warnings)
                             if not self.closing:
