@@ -209,6 +209,7 @@ async function saveVerifiedImage(image, filename, expectedSize = state.release?.
   link.download = filename;
   link.setAttribute("type", "application/octet-stream");
   link.textContent = t(fileLabel) + ` (${bytes(blob.size)})`;
+  $("verifiedDownloadTitle").textContent = t(state.downloadMode === "full" ? "Полный flash-образ проверен." : "BIN проверен.");
   $("verifiedDownload").classList.remove("hidden");
   return { mode: "manual", size: blob.size, sha256: toHex(blobHash) };
 }

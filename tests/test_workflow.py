@@ -297,6 +297,22 @@ class StorageAndWorkflowTests(unittest.TestCase):
             self.assertFalse(list(Path(folder).glob("*.xota")))
             self.assertTrue(list(Path(folder).glob("*.json")))
 
+    def test_saves_verified_full_flash_image_when_requested(self):
+        image = sample_image()
+        full_image = sample_full_flash_image(image)
+        archive = ArchivedPackage(
+            X4_PRO, "26102901", "xtos_licorice", "XT Licorice",
+            "https://overseas-cdn-file.xteink.com/admin_uploads/firmware/full/202611/05/release/X4PRO_full-ABC.bin",
+            len(full_image), "public", 1_790_165_567)
+        with tempfile.TemporaryDirectory() as folder:
+            result = acquire(archive, Path(folder), SaveOptions(full_image=True),
+                             threading.Event(), client=FakeClient(full_image))
+            self.assertEqual(result.path.name, archive.stem + "_FULL.bin")
+            self.assertEqual(result.path.read_bytes(), full_image)
+            self.assertTrue(result.verification["saved_full_image"])
+            self.assertEqual(result.verification["full_image_sha256"], hashlib.sha256(full_image).hexdigest())
+            self.assertEqual(result.verification["plain_sha256"], hashlib.sha256(image).hexdigest())
+
     def test_archive_vendor_checksum_mismatch_prevents_saving(self):
         image = sample_full_flash_image()
         archive = ArchivedPackage(

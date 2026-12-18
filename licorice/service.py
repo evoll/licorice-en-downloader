@@ -25,6 +25,7 @@ class SaveOptions:
     metadata: bool = False
     overwrite: bool = False
     approved_overwrites: frozenset[str] | None = None
+    full_image: bool = False
 
     def may_overwrite(self, path: Path) -> bool:
         return self.overwrite and (self.approved_overwrites is None or path.name in self.approved_overwrites)
@@ -38,18 +39,21 @@ class DownloadResult:
 
 
 def output_paths(release: Release, directory: Path, options: SaveOptions) -> list[Path]:
+    stem = release.stem + ("_FULL" if options.full_image and isinstance(release, ArchivedPackage) else "")
     extensions = [".bin"]
     if options.xota and not isinstance(release, ArchivedPackage):
         extensions.append(".xota")
     if options.metadata:
         extensions.append(".json")
-    return [directory / (release.stem + ext) for ext in extensions]
+    return [directory / (stem + ext) for ext in extensions]
 
 
 def acquire(release: Release, directory: Path, options: SaveOptions,
             cancel: threading.Event, emit=lambda kind, data: None,
             client: Client | None = None) -> DownloadResult:
     check_cancel(cancel)
+    if options.full_image and not isinstance(release, ArchivedPackage):
+        raise AppError("full-image", tr("Для этой версии не опубликован полный flash-образ."))
     targets = output_paths(release, directory, options)
     try:
         directory.mkdir(parents=True, exist_ok=True)
@@ -72,12 +76,15 @@ def acquire(release: Release, directory: Path, options: SaveOptions,
         source_digest = hashlib.sha256(package).hexdigest()
         if release.checksum_sha256 and source_digest != release.checksum_sha256:
             raise AppError("hash", tr("公式アーカイブのSHA-256とダウンロード内容が一致しません。"))
-        image, verification = extract_archived_app(package, release.device.esp_chip,
-                                                   release.device.max_image)
-        digest = hashlib.sha256(image).hexdigest()
+        app_image, verification = extract_archived_app(package, release.device.esp_chip,
+                                                       release.device.max_image)
+        digest = hashlib.sha256(app_image).hexdigest()
+        image = package if options.full_image else app_image
         verification.update({"plain_sha256": digest, "source_sha256": release.checksum_sha256,
                              "source_checksum_published": bool(release.checksum_sha256),
                              "archive_sha256": source_digest,
+                             "full_image_sha256": source_digest,
+                             "saved_full_image": options.full_image,
                              "verification_scope": tr("全体イメージの構成、ブートローダー、app0パーティション、チップID、XOR、アプリ末尾SHA-256")})
     else:
         emit("stage", tr("XOTAを復号・抽出し、BINを検証しています…"))
@@ -105,7 +112,7 @@ def acquire(release: Release, directory: Path, options: SaveOptions,
                    "plain_size": release.plain_size,
                    "verification": verification, "change_log": release.changelog}
         try:
-            path = directory / (release.stem + ".json")
+            path = directory / (release.stem + ("_FULL" if options.full_image and isinstance(release, ArchivedPackage) else "") + ".json")
             atomic_write(path, json.dumps(payload, ensure_ascii=False, indent=2).encode("utf-8"), options.may_overwrite(path))
         except AppError:
             warnings.append(tr("取得情報JSONを追加保存できませんでした。BINは保存済みです。"))

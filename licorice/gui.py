@@ -38,6 +38,7 @@ class Application:
         self.release_history = {}
         self.archive_history = {}
         self.release_options = {}
+        self.download_mode = "app"
         self.saved_path = None
         self.busy = False
         self.closing = False
@@ -129,11 +130,20 @@ class Application:
         self.content_canvas.bind("<Configure>", self._fit_body)
         root.bind("<MouseWheel>", self._scroll_body, add="+")
 
+        tabs = ttk.Frame(body)
+        tabs.pack(fill="x", pady=(0, 10))
+        self.app_tab_button = ttk.Button(tabs, text=tr("アプリBIN"), command=lambda: self._set_download_mode("app"))
+        self.app_tab_button.pack(side="left")
+        self.full_tab_button = ttk.Button(tabs, text=tr("フルflashイメージ"), command=lambda: self._set_download_mode("full"))
+        self.full_tab_button.pack(side="left", padx=(8, 0))
+        self.app_tab_button.configure(style="Accent.TButton")
+
         card = ttk.Frame(body, style="Card.TFrame", padding=18)
         card.pack(fill="x")
         row = ttk.Frame(card, style="Card.TFrame")
         row.pack(fill="x")
-        ttk.Label(row, text=tr("公式APIが案内する配布FW"), style="Heading.TLabel").pack(side="left")
+        self.source_heading = ttk.Label(row, text=tr("公式APIが案内する配布FW"), style="Heading.TLabel")
+        self.source_heading.pack(side="left")
         self.check_button = ttk.Button(row, text=tr("再確認"), command=self.check)
         self.check_button.pack(side="right")
         self.device_labels = {key: tr(device.name) for key, device in DEVICES.items()}
@@ -258,7 +268,7 @@ class Application:
         self.busy = True
         self.cancel.clear()
         self.progress.configure(value=0)
-        for button in (self.check_button, self.download_button, self.choose_button, self.settings_button, self.device_box, self.channel_box, self.version_box):
+        for button in (self.check_button, self.download_button, self.choose_button, self.settings_button, self.device_box, self.channel_box, self.version_box, self.app_tab_button, self.full_tab_button):
             button.configure(state="disabled")
         self.cancel_button.configure(state="normal")
         def run():
@@ -280,6 +290,26 @@ class Application:
         channel = CHANNELS.get(self.settings.channel_id, CHANNELS[DEFAULT_CHANNEL])
         return tr("対象：{device} ／ {channel}", device=device.name, channel=tr(channel.name))
 
+    def _set_download_mode(self, mode):
+        if self.busy or mode not in ("app", "full") or mode == self.download_mode:
+            return
+        self.download_mode = mode
+        self.source_heading.configure(text=tr("公式カタログのフルflashイメージ") if mode == "full" else tr("公式APIが案内する配布FW"))
+        self.app_tab_button.configure(style="Accent.TButton" if mode == "app" else "TButton")
+        self.full_tab_button.configure(style="Accent.TButton" if mode == "full" else "TButton")
+        self.download_button.configure(text=tr("フルイメージをダウンロード") if mode == "full" else tr("BINをダウンロード"))
+        self.release = None
+        self.latest_version = None
+        self._refresh_version_choices()
+        self.release_var.set(self._target_label())
+        self.time_var.set(tr("確認日時：—"))
+        self.filename_var.set(tr("保存するファイル：配布情報の取得後に表示"))
+        self._set_changelog(tr("配布情報の取得後に表示します。"))
+        self.download_button.configure(state="disabled")
+        self.open_button.configure(state="disabled")
+        self.status_var.set(tr("対象モードを変更しました。公式配布情報を再確認してください。"))
+        self.check()
+
     def _load_release_history(self):
         for entry in load_release_history(self.base):
             device = DEVICES.get(entry.get("device_id"))
@@ -299,6 +329,8 @@ class Application:
     def _current_history(self):
         key = (self.settings.device_id, self.settings.channel_id)
         archived = self.archive_history.get(key, [])
+        if self.download_mode == "full":
+            return archived
         return self.release_history.get(key, []) + archived
 
     def _refresh_version_choices(self, selected_version=None):
@@ -350,7 +382,8 @@ class Application:
                                 channel=release.channel.name, size=release.size))
         self.time_var.set(tr("確認：{checked}　配布日時（配布元表記）：{uploaded}",
                              checked=self._local_time(release.checked), uploaded=release.uploaded or tr("不明")))
-        self.filename_var.set(tr("保存するファイル：{name}", name=release.stem + ".bin"))
+        suffix = "_FULL.bin" if self.download_mode == "full" and isinstance(release, ArchivedPackage) else ".bin"
+        self.filename_var.set(tr("保存するファイル：{name}", name=release.stem + suffix))
         self._set_changelog(release.changelog or tr("更新内容の記載はありません。"))
         self.download_button.configure(state="normal" if not self.busy else "disabled")
 
@@ -362,7 +395,7 @@ class Application:
             return
         self._show_release(release)
         if isinstance(release, ArchivedPackage):
-            self.status_var.set(tr("公式アーカイブの過去版を選択しました。BINはESPイメージ構造を検証して保存します。"))
+            self.status_var.set(tr("公式アーカイブの過去版を選択しました。BINはESPイメージ構造を検証して保存します。") if self.download_mode == "app" else tr("公式カタログのフルflashイメージを選択しました。検証後、全体を保存します。"))
         elif release.version == self.latest_version:
             self.status_var.set(tr("配布情報を確認しました。保存先を確認し、ダウンロードしてください。"))
         else:
@@ -456,7 +489,8 @@ class Application:
         if self.busy or self.closing or not self.release:
             return
         directory = self.settings.destination_path(self.base)
-        options = SaveOptions(self.settings.save_xota, self.settings.save_metadata)
+        options = SaveOptions(self.settings.save_xota, self.settings.save_metadata,
+                              full_image=self.download_mode == "full")
         try:
             conflicts = [p.name for p in output_paths(self.release, directory, options) if p.exists()]
         except OSError:
@@ -465,7 +499,7 @@ class Application:
         if conflicts:
             if not messagebox.askyesno(tr("同名ファイルの確認"), tr("以下のファイルを、検証成功後に上書きしますか？\n\n") + "\n".join(conflicts), parent=self.root):
                 return
-            options = SaveOptions(options.xota, options.metadata, True, frozenset(conflicts))
+            options = SaveOptions(options.xota, options.metadata, True, frozenset(conflicts), options.full_image)
         release = self.release
         self._start("download", lambda: acquire(release, directory, options, self.cancel,
                     lambda kind, value: self.events.put((kind, value))))
@@ -500,7 +534,22 @@ class Application:
                         current, archived, current_error, archive_error = result
                         key = (self.settings.device_id, self.settings.channel_id)
                         self.archive_history[key] = archived
-                        if current:
+                        if self.download_mode == "full":
+                            self.latest_version = None
+                            self._refresh_version_choices()
+                            if archived:
+                                self._show_release(archived[0])
+                                self.status_var.set(tr("Полный официальный flash-образ доступен. После проверки будет сохранён весь файл."))
+                                self.report = self._report_header() + tr("\nПолные образы в официальном каталоге: {count}", count=len(archived))
+                            else:
+                                self.release = None
+                                self.version_var.set(tr("Полных образов для выбранной модели нет"))
+                                self.release_var.set(self._target_label())
+                                self.time_var.set(tr("Полный образ не опубликован"))
+                                self.filename_var.set(tr("Сохраняемый файл: —"))
+                                self._set_changelog(tr("В официальном каталоге нет полного образа для выбранной модели и канала."))
+                                self.status_var.set(tr("В официальном каталоге нет полного образа для выбранной модели и канала."))
+                        elif current:
                             self.latest_version = current.version
                             self._remember_release(current)
                             self._show_release(current)
@@ -527,8 +576,13 @@ class Application:
                         self.saved_path = result.path
                         self.progress.configure(value=100)
                         self.open_button.configure(state="normal")
-                        self.status_var.set(tr("ダウンロード・検証完了。BINを保存しました。") + (tr("　追加保存に問題があります。詳細をご確認ください。") if result.warnings else ""))
-                        self.report = self._report_header() + tr("\nBIN保存：成功\nサイズ・SHA-256・ESPイメージ検証：成功\nSHA-256：") + result.verification["plain_sha256"]
+                        saved_full = bool(result.verification.get("saved_full_image"))
+                        if saved_full:
+                            self.status_var.set(tr("フルflashイメージのダウンロード・検証が完了しました。") + (tr("　追加保存に問題があります。詳細をご確認ください。") if result.warnings else ""))
+                            self.report = self._report_header() + tr("\nフルイメージ保存：成功／全体サイズ・SHA-256・ESPイメージ構成の検証：成功／SHA-256：") + result.verification["full_image_sha256"]
+                        else:
+                            self.status_var.set(tr("ダウンロード・検証完了。BINを保存しました。") + (tr("　追加保存に問題があります。詳細をご確認ください。") if result.warnings else ""))
+                            self.report = self._report_header() + tr("\nBIN保存：成功\nサイズ・SHA-256・ESPイメージ検証：成功\nSHA-256：") + result.verification["plain_sha256"]
                         if result.verification.get("verification_scope"):
                             self.report += tr("\n公式アーカイブ提供のSHA-256：{state}\n検証範囲：{scope}",
                                               state=tr("あり") if result.verification.get("source_checksum_published") else tr("なし"),
@@ -541,7 +595,7 @@ class Application:
                 elif kind == "idle":
                     self.busy = False
                     self.cancel_button.configure(state="disabled")
-                    for button in (self.check_button, self.choose_button, self.settings_button, self.device_box, self.channel_box, self.version_box):
+                    for button in (self.check_button, self.choose_button, self.settings_button, self.device_box, self.channel_box, self.version_box, self.app_tab_button, self.full_tab_button):
                         button.configure(state="normal")
                     self.download_button.configure(state="normal" if self.release else "disabled")
         except queue.Empty:

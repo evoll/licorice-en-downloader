@@ -2,7 +2,7 @@
 
 [日本語](README.ja.md) | English | [Русский](docs/ru/index.html)
 
-An unofficial Windows tool that fetches firmware for the XTEINK X4 Pro and X4 Classic e-readers from the official Global update API and saves it as an app BIN for installation with Rescue OS. Choose either Licorice EN (Global, default) or XT/XTOS (Global). The source code is released under the MIT License.
+An unofficial Windows tool that fetches firmware for the XTEINK X4 Pro and X4 Classic e-readers from the official Global update API and saves it as an app BIN for installation with Rescue OS. A separate Full Images tab can save complete flash images when XT-Cloud publishes them. Choose either Licorice EN (Global, default) or XT/XTOS (Global). The source code is released under the MIT License.
 
 **This development branch builds desktop/Web Edition v0.4.1-dev on the v0.3.0 release baseline.** It adds selectable firmware versions from the limited XT-Cloud full-package history for X4 Pro and X4 Classic, as well as manifests previously received by that app or browser. Fetching, extracting, verifying and saving official packages have been tested. Installing the produced BIN on a real device, booting it and choosing a language have not been tested yet.
 
@@ -34,7 +34,7 @@ The portable app UI is available in Japanese, English and Russian, following the
 
 - Selects XTEINK X4 Pro or X4 Classic and one of two Global firmware channels: Licorice EN (default) or XT/XTOS.
 - Decrypts and extracts the XOTA, and verifies size, SHA-256, target identifiers and the ESP image.
-- Saves the BIN only after verification succeeds, asks before overwriting files with the same name, and supports cancelling.
+- Saves the app BIN only after verification succeeds; a separate full-image mode saves the verified archive file intact. The app asks before overwriting files with the same name and supports cancelling.
 - Optionally also saves the original XOTA and an info JSON.
 - Remembers up to 24 previously received firmware manifests per device/channel in the browser or `release-history.json` beside the desktop app. The official API does not provide a complete downloadable history, so releases this app/browser has never received are not available in the selector.
 - Stores settings next to the EXE. A destination inside the app folder is stored as a relative path.
@@ -109,7 +109,7 @@ A browser edition is available from the GitHub Pages site after the Pages workfl
 
 - **Web firmware downloader:** https://evoll.github.io/xteink-os-downloader/
 - The browser requests the official Global update API, downloads the XOTA directly, decrypts it locally, verifies the selected X4 Pro or X4 Classic image for the chosen Global channel and offers the verified BIN as a browser download.
-- Web Edition `0.4.1-dev` lists the current release, up to 24 previously received manifests, and packages returned by XT-Cloud's separate full-package history API for X4 Pro and X4 Classic. The official archive is limited and may expose only a subset of past releases; it is not a complete firmware mirror. The archived `.bin` files are full-flash images, not app images. The downloader checks the bootloader image, ESP partition table, X4 `app0` layout, and app image checksums, then saves only the verified app image from flash offset `0x10000`. The archive currently omits a vendor SHA-256, so the locally computed digest cannot establish vendor-origin authenticity.
+- Web Edition `0.4.1-dev` lists the current release, up to 24 previously received manifests, and packages returned by XT-Cloud's separate full-package history API for X4 Pro and X4 Classic. A separate Full Images tab downloads and saves the complete verified flash image; the Application BIN tab continues to extract `app0` for Rescue OS. The official archive is limited and may expose only a subset of past releases; it is not a complete firmware mirror. The archived `.bin` files contain boot data, a partition table and app image. Validation checks the bootloader, ESP partition table, X4 `app0` layout, and app image checksums. The archive may omit a vendor SHA-256, so the locally computed digest cannot establish vendor-origin authenticity.
 - XT-Cloud's separate firmware-announcements timeline contains historical release notes, but its entries do not provide package download URLs. The clients now match exact version identifiers to show a note alongside an archived BIN when one exists. Unmatched notes remain informational only and are not offered as downloads. The archive itself still contains only the packages returned by XT-Cloud's full-package endpoint.
 - No firmware is stored in this repository or uploaded to GitHub Pages.
 - This is a downloader, not a device flasher: it does not connect to USB/serial and does not write to device flash.
