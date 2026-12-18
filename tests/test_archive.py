@@ -1,6 +1,8 @@
 import unittest
+import json
+from urllib.parse import urlsplit, parse_qs
 
-from licorice.archive import ArchivedPackage, MODEL_CODES
+from licorice.archive import ArchivedPackage, MODEL_CODES, get_history
 from licorice.core import AppError, X4_CLASSIC, X4_PRO
 
 
@@ -18,6 +20,38 @@ def archive_payload(device=X4_PRO, **overrides):
 
 
 class ArchiveTests(unittest.TestCase):
+    def test_history_request_is_model_scoped_and_bounded(self):
+        class FakeClient:
+            def __init__(self):
+                self.request = None
+
+            def _read(self, url, host, limit, cancel):
+                self.request = (url, host, limit, cancel)
+                return json.dumps(archive_payload()).encode("utf-8")
+
+        client = FakeClient()
+        marker = object()
+        items = get_history(client, marker, X4_PRO)
+        self.assertEqual(len(items), 1)
+        url, host, limit, cancel = client.request
+        parsed = urlsplit(url)
+        self.assertEqual(host, "api-prod.xteink.cc")
+        self.assertEqual(parsed.path, "/api/v2/public/firmware/full-packages/history")
+        self.assertEqual(parse_qs(parsed.query), {
+            "model_code": ["ESP32S3_X4_TL"], "lang": ["en"], "limit": ["50"]
+        })
+        self.assertEqual(limit, 256 * 1024)
+        self.assertIs(cancel, marker)
+
+    def test_unsupported_device_has_no_archive_request(self):
+        class FakeClient:
+            def _read(self, *args):
+                raise AssertionError("must not request an unsupported model")
+
+        from dataclasses import replace
+        other = replace(X4_PRO, id="unsupported")
+        self.assertEqual(get_history(FakeClient(), None, other), [])
+
     def test_parses_public_raw_package_without_claiming_vendor_checksum(self):
         package, = ArchivedPackage.parse_history(archive_payload(), X4_PRO)
         self.assertEqual((package.version, package.firmware_type, package.size),
